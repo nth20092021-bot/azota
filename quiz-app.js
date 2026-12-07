@@ -5,14 +5,79 @@
   function loadSettings() {
     try {
       const merged = Object.assign(
-        { fontSize: 16, sound: true, autoNext: false, instantMcq: true, shuffle: false },
+        { fontSize: 16, sound: true, autoNext: false, instantMcq: true, shuffle: true },
         JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')
       );
       merged.autoNext = false;
+      merged.shuffle = true;
       return merged;
     } catch {
-      return { fontSize: 16, sound: true, autoNext: false, instantMcq: true, shuffle: false };
+      return { fontSize: 16, sound: true, autoNext: false, instantMcq: true, shuffle: true };
     }
+  }
+
+  function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function createAttemptPlan(questions) {
+    const mcqs = shuffleArray(questions.filter((q) => q.type === 'mcq'));
+    const tfs = shuffleArray(questions.filter((q) => q.type === 'true_false'));
+    const orderIds = [...mcqs, ...tfs].map((q) => q.id);
+    const itemOrders = {};
+    questions.forEach((q) => {
+      if (q.type === 'mcq') {
+        itemOrders[q.id] = shuffleArray(['A', 'B', 'C', 'D']);
+      } else {
+        itemOrders[q.id] = shuffleArray(['a', 'b', 'c', 'd']);
+      }
+    });
+    return { orderIds, itemOrders };
+  }
+
+  function buildQuestionsFromPlan(rawQuestions, plan, useShuffle) {
+    if (!useShuffle || !plan) {
+      return rawQuestions.map((q) => ({ ...q }));
+    }
+    const byId = new Map(rawQuestions.map((q) => [q.id, q]));
+    const ordered = [];
+    (plan.orderIds || []).forEach((id) => {
+      if (byId.has(id)) {
+        ordered.push(byId.get(id));
+        byId.delete(id);
+      }
+    });
+    byId.forEach((q) => ordered.push(q));
+
+    return ordered.map((q) => {
+      const perm = plan.itemOrders && plan.itemOrders[q.id];
+      if (q.type === 'mcq') {
+        const letters = ['A', 'B', 'C', 'D'];
+        const optMap = new Map(q.options.map((o) => [o.key, o.text]));
+        const srcKeys = Array.isArray(perm) && perm.length === 4 ? perm : letters;
+        let newCorrect = q.correct;
+        const newOptions = srcKeys.map((origKey, idx) => {
+          const newKey = letters[idx];
+          if (origKey === q.correct) newCorrect = newKey;
+          return { key: newKey, text: optMap.get(origKey) };
+        });
+        return { ...q, options: newOptions, correct: newCorrect };
+      } else {
+        const letters = ['a', 'b', 'c', 'd'];
+        const stmtMap = new Map(q.statements.map((s) => [s.key, s]));
+        const srcKeys = Array.isArray(perm) && perm.length === 4 ? perm : letters;
+        const newStatements = srcKeys.map((origKey, idx) => {
+          const orig = stmtMap.get(origKey);
+          return { key: letters[idx], text: orig.text, correct: orig.correct };
+        });
+        return { ...q, statements: newStatements };
+      }
+    });
   }
 
   function saveSettings(s) {
@@ -121,7 +186,9 @@
     const settings = loadSettings();
     document.documentElement.style.setProperty('--q-font-size', settings.fontSize + 'px');
 
-    let activeList = [...part.questions];
+    let activeList = [];
+    let attemptPlan = null;
+    let attemptCount = 1;
     let reviewMistakesOnly = false;
     let currentIdx = 0;
     let elapsed = 0;
@@ -148,14 +215,19 @@
       firstTry = saved.firstTry || {};
       wrongCounts = saved.wrongCounts || {};
       elapsed = saved.elapsed || 0;
-      if (typeof saved.currentIdx === 'number' && saved.currentIdx < activeList.length) {
+      attemptCount = saved.attemptCount || 1;
+      if (saved.attemptPlan && Array.isArray(saved.attemptPlan.orderIds)) {
+        attemptPlan = saved.attemptPlan;
+      }
+      if (typeof saved.currentIdx === 'number' && saved.currentIdx < part.questions.length) {
         currentIdx = saved.currentIdx;
       }
     }
 
-    if (settings.shuffle) {
-      applyShuffle(false);
+    if (!attemptPlan) {
+      attemptPlan = createAttemptPlan(part.questions);
     }
+    activeList = buildQuestionsFromPlan(part.questions, attemptPlan, settings.shuffle);
 
     // DOM refs
     const els = {
@@ -192,23 +264,25 @@
           firstTry,
           wrongCounts,
           elapsed,
-          currentIdx
+          currentIdx,
+          attemptCount,
+          attemptPlan
         });
       }
     }
 
-    function applyShuffle(resetIdx) {
-      const unsolved = part.questions.filter((q) => !solved[q.id]);
-      const done = part.questions.filter((q) => solved[q.id]);
-      const shuffleArr = (arr) => {
-        const a = [...arr];
-        for (let i = a.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [a[i], a[j]] = [a[j], a[i]];
-        }
-        return a;
-      };
-      activeList = settings.shuffle ? [...shuffleArr(unsolved), ...done] : [...part.questions];
+    function applyShuffle(resetIdx, forceNewPlan) {
+      if (forceNewPlan || !attemptPlan) {
+        attemptPlan = createAttemptPlan(part.questions);
+      }
+      const built = buildQuestionsFromPlan(part.questions, attemptPlan, settings.shuffle);
+      if (settings.shuffle) {
+        const unsolved = built.filter((q) => !solved[q.id]);
+        const done = built.filter((q) => solved[q.id]);
+        activeList = [...unsolved, ...done];
+      } else {
+        activeList = built;
+      }
       if (resetIdx) currentIdx = 0;
     }
 
@@ -234,7 +308,7 @@
       els.autoToggle.title = 'Tự động sang câu tiếp theo khi trả lời đúng';
       els.autoToggle.textContent = settings.autoNext ? '⚡ Tự qua câu: Bật' : '⚡ Tự qua câu: Tắt';
       els.shuffleToggle.classList.toggle('active', settings.shuffle);
-      els.shuffleToggle.textContent = settings.shuffle ? '🔀 Xáo trộn: Bật' : '🔀 Thứ tự gốc';
+      els.shuffleToggle.textContent = settings.shuffle ? '🔀 Tráo câu: Bật' : '🔀 Thứ tự gốc';
     }
 
     function updateMastery() {
@@ -419,7 +493,7 @@
           <p style="margin:0;color:var(--text-secondary);">
             ${reviewMistakesOnly
               ? 'Bạn đã trả lời đúng toàn bộ các câu từng làm sai.'
-              : `Bạn đã trả lời đúng toàn bộ ${total} câu hỏi trong ${part.title}.`}
+              : `Bạn đã trả lời đúng toàn bộ ${total} câu hỏi trong ${part.title} (lần thứ ${attemptCount}). Bấm "Làm lại phần này" để tráo mới toàn bộ câu hỏi và đáp án.`}
           </p>
           <div class="completion-stats">
             <div class="stat-box">
@@ -454,7 +528,10 @@
       if (revBtn) {
         revBtn.addEventListener('click', () => {
           reviewMistakesOnly = true;
-          activeList = [...mistakeQs];
+          const mistakeIds = new Set(mistakeQs.map((q) => q.id));
+          const rawMistakes = part.questions.filter((q) => mistakeIds.has(q.id));
+          const reviewPlan = createAttemptPlan(rawMistakes);
+          activeList = buildQuestionsFromPlan(rawMistakes, reviewPlan, settings.shuffle);
           activeList.forEach((q) => {
             delete solved[q.id];
           });
@@ -740,7 +817,8 @@
       wrongCounts = {};
       elapsed = 0;
       currentIdx = 0;
-      applyShuffle(true);
+      attemptCount += 1;
+      applyShuffle(true, true);
       resetEphemeral();
       persist();
       render();
@@ -820,8 +898,9 @@
     els.shuffleToggle.addEventListener('click', () => {
       settings.shuffle = !settings.shuffle;
       saveSettings(settings);
-      applyShuffle(true);
+      applyShuffle(true, settings.shuffle);
       resetEphemeral();
+      persist();
       render();
     });
 
