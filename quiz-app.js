@@ -4,12 +4,14 @@
 
   function loadSettings() {
     try {
-      return Object.assign(
-        { fontSize: 16, sound: true, autoNext: true, instantMcq: true, shuffle: false },
+      const merged = Object.assign(
+        { fontSize: 16, sound: true, autoNext: false, instantMcq: true, shuffle: false },
         JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')
       );
+      merged.autoNext = false;
+      return merged;
     } catch {
-      return { fontSize: 16, sound: true, autoNext: true, instantMcq: true, shuffle: false };
+      return { fontSize: 16, sound: true, autoNext: false, instantMcq: true, shuffle: false };
     }
   }
 
