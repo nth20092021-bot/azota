@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ôn luyện Lịch sử 12 — Chia 3 phần</title>
+  <script src="mess-redirect.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="hub-shell">
+    <header class="hub-header">
+      <div class="brand">
+        <span class="brand-badge">LS</span>
+        <span>Ôn luyện Trắc nghiệm · Phong cách Azota</span>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" id="reset-all-btn">Xóa toàn bộ tiến độ</button>
+    </header>
+
+    <main class="hub-main">
+      <section class="exam-overview-card">
+        <div class="exam-overview-info">
+          <h1 id="exam-title">Ôn luyện môn Lịch sử _ 12A6, 12A8</h1>
+          <div style="color:var(--text-secondary);font-size:14.5px;">
+            Chia đều thành 3 trang riêng biệt để học ít câu hơn mỗi lần, dễ nhớ hơn. Trả lời đúng từng câu (bao gồm cả câu Đúng – Sai) để qua câu tiếp theo.
+          </div>
+          <div class="exam-meta-row">
+            <span class="meta-pill">Mã đề: <strong id="exam-code">scl0bg</strong></span>
+            <span class="meta-pill">Tổng số: <strong id="exam-total">94 câu</strong></span>
+            <span class="meta-pill">86 câu Nhiều lựa chọn + 8 câu Đúng – Sai</span>
+          </div>
+        </div>
+
+        <div class="overall-progress-box">
+          <div class="label">Tiến độ tổng thể</div>
+          <div class="big-num" id="overall-text">0 / 94 câu</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="overall-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="parts-grid" id="parts-grid"></section>
+    </main>
+  </div>
+
+  <script src="questions-data.js"></script>
+  <script src="quiz-app.js"></script>
+  <script>
+    (function () {
+      const meta = window.EXAM_META;
+      document.getElementById('exam-title').textContent = meta.examTitle;
+      document.getElementById('exam-code').textContent = meta.examCode;
+      document.getElementById('exam-total').textContent = meta.totalQuestions + ' câu';
+
+      function renderHub() {
+        const grid = document.getElementById('parts-grid');
+        let totalDone = 0;
+        let totalAll = 0;
+
+        grid.innerHTML = ['1', '2', '3'].map((k) => {
+          const part = window.QUIZ_PARTS[k];
+          const sum = window.QuizHub.getSummary(k);
+          totalDone += sum.done;
+          totalAll += sum.total;
+          const pct = Math.round((sum.done / sum.total) * 100);
+          const mcqCount = part.questions.filter((q) => q.type === 'mcq').length;
+          const tfCount = part.questions.filter((q) => q.type === 'true_false').length;
+          const isFinished = sum.done === sum.total;
+
+          return `
+            <article class="part-card">
+              <div>
+                <div class="part-card-top">
+                  <span class="part-tag">Trang ${k} / 3</span>
+                  <span class="part-count-badge">${sum.total} câu</span>
+                </div>
+                <h2>Phần ${k}</h2>
+                <p>${mcqCount} câu Nhiều lựa chọn · ${tfCount} câu Đúng – Sai</p>
+              </div>
+
+              <div class="part-stats">
+                <div class="part-stats-row">
+                  <span>Đã thuộc</span>
+                  <strong style="color:${isFinished ? 'var(--success)' : 'var(--text)'};">${sum.done} / ${sum.total} (${pct}%)</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${pct}%;background:${isFinished ? 'var(--success)' : 'var(--primary)'};"></div>
+                </div>
+              </div>
+
+              <div class="part-card-actions">
+                <a class="btn ${isFinished ? 'btn-success' : 'btn-primary'} btn-full" href="${part.file}">
+                  ${sum.done === 0 ? 'Bắt đầu luyện tập' : isFinished ? '✓ Đã xong · Vào ôn lại' : 'Tiếp tục làm bài'}
+                </a>
+                ${sum.done > 0 ? `<button type="button" class="btn btn-outline btn-sm" data-reset-part="${k}" title="Xóa tiến độ Phần ${k}">↺</button>` : ''}
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        document.getElementById('overall-text').textContent = `${totalDone} / ${totalAll} câu`;
+        const totalPct = totalAll ? Math.round((totalDone / totalAll) * 100) : 0;
+        document.getElementById('overall-bar').style.width = totalPct + '%';
+
+        grid.querySelectorAll('[data-reset-part]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = btn.getAttribute('data-reset-part');
+            if (confirm(`Xóa tiến độ Phần ${p}?`)) {
+              window.QuizHub.resetPart(p);
+              renderHub();
+            }
+          });
+        });
+      }
+
+      document.getElementById('reset-all-btn').addEventListener('click', () => {
+        if (confirm('Bạn muốn xóa toàn bộ tiến độ của cả 3 phần?')) {
+          window.QuizHub.resetAll();
+          renderHub();
+        }
+      });
+
+      renderHub();
+    })();
+  </script>
+</body>
+</html>

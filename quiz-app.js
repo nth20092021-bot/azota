@@ -1,0 +1,887 @@
+(function () {
+  const STORAGE_KEY_PREFIX = 'azota_lichsu_part_';
+  const SETTINGS_KEY = 'azota_lichsu_settings_v1';
+
+  function loadSettings() {
+    try {
+      return Object.assign(
+        { fontSize: 16, sound: true, autoNext: true, instantMcq: true, shuffle: false },
+        JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')
+      );
+    } catch {
+      return { fontSize: 16, sound: true, autoNext: true, instantMcq: true, shuffle: false };
+    }
+  }
+
+  function saveSettings(s) {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch {}
+  }
+
+  function loadPartProgress(partNum) {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY_PREFIX + partNum) || 'null');
+    } catch {
+      return null;
+    }
+  }
+
+  function savePartProgress(partNum, data) {
+    try { localStorage.setItem(STORAGE_KEY_PREFIX + partNum, JSON.stringify(data)); } catch {}
+  }
+
+  function playTone(type) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      if (type === 'ok') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.08);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.setValueAtTime(175, now + 0.09);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      }
+      setTimeout(() => ctx.close().catch(() => {}), 350);
+    } catch {}
+  }
+
+  function formatTime(sec) {
+    const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${h} : ${m} : ${s}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function splitPassage(prompt) {
+    // Format historical reading passages nicely for Đúng/Sai questions
+    const m = prompt.match(/^(Đọc đoạn tư liệu sau[^:]*:)\s*([\s\S]+)$/i);
+    if (!m) return { intro: null, body: prompt, source: null };
+    const intro = m[1];
+    let body = m[2].trim();
+    let source = null;
+    const srcMatch = body.match(/(\([^()]{12,}\)\.?)\s*$/);
+    if (srcMatch) {
+      source = srcMatch[1];
+      body = body.slice(0, srcMatch.index).trim();
+    }
+    return { intro, body, source };
+  }
+
+  // Expose helper for Hub page
+  window.QuizHub = {
+    getSummary(partNum) {
+      const part = window.QUIZ_PARTS[String(partNum)];
+      const prog = loadPartProgress(partNum);
+      const total = part.questions.length;
+      const solvedIds = prog && prog.solved ? Object.keys(prog.solved) : [];
+      return {
+        total,
+        done: solvedIds.length,
+        elapsed: prog ? prog.elapsed || 0 : 0,
+        firstTryCount: prog && prog.firstTry ? Object.keys(prog.firstTry).length : 0
+      };
+    },
+    resetPart(partNum) {
+      localStorage.removeItem(STORAGE_KEY_PREFIX + partNum);
+    },
+    resetAll() {
+      ['1', '2', '3'].forEach((p) => localStorage.removeItem(STORAGE_KEY_PREFIX + p));
+    }
+  };
+
+  window.initQuizPage = function initQuizPage(partNum) {
+    const part = window.QUIZ_PARTS[String(partNum)];
+    if (!part) return;
+
+    const settings = loadSettings();
+    document.documentElement.style.setProperty('--q-font-size', settings.fontSize + 'px');
+
+    let activeList = [...part.questions];
+    let reviewMistakesOnly = false;
+    let currentIdx = 0;
+    let elapsed = 0;
+    let solved = {};      // id -> true
+    let firstTry = {};    // id -> true (answered right on first attempt)
+    let wrongCounts = {}; // id -> number of wrong attempts
+    let showBanner = true;
+    let autoTimer = null;
+
+    // Ephemeral state for the question currently on screen
+    let wrongMcqKeys = new Set();
+    let selectedMcqKey = null;
+    let mcqSolvedNow = false;
+    let hintShown = false;
+
+    let tfSelections = {}; // {a: true/false/null, ...}
+    let tfCheckedWrongKeys = new Set();
+    let tfCheckedRightKeys = new Set();
+    let tfSolvedNow = false;
+
+    const saved = loadPartProgress(partNum);
+    if (saved) {
+      solved = saved.solved || {};
+      firstTry = saved.firstTry || {};
+      wrongCounts = saved.wrongCounts || {};
+      elapsed = saved.elapsed || 0;
+      if (typeof saved.currentIdx === 'number' && saved.currentIdx < activeList.length) {
+        currentIdx = saved.currentIdx;
+      }
+    }
+
+    if (settings.shuffle) {
+      applyShuffle(false);
+    }
+
+    // DOM refs
+    const els = {
+      partTitle: document.getElementById('part-title'),
+      timer: document.getElementById('timer-text'),
+      mastery: document.getElementById('mastery-text'),
+      banner: document.getElementById('shortcut-banner'),
+      shortcutList: document.getElementById('shortcut-list'),
+      bannerClose: document.getElementById('banner-close'),
+      cardHost: document.getElementById('card-host'),
+      dots: document.getElementById('dots-strip'),
+      qCounterBtn: document.getElementById('q-counter-btn'),
+      qCounterText: document.getElementById('q-counter-text'),
+      resetBtn: document.getElementById('reset-btn'),
+      actionBtn: document.getElementById('primary-action-btn'),
+      prevBtn: document.getElementById('prev-btn'),
+      modal: document.getElementById('q-modal'),
+      modalClose: document.getElementById('modal-close'),
+      qNavGrid: document.getElementById('q-nav-grid'),
+      fontDec: document.getElementById('font-dec'),
+      fontInc: document.getElementById('font-inc'),
+      soundToggle: document.getElementById('sound-toggle'),
+      autoToggle: document.getElementById('auto-toggle'),
+      shuffleToggle: document.getElementById('shuffle-toggle'),
+      fullscreenBtn: document.getElementById('fullscreen-btn')
+    };
+
+    els.partTitle.textContent = `Phần ${partNum}/3 · Ôn luyện Lịch sử 12`;
+
+    function persist() {
+      if (!reviewMistakesOnly) {
+        savePartProgress(partNum, {
+          solved,
+          firstTry,
+          wrongCounts,
+          elapsed,
+          currentIdx
+        });
+      }
+    }
+
+    function applyShuffle(resetIdx) {
+      const unsolved = part.questions.filter((q) => !solved[q.id]);
+      const done = part.questions.filter((q) => solved[q.id]);
+      const shuffleArr = (arr) => {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      };
+      activeList = settings.shuffle ? [...shuffleArr(unsolved), ...done] : [...part.questions];
+      if (resetIdx) currentIdx = 0;
+    }
+
+    function resetEphemeral() {
+      if (autoTimer) {
+        clearTimeout(autoTimer);
+        autoTimer = null;
+      }
+      wrongMcqKeys = new Set();
+      selectedMcqKey = null;
+      mcqSolvedNow = false;
+      hintShown = false;
+      tfSelections = { a: null, b: null, c: null, d: null };
+      tfCheckedWrongKeys = new Set();
+      tfCheckedRightKeys = new Set();
+      tfSolvedNow = false;
+    }
+
+    function syncTopControls() {
+      els.soundToggle.classList.toggle('active', settings.sound);
+      els.soundToggle.textContent = settings.sound ? '🔊 Âm thanh' : '🔇 Tắt tiếng';
+      els.autoToggle.classList.toggle('active', settings.autoNext);
+      els.autoToggle.title = 'Tự động sang câu tiếp theo khi trả lời đúng';
+      els.autoToggle.textContent = settings.autoNext ? '⚡ Tự qua câu: Bật' : '⚡ Tự qua câu: Tắt';
+      els.shuffleToggle.classList.toggle('active', settings.shuffle);
+      els.shuffleToggle.textContent = settings.shuffle ? '🔀 Xáo trộn: Bật' : '🔀 Thứ tự gốc';
+    }
+
+    function updateMastery() {
+      const doneCount = activeList.filter((q) => solved[q.id]).length;
+      els.mastery.textContent = `Đã đúng: ${doneCount}/${activeList.length}`;
+      els.timer.textContent = formatTime(elapsed);
+    }
+
+    function getCurrentQuestion() {
+      return activeList[currentIdx] || null;
+    }
+
+    function findNextUnsolvedIndex(fromIdx) {
+      for (let i = fromIdx + 1; i < activeList.length; i++) {
+        if (!solved[activeList[i].id]) return i;
+      }
+      for (let i = 0; i < fromIdx; i++) {
+        if (!solved[activeList[i].id]) return i;
+      }
+      return -1;
+    }
+
+    function advanceAfterCorrect() {
+      if (currentIdx + 1 < activeList.length) {
+        currentIdx += 1;
+        resetEphemeral();
+        persist();
+        render();
+        return;
+      }
+      const nextUnsolved = findNextUnsolvedIndex(currentIdx);
+      if (nextUnsolved !== -1) {
+        currentIdx = nextUnsolved;
+        resetEphemeral();
+        persist();
+        render();
+        return;
+      }
+      // All done!
+      currentIdx = activeList.length;
+      resetEphemeral();
+      persist();
+      render();
+    }
+
+    function markSolved(q) {
+      if (!solved[q.id]) {
+        solved[q.id] = true;
+        if (!wrongCounts[q.id]) {
+          firstTry[q.id] = true;
+        }
+      }
+      persist();
+      updateMastery();
+    }
+
+    function handleMcqChoice(key) {
+      const q = getCurrentQuestion();
+      if (!q || q.type !== 'mcq' || mcqSolvedNow) return;
+
+      if (!settings.instantMcq) {
+        selectedMcqKey = key;
+        renderQuestionCard();
+        updateBottomBar();
+        return;
+      }
+
+      evaluateMcq(key);
+    }
+
+    function evaluateMcq(key) {
+      const q = getCurrentQuestion();
+      if (!q || !key || mcqSolvedNow) return;
+      selectedMcqKey = key;
+
+      if (key === q.correct) {
+        mcqSolvedNow = true;
+        if (settings.sound) playTone('ok');
+        markSolved(q);
+        renderQuestionCard();
+        updateBottomBar();
+        if (settings.autoNext) {
+          autoTimer = setTimeout(() => {
+            advanceAfterCorrect();
+          }, 620);
+        }
+      } else {
+        wrongMcqKeys.add(key);
+        wrongCounts[q.id] = (wrongCounts[q.id] || 0) + 1;
+        if (settings.sound) playTone('err');
+        persist();
+        renderQuestionCard();
+        updateBottomBar();
+      }
+    }
+
+    function handleTfSelect(stmtKey, val) {
+      const q = getCurrentQuestion();
+      if (!q || q.type !== 'true_false' || tfSolvedNow) return;
+      tfSelections[stmtKey] = val;
+      // Clear previous wrong highlight on that row when user changes it
+      tfCheckedWrongKeys.delete(stmtKey);
+      tfCheckedRightKeys.delete(stmtKey);
+      renderQuestionCard();
+      updateBottomBar();
+    }
+
+    function evaluateTf() {
+      const q = getCurrentQuestion();
+      if (!q || q.type !== 'true_false' || tfSolvedNow) return;
+      const allPicked = q.statements.every((s) => tfSelections[s.key] !== null);
+      if (!allPicked) return;
+
+      tfCheckedWrongKeys = new Set();
+      tfCheckedRightKeys = new Set();
+      let allCorrect = true;
+
+      q.statements.forEach((s) => {
+        if (tfSelections[s.key] === s.correct) {
+          tfCheckedRightKeys.add(s.key);
+        } else {
+          tfCheckedWrongKeys.add(s.key);
+          allCorrect = false;
+        }
+      });
+
+      if (allCorrect) {
+        tfSolvedNow = true;
+        if (settings.sound) playTone('ok');
+        markSolved(q);
+        renderQuestionCard();
+        updateBottomBar();
+        if (settings.autoNext) {
+          autoTimer = setTimeout(() => {
+            advanceAfterCorrect();
+          }, 750);
+        }
+      } else {
+        wrongCounts[q.id] = (wrongCounts[q.id] || 0) + 1;
+        if (settings.sound) playTone('err');
+        persist();
+        renderQuestionCard();
+        updateBottomBar();
+      }
+    }
+
+    function renderShortcutBanner(q) {
+      if (!showBanner || !q) {
+        els.banner.style.display = 'none';
+        return;
+      }
+      els.banner.style.display = 'flex';
+      if (q.type === 'mcq') {
+        els.shortcutList.innerHTML = `
+          <span><strong>Phím tắt:</strong></span>
+          <span><span class="kbd">1</span> Chọn A</span>
+          <span><span class="kbd">2</span> Chọn B</span>
+          <span><span class="kbd">3</span> Chọn C</span>
+          <span><span class="kbd">4</span> Chọn D</span>
+          <span><span class="kbd">Enter</span> Kiểm tra / Câu tiếp theo</span>
+        `;
+      } else {
+        els.shortcutList.innerHTML = `
+          <span><strong>Câu Đúng – Sai:</strong></span>
+          <span>Chọn <strong>Đúng</strong> hoặc <strong>Sai</strong> cho cả 4 ý a, b, c, d</span>
+          <span><span class="kbd">Enter</span> Kiểm tra / Câu tiếp theo</span>
+        `;
+      }
+    }
+
+    function renderCompletion() {
+      els.banner.style.display = 'none';
+      const total = activeList.length;
+      const firstCount = activeList.filter((q) => firstTry[q.id]).length;
+      const mistakeQs = activeList.filter((q) => (wrongCounts[q.id] || 0) > 0);
+      const nextPart = partNum < 3 ? window.QUIZ_PARTS[String(partNum + 1)] : null;
+
+      els.cardHost.innerHTML = `
+        <div class="completion-card">
+          <div class="completion-icon">✓</div>
+          <h2 style="margin:0 0 6px;">Hoàn thành Phần ${partNum}!</h2>
+          <p style="margin:0;color:var(--text-secondary);">
+            ${reviewMistakesOnly
+              ? 'Bạn đã trả lời đúng toàn bộ các câu từng làm sai.'
+              : `Bạn đã trả lời đúng toàn bộ ${total} câu hỏi trong ${part.title}.`}
+          </p>
+          <div class="completion-stats">
+            <div class="stat-box">
+              <div class="val" style="color:var(--success);">${total}/${total}</div>
+              <div class="lbl">Câu đã hoàn thành</div>
+            </div>
+            <div class="stat-box">
+              <div class="val" style="color:var(--primary);">${firstCount}/${total}</div>
+              <div class="lbl">Đúng ngay lần đầu</div>
+            </div>
+            <div class="stat-box">
+              <div class="val">${formatTime(elapsed)}</div>
+              <div class="lbl">Thời gian ôn luyện</div>
+            </div>
+          </div>
+          <div class="completion-actions">
+            ${mistakeQs.length > 0 && !reviewMistakesOnly ? `
+              <button class="btn btn-soft" id="review-mistakes-btn">
+                Ôn lại ${mistakeQs.length} câu từng sai
+              </button>
+            ` : ''}
+            <button class="btn btn-outline" id="restart-part-btn">Làm lại phần này</button>
+            <a class="btn btn-outline" href="index.html">Về trang chủ</a>
+            ${nextPart ? `
+              <a class="btn btn-primary" href="${nextPart.file}">Sang Phần ${partNum + 1} (${nextPart.questions.length} câu) →</a>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      const revBtn = document.getElementById('review-mistakes-btn');
+      if (revBtn) {
+        revBtn.addEventListener('click', () => {
+          reviewMistakesOnly = true;
+          activeList = [...mistakeQs];
+          activeList.forEach((q) => {
+            delete solved[q.id];
+          });
+          currentIdx = 0;
+          resetEphemeral();
+          render();
+        });
+      }
+      document.getElementById('restart-part-btn').addEventListener('click', restartAll);
+    }
+
+    function renderQuestionCard() {
+      const q = getCurrentQuestion();
+      if (!q) {
+        renderCompletion();
+        return;
+      }
+
+      const prevWrongCount = wrongCounts[q.id] || 0;
+      const isAlreadyDone = !!solved[q.id];
+
+      let bodyHtml = '';
+      if (q.type === 'mcq') {
+        const optsHtml = q.options
+          .map((opt) => {
+            const isRight = mcqSolvedNow && opt.key === q.correct;
+            const isWrong = wrongMcqKeys.has(opt.key);
+            const isSel = !settings.instantMcq && selectedMcqKey === opt.key && !isRight && !isWrong;
+            const isHint = hintShown && opt.key === q.correct && !mcqSolvedNow;
+            let cls = 'option-btn';
+            if (isRight) cls += ' correct';
+            else if (isWrong) cls += ' wrong';
+            else if (isSel) cls += ' selected';
+            if (isHint) cls += ' hinted';
+
+            let statusTxt = '';
+            if (isRight) statusTxt = '<span class="option-status">✓ Chính xác</span>';
+            else if (isWrong) statusTxt = '<span class="option-status">✕ Sai</span>';
+            else if (isHint) statusTxt = '<span class="option-status" style="color:var(--warn);">Gợi ý</span>';
+
+            return `
+              <button type="button" class="${cls}" data-opt="${opt.key}" ${mcqSolvedNow || isWrong ? 'disabled' : ''}>
+                <span class="option-letter">${opt.key}</span>
+                <span class="option-text">${escapeHtml(opt.text)}</span>
+                ${statusTxt}
+              </button>
+            `;
+          })
+          .join('');
+
+        let feedbackHtml = '';
+        if (mcqSolvedNow) {
+          feedbackHtml = `
+            <div class="feedback-banner success">
+              <span>✓ Chính xác! Đáp án đúng là <strong>${q.correct}</strong>.${settings.autoNext ? ' Đang chuyển câu tiếp theo...' : ''}</span>
+            </div>
+          `;
+        } else if (wrongMcqKeys.size > 0) {
+          feedbackHtml = `
+            <div class="feedback-banner error">
+              <span>✕ Chưa đúng! Hãy chọn đáp án khác để tiếp tục.</span>
+              ${!hintShown ? '<button type="button" class="hint-btn" id="show-hint-btn">Xem gợi ý đáp án</button>' : '<span style="color:var(--warn);font-size:13px;">Đã đánh dấu gợi ý — hãy bấm vào đáp án đúng</span>'}
+            </div>
+          `;
+        }
+
+        bodyHtml = `
+          <div class="q-prompt">${escapeHtml(q.prompt)}</div>
+          <div class="instruction-divider">Chọn một đáp án đúng</div>
+          <div class="options-list">${optsHtml}</div>
+          ${feedbackHtml}
+        `;
+      } else {
+        const parsed = splitPassage(q.prompt);
+        const promptHtml = parsed.intro
+          ? `
+            <div class="passage-intro">${escapeHtml(parsed.intro)}</div>
+            <div class="passage-box">
+              <div>${escapeHtml(parsed.body)}</div>
+              ${parsed.source ? `<div class="passage-source">${escapeHtml(parsed.source)}</div>` : ''}
+            </div>
+          `
+          : `<div class="q-prompt">${escapeHtml(q.prompt)}</div>`;
+
+        const stmtsHtml = q.statements
+          .map((s) => {
+            const pick = tfSelections[s.key];
+            const isRight = tfCheckedRightKeys.has(s.key) || tfSolvedNow;
+            const isWrong = tfCheckedWrongKeys.has(s.key);
+            let rowCls = 'tf-row';
+            if (isRight) rowCls += ' tf-correct';
+            else if (isWrong) rowCls += ' tf-wrong';
+
+            const hintTrue = hintShown && s.correct === true && !tfSolvedNow;
+            const hintFalse = hintShown && s.correct === false && !tfSolvedNow;
+
+            let trueCls = 'tf-toggle';
+            if (isRight && s.correct === true) trueCls += ' checked-right';
+            else if (isWrong && pick === true) trueCls += ' checked-wrong';
+            else if (pick === true) trueCls += ' active-true';
+            if (hintTrue) trueCls += ' hinted';
+
+            let falseCls = 'tf-toggle';
+            if (isRight && s.correct === false) falseCls += ' checked-right';
+            else if (isWrong && pick === false) falseCls += ' checked-wrong';
+            else if (pick === false) falseCls += ' active-false';
+            if (hintFalse) falseCls += ' hinted';
+
+            return `
+              <div class="${rowCls}">
+                <div class="tf-row-text">
+                  <span class="tf-key">${s.key})</span>${escapeHtml(s.text)}
+                </div>
+                <div class="tf-controls">
+                  <button type="button" class="${trueCls}" data-tf-key="${s.key}" data-tf-val="true" ${tfSolvedNow ? 'disabled' : ''}>Đúng</button>
+                  <button type="button" class="${falseCls}" data-tf-key="${s.key}" data-tf-val="false" ${tfSolvedNow ? 'disabled' : ''}>Sai</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        let feedbackHtml = '';
+        if (tfSolvedNow) {
+          feedbackHtml = `
+            <div class="feedback-banner success">
+              <span>✓ Chính xác cả 4 ý!${settings.autoNext ? ' Đang chuyển câu tiếp theo...' : ''}</span>
+            </div>
+          `;
+        } else if (tfCheckedWrongKeys.size > 0) {
+          feedbackHtml = `
+            <div class="feedback-banner error">
+              <span>✕ Có ${tfCheckedWrongKeys.size} ý chưa đúng (đã tô đỏ). Hãy sửa lại rồi bấm Kiểm tra!</span>
+              ${!hintShown ? '<button type="button" class="hint-btn" id="show-hint-btn">Xem gợi ý đáp án</button>' : '<span style="color:var(--warn);font-size:13px;">Đã viền vàng đáp án đúng</span>'}
+            </div>
+          `;
+        }
+
+        bodyHtml = `
+          ${promptHtml}
+          <div class="instruction-divider">Chọn Đúng hoặc Sai cho từng ý</div>
+          <div class="tf-list">${stmtsHtml}</div>
+          ${feedbackHtml}
+        `;
+      }
+
+      els.cardHost.innerHTML = `
+        <div class="question-card">
+          <div class="section-header-row">
+            <span class="section-name">${escapeHtml(q.section)}</span>
+            <div class="question-badges">
+              <span class="q-meta-chip">Đề gốc: Câu ${q.origNum}</span>
+              <span class="q-meta-chip q-id-chip">ID:${q.id}</span>
+              ${isAlreadyDone ? '<span class="q-meta-chip" style="color:var(--success);border-color:#bbf7d0;background:var(--success-bg);">✓ Đã thuộc</span>' : ''}
+              ${prevWrongCount > 0 ? `<span class="q-meta-chip retry">Sai ${prevWrongCount} lần</span>` : ''}
+            </div>
+          </div>
+          <div class="q-number-line">
+            <span class="q-number-title">Câu ${currentIdx + 1} / ${activeList.length}</span>
+          </div>
+          ${bodyHtml}
+        </div>
+      `;
+
+      // Attach listeners
+      els.cardHost.querySelectorAll('[data-opt]').forEach((btn) => {
+        btn.addEventListener('click', () => handleMcqChoice(btn.getAttribute('data-opt')));
+      });
+
+      els.cardHost.querySelectorAll('[data-tf-key]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-tf-key');
+          const v = btn.getAttribute('data-tf-val') === 'true';
+          handleTfSelect(k, v);
+        });
+      });
+
+      const hintBtn = document.getElementById('show-hint-btn');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', () => {
+          hintShown = true;
+          renderQuestionCard();
+        });
+      }
+    }
+
+    function updateBottomBar() {
+      const q = getCurrentQuestion();
+      if (!q) {
+        els.qCounterText.textContent = `Hoàn thành ${activeList.length}/${activeList.length}`;
+        els.dots.innerHTML = '';
+        els.actionBtn.style.display = 'none';
+        els.prevBtn.style.display = 'none';
+        return;
+      }
+
+      els.actionBtn.style.display = 'inline-flex';
+      els.prevBtn.style.display = 'inline-flex';
+      els.prevBtn.disabled = currentIdx === 0;
+      els.qCounterText.textContent = `Câu ${currentIdx + 1}/${activeList.length}`;
+
+      els.dots.innerHTML = activeList
+        .map((item, idx) => {
+          let cls = 'dot';
+          if (idx === currentIdx) cls += ' current';
+          else if (solved[item.id]) cls += ' done';
+          else if ((wrongCounts[item.id] || 0) > 0) cls += ' had-wrong';
+          return `<button type="button" class="${cls}" data-jump="${idx}" title="Câu ${idx + 1}"></button>`;
+        })
+        .join('');
+
+      els.dots.querySelectorAll('[data-jump]').forEach((d) => {
+        d.addEventListener('click', () => jumpTo(Number(d.getAttribute('data-jump'))));
+      });
+
+      if (q.type === 'mcq') {
+        if (mcqSolvedNow) {
+          els.actionBtn.className = 'btn btn-success';
+          els.actionBtn.disabled = false;
+          els.actionBtn.textContent = currentIdx + 1 < activeList.length ? 'Câu tiếp theo →' : 'Hoàn thành ✓';
+        } else if (!settings.instantMcq) {
+          els.actionBtn.className = 'btn btn-primary';
+          els.actionBtn.disabled = !selectedMcqKey;
+          els.actionBtn.textContent = 'Kiểm tra';
+        } else if (solved[q.id]) {
+          // User jumped back to an already-solved question
+          els.actionBtn.className = 'btn btn-outline';
+          els.actionBtn.disabled = false;
+          els.actionBtn.textContent = 'Câu tiếp theo →';
+        } else {
+          els.actionBtn.className = 'btn btn-primary';
+          els.actionBtn.disabled = true;
+          els.actionBtn.textContent = 'Chọn đáp án đúng để qua câu';
+        }
+      } else {
+        if (tfSolvedNow) {
+          els.actionBtn.className = 'btn btn-success';
+          els.actionBtn.disabled = false;
+          els.actionBtn.textContent = currentIdx + 1 < activeList.length ? 'Câu tiếp theo →' : 'Hoàn thành ✓';
+        } else {
+          const allPicked = q.statements.every((s) => tfSelections[s.key] !== null);
+          els.actionBtn.className = 'btn btn-primary';
+          els.actionBtn.disabled = !allPicked;
+          els.actionBtn.textContent = 'Kiểm tra';
+        }
+      }
+    }
+
+    function jumpTo(idx) {
+      if (idx < 0 || idx >= activeList.length) return;
+      currentIdx = idx;
+      resetEphemeral();
+      persist();
+      render();
+      els.modal.classList.remove('open');
+    }
+
+    function openQuestionModal() {
+      els.qNavGrid.innerHTML = activeList
+        .map((item, idx) => {
+          let cls = 'q-nav-btn';
+          if (idx === currentIdx) cls += ' current';
+          else if (solved[item.id]) cls += ' done';
+          else if ((wrongCounts[item.id] || 0) > 0) cls += ' had-wrong';
+          return `
+            <button type="button" class="${cls}" data-modal-jump="${idx}">
+              ${idx + 1}
+              ${item.type === 'true_false' ? '<span class="tf-mini">Đ/S</span>' : ''}
+            </button>
+          `;
+        })
+        .join('');
+      els.qNavGrid.querySelectorAll('[data-modal-jump]').forEach((b) => {
+        b.addEventListener('click', () => jumpTo(Number(b.getAttribute('data-modal-jump'))));
+      });
+      els.modal.classList.add('open');
+    }
+
+    function restartAll() {
+      reviewMistakesOnly = false;
+      solved = {};
+      firstTry = {};
+      wrongCounts = {};
+      elapsed = 0;
+      currentIdx = 0;
+      applyShuffle(true);
+      resetEphemeral();
+      persist();
+      render();
+    }
+
+    function render() {
+      updateMastery();
+      syncTopControls();
+      renderShortcutBanner(getCurrentQuestion());
+      renderQuestionCard();
+      updateBottomBar();
+    }
+
+    // Event bindings
+    els.bannerClose.addEventListener('click', () => {
+      showBanner = false;
+      renderShortcutBanner(getCurrentQuestion());
+    });
+
+    els.prevBtn.addEventListener('click', () => {
+      if (currentIdx > 0) jumpTo(currentIdx - 1);
+    });
+
+    els.actionBtn.addEventListener('click', () => {
+      const q = getCurrentQuestion();
+      if (!q) return;
+      if (q.type === 'mcq') {
+        if (mcqSolvedNow || solved[q.id]) {
+          advanceAfterCorrect();
+        } else if (!settings.instantMcq && selectedMcqKey) {
+          evaluateMcq(selectedMcqKey);
+        }
+      } else {
+        if (tfSolvedNow) {
+          advanceAfterCorrect();
+        } else {
+          evaluateTf();
+        }
+      }
+    });
+
+    els.resetBtn.addEventListener('click', () => {
+      if (confirm('Bạn muốn làm lại từ đầu phần này?')) {
+        restartAll();
+      }
+    });
+
+    els.qCounterBtn.addEventListener('click', openQuestionModal);
+    els.modalClose.addEventListener('click', () => els.modal.classList.remove('open'));
+    els.modal.addEventListener('click', (e) => {
+      if (e.target === els.modal) els.modal.classList.remove('open');
+    });
+
+    els.fontDec.addEventListener('click', () => {
+      settings.fontSize = Math.max(13, settings.fontSize - 1);
+      document.documentElement.style.setProperty('--q-font-size', settings.fontSize + 'px');
+      saveSettings(settings);
+    });
+    els.fontInc.addEventListener('click', () => {
+      settings.fontSize = Math.min(22, settings.fontSize + 1);
+      document.documentElement.style.setProperty('--q-font-size', settings.fontSize + 'px');
+      saveSettings(settings);
+    });
+
+    els.soundToggle.addEventListener('click', () => {
+      settings.sound = !settings.sound;
+      saveSettings(settings);
+      syncTopControls();
+    });
+
+    els.autoToggle.addEventListener('click', () => {
+      settings.autoNext = !settings.autoNext;
+      saveSettings(settings);
+      syncTopControls();
+    });
+
+    els.shuffleToggle.addEventListener('click', () => {
+      settings.shuffle = !settings.shuffle;
+      saveSettings(settings);
+      applyShuffle(true);
+      resetEphemeral();
+      render();
+    });
+
+    els.fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    const settingsToggleBtn = document.getElementById('settings-toggle-btn');
+    const topbarRight = document.getElementById('topbar-right');
+    if (settingsToggleBtn && topbarRight) {
+      settingsToggleBtn.addEventListener('click', () => {
+        const isOpen = topbarRight.classList.toggle('open');
+        settingsToggleBtn.classList.toggle('active', isOpen);
+      });
+    }
+
+    // Keyboard shortcuts matching Azota
+    document.addEventListener('keydown', (e) => {
+      if (els.modal.classList.contains('open')) {
+        if (e.key === 'Escape') els.modal.classList.remove('open');
+        return;
+      }
+      const q = getCurrentQuestion();
+      if (!q) return;
+
+      if (q.type === 'mcq') {
+        const keyMap = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
+        if (keyMap[e.key] && !mcqSolvedNow) {
+          const letter = keyMap[e.key];
+          if (!wrongMcqKeys.has(letter)) {
+            handleMcqChoice(letter);
+          }
+          return;
+        }
+      }
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!els.actionBtn.disabled) {
+          els.actionBtn.click();
+        }
+      }
+    });
+
+    // Timer
+    setInterval(() => {
+      if (currentIdx < activeList.length) {
+        elapsed += 1;
+        els.timer.textContent = formatTime(elapsed);
+        if (elapsed % 5 === 0) persist();
+      }
+    }, 1000);
+
+    // If part was already fully finished when reopening, start at 0 or completion
+    if (activeList.every((q) => solved[q.id])) {
+      currentIdx = activeList.length;
+    }
+
+    render();
+  };
+})();
