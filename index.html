@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Ôn luyện Trắc nghiệm 12 — Lịch sử, Tiếng Anh &amp; Sinh học</title>
-  <script src="mess-redirect.js?v=20261208f"></script>
-  <link rel="stylesheet" href="styles.css?v=20261208f" />
+  <script src="theme.js?v=20261208g"></script>
+  <script src="mess-redirect.js?v=20261208g"></script>
+  <link rel="stylesheet" href="styles.css?v=20261208g" />
 </head>
 <body>
   <div class="hub-shell">
@@ -14,7 +15,10 @@
         <span class="brand-badge" id="brand-badge">LS</span>
         <span>Ôn luyện Trắc nghiệm · Phong cách Azota</span>
       </div>
-      <button type="button" class="btn btn-outline btn-sm" id="reset-subject-btn">Xóa tiến độ môn này</button>
+      <div class="hub-header-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="reset-subject-btn">Xóa tiến độ môn này</button>
+        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" title="Chuyển chế độ Sáng / Tối"></button>
+      </div>
     </header>
 
     <main class="hub-main">
@@ -64,10 +68,10 @@
     </main>
   </div>
 
-  <script src="questions-data.js?v=20261208f"></script>
-  <script src="eng-data.js?v=20261208f"></script>
-  <script src="sinh-data.js?v=20261208f"></script>
-  <script src="quiz-app.js?v=20261208f"></script>
+  <script src="questions-data.js?v=20261208g"></script>
+  <script src="eng-data.js?v=20261208g"></script>
+  <script src="sinh-data.js?v=20261208g"></script>
+  <script src="quiz-app.js?v=20261208g"></script>
   <script>
     (function () {
       const SUBJECT_STORAGE_KEY = 'azota_active_subject';
