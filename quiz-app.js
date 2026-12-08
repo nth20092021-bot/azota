@@ -5,14 +5,15 @@
   function loadSettings() {
     try {
       const merged = Object.assign(
-        { fontSize: 16, sound: true, autoNext: false, instantMcq: true, shuffle: true },
+        { fontSize: 16, sound: true, autoNext: false, instantMcq: false, shuffle: true },
         JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')
       );
       merged.autoNext = false;
+      merged.instantMcq = false;
       merged.shuffle = true;
       return merged;
     } catch {
-      return { fontSize: 16, sound: true, autoNext: false, instantMcq: true, shuffle: true };
+      return { fontSize: 16, sound: true, autoNext: false, instantMcq: false, shuffle: true };
     }
   }
 
@@ -28,12 +29,13 @@
   function createAttemptPlan(questions) {
     const mcqs = shuffleArray(questions.filter((q) => q.type === 'mcq'));
     const tfs = shuffleArray(questions.filter((q) => q.type === 'true_false'));
-    const orderIds = [...mcqs, ...tfs].map((q) => q.id);
+    const shorts = shuffleArray(questions.filter((q) => q.type === 'short_answer'));
+    const orderIds = [...mcqs, ...tfs, ...shorts].map((q) => q.id);
     const itemOrders = {};
     questions.forEach((q) => {
       if (q.type === 'mcq') {
         itemOrders[q.id] = shuffleArray(['A', 'B', 'C', 'D']);
-      } else {
+      } else if (q.type === 'true_false') {
         itemOrders[q.id] = shuffleArray(['a', 'b', 'c', 'd']);
       }
     });
@@ -67,7 +69,7 @@
           return { key: newKey, text: optMap.get(origKey) };
         });
         return { ...q, options: newOptions, correct: newCorrect };
-      } else {
+      } else if (q.type === 'true_false') {
         const letters = ['a', 'b', 'c', 'd'];
         const stmtMap = new Map(q.statements.map((s) => [s.key, s]));
         const srcKeys = Array.isArray(perm) && perm.length === 4 ? perm : letters;
@@ -76,6 +78,8 @@
           return { key: letters[idx], text: orig.text, correct: orig.correct };
         });
         return { ...q, statements: newStatements };
+      } else {
+        return { ...q };
       }
     });
   }
@@ -167,6 +171,19 @@
       .replace(/"/g, '&quot;');
   }
 
+  function formatRichText(str) {
+    return escapeHtml(str).replace(/X\^([A-Za-z])/g, 'X<sup>$1</sup>');
+  }
+
+  function normalizeShortAnswer(val) {
+    return String(val || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '')
+      .replace(/\./g, ',')
+      .replace(/%$/, '');
+  }
+
   function splitPassage(prompt) {
     // Format historical reading passages nicely for Đúng/Sai questions
     const m = prompt.match(/^(Đọc đoạn tư liệu sau[^:]*:)\s*([\s\S]+)$/i);
@@ -247,6 +264,10 @@
     let tfCheckedWrongKeys = new Set();
     let tfCheckedRightKeys = new Set();
     let tfSolvedNow = false;
+
+    let shortInput = '';
+    let shortCheckedWrong = false;
+    let shortSolvedNow = false;
 
     const saved = loadPartProgress(subject.storagePrefix, partNum);
     if (saved) {
@@ -338,6 +359,9 @@
       tfCheckedWrongKeys = new Set();
       tfCheckedRightKeys = new Set();
       tfSolvedNow = false;
+      shortInput = '';
+      shortCheckedWrong = false;
+      shortSolvedNow = false;
     }
 
     function syncTopControls() {
@@ -436,6 +460,36 @@
         }
       } else {
         wrongMcqKeys.add(key);
+        selectedMcqKey = null;
+        wrongCounts[q.id] = (wrongCounts[q.id] || 0) + 1;
+        if (settings.sound) playTone('err');
+        persist();
+        renderQuestionCard();
+        updateBottomBar();
+      }
+    }
+
+    function evaluateShort() {
+      const q = getCurrentQuestion();
+      if (!q || q.type !== 'short_answer' || shortSolvedNow) return;
+      const userNorm = normalizeShortAnswer(shortInput);
+      if (!userNorm) return;
+      const expectedNorm = normalizeShortAnswer(q.correct);
+
+      if (userNorm === expectedNorm) {
+        shortSolvedNow = true;
+        shortCheckedWrong = false;
+        if (settings.sound) playTone('ok');
+        markSolved(q);
+        renderQuestionCard();
+        updateBottomBar();
+        if (settings.autoNext) {
+          autoTimer = setTimeout(() => {
+            advanceAfterCorrect();
+          }, 680);
+        }
+      } else {
+        shortCheckedWrong = true;
         wrongCounts[q.id] = (wrongCounts[q.id] || 0) + 1;
         if (settings.sound) playTone('err');
         persist();
@@ -509,10 +563,16 @@
           <span><span class="kbd">4</span> Chọn D</span>
           <span><span class="kbd">Enter</span> Kiểm tra / Câu tiếp theo</span>
         `;
-      } else {
+      } else if (q.type === 'true_false') {
         els.shortcutList.innerHTML = `
           <span><strong>Câu Đúng – Sai:</strong></span>
           <span>Chọn <strong>Đúng</strong> hoặc <strong>Sai</strong> cho cả 4 ý a, b, c, d</span>
+          <span><span class="kbd">Enter</span> Kiểm tra / Câu tiếp theo</span>
+        `;
+      } else {
+        els.shortcutList.innerHTML = `
+          <span><strong>Trả lời ngắn:</strong></span>
+          <span>Nhập đáp án vào ô trống (dùng dấu phẩy <strong>,</strong> hoặc chấm <strong>.</strong> đều được)</span>
           <span><span class="kbd">Enter</span> Kiểm tra / Câu tiếp theo</span>
         `;
       }
@@ -614,7 +674,7 @@
             return `
               <button type="button" class="${cls}" data-opt="${opt.key}" ${mcqSolvedNow || isWrong ? 'disabled' : ''}>
                 <span class="option-letter">${opt.key}</span>
-                <span class="option-text">${escapeHtml(opt.text)}</span>
+                <span class="option-text">${formatRichText(opt.text)}</span>
                 ${statusTxt}
               </button>
             `;
@@ -625,37 +685,37 @@
         if (mcqSolvedNow) {
           feedbackHtml = `
             <div class="feedback-banner success">
-              <span>✓ Chính xác! Đáp án đúng là <strong>${q.correct}</strong>.${settings.autoNext ? ' Đang chuyển câu tiếp theo...' : ''}</span>
+              <span>✓ Chính xác! Đáp án đúng là <strong>${q.correct}</strong>.${q.note ? ` (${escapeHtml(q.note)})` : ''}${settings.autoNext ? ' Đang chuyển câu tiếp theo...' : ''}</span>
             </div>
           `;
-        } else if (wrongMcqKeys.size > 0) {
+        } else if (wrongMcqKeys.size > 0 && !selectedMcqKey) {
           feedbackHtml = `
             <div class="feedback-banner error">
-              <span>✕ Chưa đúng! Hãy chọn đáp án khác để tiếp tục.</span>
-              ${!hintShown ? '<button type="button" class="hint-btn" id="show-hint-btn">Xem gợi ý đáp án</button>' : '<span style="color:var(--warn);font-size:13px;">Đã đánh dấu gợi ý — hãy bấm vào đáp án đúng</span>'}
+              <span>✕ Chưa đúng! Hãy chọn đáp án khác rồi bấm <strong>Kiểm tra</strong>.</span>
+              ${!hintShown ? '<button type="button" class="hint-btn" id="show-hint-btn">Xem gợi ý đáp án</button>' : '<span style="color:var(--warn);font-size:13px;">Đã đánh dấu gợi ý — hãy bấm vào đáp án đúng rồi bấm Kiểm tra</span>'}
             </div>
           `;
         }
 
         bodyHtml = `
-          <div class="q-prompt">${escapeHtml(q.prompt)}</div>
-          <div class="instruction-divider">Chọn một đáp án đúng</div>
+          <div class="q-prompt">${formatRichText(q.prompt)}</div>
+          <div class="instruction-divider">Chọn một đáp án rồi bấm Kiểm tra</div>
           <div class="options-list">${optsHtml}</div>
           ${feedbackHtml}
         `;
-      } else {
+      } else if (q.type === 'true_false') {
         const parsed = splitPassage(q.prompt || '');
         const promptHtml = !q.prompt
           ? `<div class="q-prompt" style="color:var(--text-secondary);font-weight:600;">Xác định tính Đúng hoặc Sai của các nhận định sau:</div>`
           : parsed.intro
             ? `
-              <div class="passage-intro">${escapeHtml(parsed.intro)}</div>
+              <div class="passage-intro">${formatRichText(parsed.intro)}</div>
               <div class="passage-box">
-                <div>${escapeHtml(parsed.body)}</div>
-                ${parsed.source ? `<div class="passage-source">${escapeHtml(parsed.source)}</div>` : ''}
+                <div>${formatRichText(parsed.body)}</div>
+                ${parsed.source ? `<div class="passage-source">${formatRichText(parsed.source)}</div>` : ''}
               </div>
             `
-            : `<div class="q-prompt">${escapeHtml(q.prompt)}</div>`;
+            : `<div class="q-prompt">${formatRichText(q.prompt)}</div>`;
 
         const stmtsHtml = q.statements
           .map((s) => {
@@ -684,7 +744,7 @@
             return `
               <div class="${rowCls}">
                 <div class="tf-row-text">
-                  <span class="tf-key">${s.key})</span>${escapeHtml(s.text)}
+                  <span class="tf-key">${s.key})</span>${formatRichText(s.text)}
                 </div>
                 <div class="tf-controls">
                   <button type="button" class="${trueCls}" data-tf-key="${s.key}" data-tf-val="true" ${tfSolvedNow ? 'disabled' : ''}>Đúng</button>
@@ -699,7 +759,7 @@
         if (tfSolvedNow) {
           feedbackHtml = `
             <div class="feedback-banner success">
-              <span>✓ Chính xác cả 4 ý!${settings.autoNext ? ' Đang chuyển câu tiếp theo...' : ''}</span>
+              <span>✓ Chính xác cả 4 ý!${q.note ? ` (${escapeHtml(q.note)})` : ''}${settings.autoNext ? ' Đang chuyển câu tiếp theo...' : ''}</span>
             </div>
           `;
         } else if (tfCheckedWrongKeys.size > 0) {
@@ -713,8 +773,38 @@
 
         bodyHtml = `
           ${promptHtml}
-          <div class="instruction-divider">Chọn Đúng hoặc Sai cho từng ý</div>
+          <div class="instruction-divider">Chọn Đúng hoặc Sai cho từng ý rồi bấm Kiểm tra</div>
           <div class="tf-list">${stmtsHtml}</div>
+          ${feedbackHtml}
+        `;
+      } else {
+        let inputCls = 'short-input';
+        if (shortSolvedNow) inputCls += ' correct';
+        else if (shortCheckedWrong) inputCls += ' wrong';
+
+        let feedbackHtml = '';
+        if (shortSolvedNow) {
+          feedbackHtml = `
+            <div class="feedback-banner success">
+              <span>✓ Chính xác! Đáp án đúng là <strong>${escapeHtml(q.correct)}</strong>.${q.note ? ` (${escapeHtml(q.note)})` : ''}${settings.autoNext ? ' Đang chuyển câu tiếp theo...' : ''}</span>
+            </div>
+          `;
+        } else if (shortCheckedWrong) {
+          feedbackHtml = `
+            <div class="feedback-banner error">
+              <span>✕ Chưa đúng! Hãy kiểm tra lại đáp án rồi bấm <strong>Kiểm tra</strong>.</span>
+              ${!hintShown ? '<button type="button" class="hint-btn" id="show-hint-btn">Xem gợi ý đáp án</button>' : `<span style="color:var(--warn);font-size:13px;">Gợi ý: <strong>${escapeHtml(q.correct)}</strong>${q.note ? ` (${escapeHtml(q.note)})` : ''}</span>`}
+            </div>
+          `;
+        }
+
+        bodyHtml = `
+          <div class="q-prompt">${formatRichText(q.prompt)}</div>
+          <div class="instruction-divider">Nhập đáp án ngắn rồi bấm Kiểm tra</div>
+          <div class="short-answer-box">
+            <label for="short-answer-input" class="short-label">Đáp án của bạn:</label>
+            <input id="short-answer-input" type="text" inputmode="decimal" autocomplete="off" class="${inputCls}" placeholder="Nhập số hoặc đáp án (ví dụ: 16 hoặc 0,25)..." value="${escapeHtml(shortInput)}" ${shortSolvedNow ? 'disabled' : ''} />
+          </div>
           ${feedbackHtml}
         `;
       }
@@ -749,6 +839,18 @@
           handleTfSelect(k, v);
         });
       });
+
+      const shortEl = document.getElementById('short-answer-input');
+      if (shortEl) {
+        shortEl.addEventListener('input', () => {
+          shortInput = shortEl.value;
+          if (shortCheckedWrong) {
+            shortCheckedWrong = false;
+            shortEl.classList.remove('wrong');
+          }
+          updateBottomBar();
+        });
+      }
 
       const hintBtn = document.getElementById('show-hint-btn');
       if (hintBtn) {
@@ -794,11 +896,20 @@
           els.actionBtn.disabled = false;
           els.actionBtn.textContent = currentIdx + 1 < activeList.length ? 'Câu tiếp theo →' : 'Hoàn thành ✓';
         } else if (!settings.instantMcq) {
-          els.actionBtn.className = 'btn btn-primary';
-          els.actionBtn.disabled = !selectedMcqKey;
-          els.actionBtn.textContent = 'Kiểm tra';
+          if (selectedMcqKey) {
+            els.actionBtn.className = 'btn btn-primary';
+            els.actionBtn.disabled = false;
+            els.actionBtn.textContent = 'Kiểm tra';
+          } else if (solved[q.id]) {
+            els.actionBtn.className = 'btn btn-outline';
+            els.actionBtn.disabled = false;
+            els.actionBtn.textContent = 'Câu tiếp theo →';
+          } else {
+            els.actionBtn.className = 'btn btn-primary';
+            els.actionBtn.disabled = true;
+            els.actionBtn.textContent = 'Kiểm tra';
+          }
         } else if (solved[q.id]) {
-          // User jumped back to an already-solved question
           els.actionBtn.className = 'btn btn-outline';
           els.actionBtn.disabled = false;
           els.actionBtn.textContent = 'Câu tiếp theo →';
@@ -807,7 +918,7 @@
           els.actionBtn.disabled = true;
           els.actionBtn.textContent = 'Chọn đáp án đúng để qua câu';
         }
-      } else {
+      } else if (q.type === 'true_false') {
         if (tfSolvedNow) {
           els.actionBtn.className = 'btn btn-success';
           els.actionBtn.disabled = false;
@@ -816,6 +927,24 @@
           const allPicked = q.statements.every((s) => tfSelections[s.key] !== null);
           els.actionBtn.className = 'btn btn-primary';
           els.actionBtn.disabled = !allPicked;
+          els.actionBtn.textContent = 'Kiểm tra';
+        }
+      } else {
+        if (shortSolvedNow) {
+          els.actionBtn.className = 'btn btn-success';
+          els.actionBtn.disabled = false;
+          els.actionBtn.textContent = currentIdx + 1 < activeList.length ? 'Câu tiếp theo →' : 'Hoàn thành ✓';
+        } else if (shortInput.trim().length > 0) {
+          els.actionBtn.className = 'btn btn-primary';
+          els.actionBtn.disabled = false;
+          els.actionBtn.textContent = 'Kiểm tra';
+        } else if (solved[q.id]) {
+          els.actionBtn.className = 'btn btn-outline';
+          els.actionBtn.disabled = false;
+          els.actionBtn.textContent = 'Câu tiếp theo →';
+        } else {
+          els.actionBtn.className = 'btn btn-primary';
+          els.actionBtn.disabled = true;
           els.actionBtn.textContent = 'Kiểm tra';
         }
       }
@@ -840,7 +969,7 @@
           return `
             <button type="button" class="${cls}" data-modal-jump="${idx}">
               ${idx + 1}
-              ${item.type === 'true_false' ? '<span class="tf-mini">Đ/S</span>' : ''}
+              ${item.type === 'true_false' ? '<span class="tf-mini">Đ/S</span>' : item.type === 'short_answer' ? '<span class="tf-mini">TLN</span>' : ''}
             </button>
           `;
         })
@@ -887,16 +1016,22 @@
       const q = getCurrentQuestion();
       if (!q) return;
       if (q.type === 'mcq') {
-        if (mcqSolvedNow || solved[q.id]) {
+        if (mcqSolvedNow || (solved[q.id] && !selectedMcqKey)) {
           advanceAfterCorrect();
         } else if (!settings.instantMcq && selectedMcqKey) {
           evaluateMcq(selectedMcqKey);
         }
-      } else {
+      } else if (q.type === 'true_false') {
         if (tfSolvedNow) {
           advanceAfterCorrect();
         } else {
           evaluateTf();
+        }
+      } else {
+        if (shortSolvedNow || (solved[q.id] && !shortInput.trim())) {
+          advanceAfterCorrect();
+        } else {
+          evaluateShort();
         }
       }
     });

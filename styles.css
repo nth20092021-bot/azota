@@ -911,6 +911,51 @@ button {
   border-color: #f59e0b;
 }
 
+/* Short Answer Input */
+.short-answer-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.short-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.short-input {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.short-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+
+.short-input.correct {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.short-input.wrong {
+  border-color: var(--error-border);
+  background: var(--error-bg);
+  color: var(--error);
+  animation: shakeX 0.32s ease;
+}
+
 /* Feedback banner inside card */
 .feedback-banner {
   margin-top: 16px;

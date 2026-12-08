@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Ôn luyện Trắc nghiệm 12 — Lịch sử &amp; Tin học</title>
-  <script src="mess-redirect.js?v=20261208b"></script>
-  <link rel="stylesheet" href="styles.css?v=20261208b" />
+  <title>Ôn luyện Trắc nghiệm 12 — Lịch sử, Tin học &amp; Sinh học</title>
+  <script src="mess-redirect.js?v=20261208c"></script>
+  <link rel="stylesheet" href="styles.css?v=20261208c" />
 </head>
 <body>
   <div class="hub-shell">
@@ -27,13 +27,17 @@
           <span>💻 Môn Tin học</span>
           <span class="subject-tab-meta">106 câu · 4 phần</span>
         </button>
+        <button type="button" class="subject-tab" data-subject="sinh">
+          <span>🧬 Môn Sinh học</span>
+          <span class="subject-tab-meta">85 câu · 3 phần</span>
+        </button>
       </section>
 
       <section class="exam-overview-card">
         <div class="exam-overview-info">
           <h1 id="exam-title">Ôn luyện môn Lịch sử _ 12A6, 12A8</h1>
           <div id="exam-desc" style="color:var(--text-secondary);font-size:14.5px;">
-            Chia đều thành các phần nhỏ để học ít câu hơn mỗi lần, dễ nhớ hơn. Trả lời đúng từng câu (bao gồm cả câu Đúng – Sai) để qua câu tiếp theo, tự động tráo câu sau mỗi lần làm.
+            Chia đều thành các phần nhỏ để học ít câu hơn mỗi lần, dễ nhớ hơn. Chọn đáp án rồi bấm Kiểm tra (nút xanh dương) để xét đúng sai; trả lời đúng để bấm sang câu tiếp theo.
           </div>
           <div class="exam-meta-row">
             <span class="meta-pill">Mã đề: <strong id="exam-code">scl0bg</strong></span>
@@ -55,9 +59,10 @@
     </main>
   </div>
 
-  <script src="questions-data.js?v=20261208b"></script>
-  <script src="tin-data.js?v=20261208b"></script>
-  <script src="quiz-app.js?v=20261208b"></script>
+  <script src="questions-data.js?v=20261208c"></script>
+  <script src="tin-data.js?v=20261208c"></script>
+  <script src="sinh-data.js?v=20261208c"></script>
+  <script src="quiz-app.js?v=20261208c"></script>
   <script>
     (function () {
       const SUBJECT_STORAGE_KEY = 'azota_active_subject';
@@ -84,10 +89,18 @@
         document.getElementById('exam-title').textContent = subject.examTitle;
         document.getElementById('exam-code').textContent = subject.examCode;
         document.getElementById('exam-total').textContent = subject.totalQuestions + ' câu';
-        document.getElementById('exam-breakdown').textContent =
-          `${subject.totalMcq} câu Nhiều lựa chọn + ${subject.totalTrueFalse} câu Đúng – Sai`;
+
+        const breakdownParts = [
+          `${subject.totalMcq} câu Nhiều lựa chọn`,
+          `${subject.totalTrueFalse} câu Đúng – Sai`
+        ];
+        if (subject.totalShortAnswer) {
+          breakdownParts.push(`${subject.totalShortAnswer} câu Trả lời ngắn`);
+        }
+        document.getElementById('exam-breakdown').textContent = breakdownParts.join(' + ');
+
         document.getElementById('exam-desc').textContent =
-          `Chia đều thành ${subject.totalParts} phần riêng biệt để học ít câu hơn mỗi lần, dễ nhớ hơn. Trả lời đúng từng câu (bao gồm cả câu Đúng – Sai) để qua câu tiếp theo, tự động tráo câu sau mỗi lần làm.`;
+          `Chia đều thành ${subject.totalParts} phần dễ học. Chọn đáp án rồi bấm nút Kiểm tra để xét đúng sai; đúng sẽ hiện xanh và mở nút Câu tiếp theo. Tự động tráo câu sau mỗi lần làm.`;
 
         document.querySelectorAll('#subject-tabs .subject-tab').forEach((btn) => {
           btn.classList.toggle('active', btn.getAttribute('data-subject') === activeSubject);
@@ -108,7 +121,12 @@
           const pct = Math.round((sum.done / sum.total) * 100);
           const mcqCount = part.questions.filter((q) => q.type === 'mcq').length;
           const tfCount = part.questions.filter((q) => q.type === 'true_false').length;
+          const shortCount = part.questions.filter((q) => q.type === 'short_answer').length;
           const isFinished = sum.done === sum.total;
+
+          const countsLine = shortCount > 0
+            ? `${mcqCount} Nhiều lựa chọn · ${tfCount} Đúng – Sai · ${shortCount} Trả lời ngắn`
+            : `${mcqCount} câu Nhiều lựa chọn · ${tfCount} câu Đúng – Sai`;
 
           return `
             <article class="part-card">
@@ -118,7 +136,7 @@
                   <span class="part-count-badge">${sum.total} câu</span>
                 </div>
                 <h2>Phần ${k}</h2>
-                <p>${mcqCount} câu Nhiều lựa chọn · ${tfCount} câu Đúng – Sai</p>
+                <p>${countsLine}</p>
               </div>
 
               <div class="part-stats">
