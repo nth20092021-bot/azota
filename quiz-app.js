@@ -216,6 +216,17 @@
         firstTryCount: prog && prog.firstTry ? Object.keys(prog.firstTry).length : 0
       };
     },
+    getSubjectUniqueDone(subjectKey) {
+      const subject = getSubjects()[subjectKey];
+      const uniqueSolved = new Set();
+      Object.keys(subject.parts).forEach((p) => {
+        const prog = loadPartProgress(subject.storagePrefix, p);
+        if (prog && prog.solved) {
+          Object.keys(prog.solved).forEach((id) => uniqueSolved.add(id));
+        }
+      });
+      return uniqueSolved.size;
+    },
     resetPart(subjectKey, partNum) {
       const subject = getSubjects()[subjectKey];
       localStorage.removeItem(subject.storagePrefix + partNum);
@@ -315,7 +326,7 @@
       fullscreenBtn: document.getElementById('fullscreen-btn')
     };
 
-    els.partTitle.textContent = `Phần ${partNum}/${subject.totalParts} · ${subject.shortLabel}`;
+    els.partTitle.textContent = `${part.navLabel || `Phần ${partNum}/${subject.totalParts}`} · ${subject.shortLabel}`;
 
     function persist() {
       if (!reviewMistakesOnly) {
@@ -583,12 +594,13 @@
       const total = activeList.length;
       const firstCount = activeList.filter((q) => firstTry[q.id]).length;
       const mistakeQs = activeList.filter((q) => (wrongCounts[q.id] || 0) > 0);
+      const partLabel = part.cardTitle || `Phần ${partNum}`;
       const nextPart = partNum < subject.totalParts ? subject.parts[String(partNum + 1)] : null;
 
       els.cardHost.innerHTML = `
         <div class="completion-card">
           <div class="completion-icon">✓</div>
-          <h2 style="margin:0 0 6px;">Hoàn thành Phần ${partNum}!</h2>
+          <h2 style="margin:0 0 6px;">Hoàn thành ${escapeHtml(partLabel)}!</h2>
           <p style="margin:0;color:var(--text-secondary);">
             ${reviewMistakesOnly
               ? 'Bạn đã trả lời đúng toàn bộ các câu từng làm sai.'
@@ -617,7 +629,7 @@
             <button class="btn btn-outline" id="restart-part-btn">Làm lại phần này</button>
             <a class="btn btn-outline" href="${subject.homeUrl}">Về trang chủ</a>
             ${nextPart ? `
-              <a class="btn btn-primary" href="${nextPart.file}">Sang Phần ${partNum + 1} (${nextPart.questions.length} câu) →</a>
+              <a class="btn btn-primary" href="${nextPart.file}">Sang ${escapeHtml(nextPart.cardTitle || `Phần ${partNum + 1}`)} (${nextPart.questions.length} câu) →</a>
             ` : ''}
           </div>
         </div>
@@ -651,6 +663,10 @@
 
       const prevWrongCount = wrongCounts[q.id] || 0;
       const isAlreadyDone = !!solved[q.id];
+
+      const imageHtml = q.image
+        ? `<div class="q-image-wrap"><img src="${escapeHtml(q.image)}" alt="Bảng số liệu câu hỏi" class="q-image" /></div>`
+        : '';
 
       let bodyHtml = '';
       if (q.type === 'mcq') {
@@ -699,6 +715,7 @@
 
         bodyHtml = `
           <div class="q-prompt">${formatRichText(q.prompt)}</div>
+          ${imageHtml}
           <div class="instruction-divider">Chọn một đáp án rồi bấm Kiểm tra</div>
           <div class="options-list">${optsHtml}</div>
           ${feedbackHtml}
@@ -773,6 +790,7 @@
 
         bodyHtml = `
           ${promptHtml}
+          ${imageHtml}
           <div class="instruction-divider">Chọn Đúng hoặc Sai cho từng ý rồi bấm Kiểm tra</div>
           <div class="tf-list">${stmtsHtml}</div>
           ${feedbackHtml}
@@ -800,6 +818,7 @@
 
         bodyHtml = `
           <div class="q-prompt">${formatRichText(q.prompt)}</div>
+          ${imageHtml}
           <div class="instruction-divider">Nhập đáp án ngắn rồi bấm Kiểm tra</div>
           <div class="short-answer-box">
             <label for="short-answer-input" class="short-label">Đáp án của bạn:</label>

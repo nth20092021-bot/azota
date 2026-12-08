@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Ôn luyện Trắc nghiệm 12 — Lịch sử, Tin học &amp; Sinh học</title>
-  <script src="mess-redirect.js?v=20261208c"></script>
-  <link rel="stylesheet" href="styles.css?v=20261208c" />
+  <script src="mess-redirect.js?v=20261208d"></script>
+  <link rel="stylesheet" href="styles.css?v=20261208d" />
 </head>
 <body>
   <div class="hub-shell">
@@ -29,7 +29,7 @@
         </button>
         <button type="button" class="subject-tab" data-subject="sinh">
           <span>🧬 Môn Sinh học</span>
-          <span class="subject-tab-meta">85 câu · 3 phần</span>
+          <span class="subject-tab-meta">85 câu · 6 mục</span>
         </button>
       </section>
 
@@ -59,10 +59,10 @@
     </main>
   </div>
 
-  <script src="questions-data.js?v=20261208c"></script>
-  <script src="tin-data.js?v=20261208c"></script>
-  <script src="sinh-data.js?v=20261208c"></script>
-  <script src="quiz-app.js?v=20261208c"></script>
+  <script src="questions-data.js?v=20261208d"></script>
+  <script src="tin-data.js?v=20261208d"></script>
+  <script src="sinh-data.js?v=20261208d"></script>
+  <script src="quiz-app.js?v=20261208d"></script>
   <script>
     (function () {
       const SUBJECT_STORAGE_KEY = 'azota_active_subject';
@@ -100,7 +100,7 @@
         document.getElementById('exam-breakdown').textContent = breakdownParts.join(' + ');
 
         document.getElementById('exam-desc').textContent =
-          `Chia đều thành ${subject.totalParts} phần dễ học. Chọn đáp án rồi bấm nút Kiểm tra để xét đúng sai; đúng sẽ hiện xanh và mở nút Câu tiếp theo. Tự động tráo câu sau mỗi lần làm.`;
+          `Chia thành ${subject.totalParts} mục dễ học (gồm chia phần đều và luyện riêng từng dạng nếu có). Chọn đáp án rồi bấm nút Kiểm tra để xét đúng sai; đúng sẽ hiện xanh và mở nút Câu tiếp theo.`;
 
         document.querySelectorAll('#subject-tabs .subject-tab').forEach((btn) => {
           btn.classList.toggle('active', btn.getAttribute('data-subject') === activeSubject);
@@ -109,33 +109,33 @@
         const grid = document.getElementById('parts-grid');
         grid.className = (subject.totalParts === 2 || subject.totalParts === 4) ? 'parts-grid two-cols' : 'parts-grid';
 
-        let totalDone = 0;
-        let totalAll = 0;
-
         const partKeys = Object.keys(subject.parts).sort((a, b) => Number(a) - Number(b));
         grid.innerHTML = partKeys.map((k) => {
           const part = subject.parts[k];
           const sum = window.QuizHub.getSummary(activeSubject, k);
-          totalDone += sum.done;
-          totalAll += sum.total;
           const pct = Math.round((sum.done / sum.total) * 100);
           const mcqCount = part.questions.filter((q) => q.type === 'mcq').length;
           const tfCount = part.questions.filter((q) => q.type === 'true_false').length;
           const shortCount = part.questions.filter((q) => q.type === 'short_answer').length;
           const isFinished = sum.done === sum.total;
 
-          const countsLine = shortCount > 0
-            ? `${mcqCount} Nhiều lựa chọn · ${tfCount} Đúng – Sai · ${shortCount} Trả lời ngắn`
-            : `${mcqCount} câu Nhiều lựa chọn · ${tfCount} câu Đúng – Sai`;
+          const countParts = [];
+          if (mcqCount > 0) countParts.push(`${mcqCount} Nhiều lựa chọn`);
+          if (tfCount > 0) countParts.push(`${tfCount} Đúng – Sai`);
+          if (shortCount > 0) countParts.push(`${shortCount} Trả lời ngắn`);
+          const countsLine = countParts.join(' · ');
+
+          const tagTxt = part.tagLabel || `Trang ${k} / ${subject.totalParts}`;
+          const cardTitle = part.cardTitle || `Phần ${k}`;
 
           return `
             <article class="part-card">
               <div>
                 <div class="part-card-top">
-                  <span class="part-tag">Trang ${k} / ${subject.totalParts}</span>
+                  <span class="part-tag">${tagTxt}</span>
                   <span class="part-count-badge">${sum.total} câu</span>
                 </div>
-                <h2>Phần ${k}</h2>
+                <h2>${cardTitle}</h2>
                 <p>${countsLine}</p>
               </div>
 
@@ -153,12 +153,14 @@
                 <a class="btn ${isFinished ? 'btn-success' : 'btn-primary'} btn-full" href="${part.file}">
                   ${sum.done === 0 ? 'Bắt đầu luyện tập' : isFinished ? '✓ Đã xong · Vào ôn lại' : 'Tiếp tục làm bài'}
                 </a>
-                ${sum.done > 0 ? `<button type="button" class="btn btn-outline btn-sm" data-reset-part="${k}" title="Xóa tiến độ Phần ${k}">↺</button>` : ''}
+                ${sum.done > 0 ? `<button type="button" class="btn btn-outline btn-sm" data-reset-part="${k}" title="Xóa tiến độ ${cardTitle}">↺</button>` : ''}
               </div>
             </article>
           `;
         }).join('');
 
+        const totalAll = subject.totalQuestions;
+        const totalDone = window.QuizHub.getSubjectUniqueDone(activeSubject);
         document.getElementById('overall-text').textContent = `${totalDone} / ${totalAll} câu`;
         const totalPct = totalAll ? Math.round((totalDone / totalAll) * 100) : 0;
         document.getElementById('overall-bar').style.width = totalPct + '%';

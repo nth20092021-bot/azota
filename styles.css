@@ -670,6 +670,23 @@ button {
   white-space: pre-line;
 }
 
+.q-image-wrap {
+  margin: 10px 0 14px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #ffffff;
+  overflow-x: auto;
+}
+
+.q-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+
 .passage-box {
   background: #f8fafc;
   border: 1px solid var(--border);
