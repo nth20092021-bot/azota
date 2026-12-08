@@ -175,6 +175,33 @@
     return escapeHtml(str).replace(/X\^([A-Za-z])/g, 'X<sup>$1</sup>');
   }
 
+  function formatPassageHtml(passage, origNum) {
+    if (!passage) return '';
+    const lines = String(passage).split('\n').filter((l) => l.trim().length > 0);
+    const blankRe = origNum
+      ? new RegExp('((?:_+\\s*)?\\(' + String(origNum) + '\\)(?:\\s*_+)?)', 'g')
+      : null;
+
+    const renderLine = (raw) => {
+      let safe = escapeHtml(raw);
+      safe = safe.replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/g, '<u class="q-underline">$1</u>');
+      if (blankRe) {
+        safe = safe.replace(blankRe, '<mark class="blank-focus">$1</mark>');
+      }
+      return safe;
+    };
+
+    const parts = lines.map((line, idx) => {
+      const rendered = renderLine(line);
+      if (idx === 0 && lines.length > 1 && line.length < 90 && !/[.?!]$/.test(line.trim())) {
+        return `<div class="passage-title">${rendered}</div>`;
+      }
+      return `<p class="passage-para">${rendered}</p>`;
+    });
+
+    return `<div class="passage-box">${parts.join('')}</div>`;
+  }
+
   function normalizeShortAnswer(val) {
     return String(val || '')
       .trim()
@@ -667,6 +694,7 @@
       const imageHtml = q.image
         ? `<div class="q-image-wrap"><img src="${escapeHtml(q.image)}" alt="Bảng số liệu câu hỏi" class="q-image" /></div>`
         : '';
+      const readingPassageHtml = q.passage ? formatPassageHtml(q.passage, q.origNum) : '';
 
       let bodyHtml = '';
       if (q.type === 'mcq') {
@@ -714,6 +742,7 @@
         }
 
         bodyHtml = `
+          ${readingPassageHtml}
           <div class="q-prompt">${formatRichText(q.prompt)}</div>
           ${imageHtml}
           <div class="instruction-divider">Chọn một đáp án rồi bấm Kiểm tra</div>

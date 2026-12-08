@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Ôn luyện Trắc nghiệm 12 — Lịch sử, Tin học &amp; Sinh học</title>
-  <script src="mess-redirect.js?v=20261208d"></script>
-  <link rel="stylesheet" href="styles.css?v=20261208d" />
+  <title>Ôn luyện Trắc nghiệm 12 — Lịch sử, Tiếng Anh &amp; Sinh học</title>
+  <script src="mess-redirect.js?v=20261208e"></script>
+  <link rel="stylesheet" href="styles.css?v=20261208e" />
 </head>
 <body>
   <div class="hub-shell">
@@ -23,9 +23,9 @@
           <span>📚 Môn Lịch sử</span>
           <span class="subject-tab-meta">94 câu · 3 phần</span>
         </button>
-        <button type="button" class="subject-tab" data-subject="tin">
-          <span>💻 Môn Tin học</span>
-          <span class="subject-tab-meta">106 câu · 4 phần</span>
+        <button type="button" class="subject-tab" data-subject="eng">
+          <span>🇬🇧 Môn Tiếng Anh</span>
+          <span class="subject-tab-meta">100 câu · 4 phần</span>
         </button>
         <button type="button" class="subject-tab" data-subject="sinh">
           <span>🧬 Môn Sinh học</span>
@@ -59,10 +59,10 @@
     </main>
   </div>
 
-  <script src="questions-data.js?v=20261208d"></script>
-  <script src="tin-data.js?v=20261208d"></script>
-  <script src="sinh-data.js?v=20261208d"></script>
-  <script src="quiz-app.js?v=20261208d"></script>
+  <script src="questions-data.js?v=20261208e"></script>
+  <script src="eng-data.js?v=20261208e"></script>
+  <script src="sinh-data.js?v=20261208e"></script>
+  <script src="quiz-app.js?v=20261208e"></script>
   <script>
     (function () {
       const SUBJECT_STORAGE_KEY = 'azota_active_subject';
@@ -91,9 +91,11 @@
         document.getElementById('exam-total').textContent = subject.totalQuestions + ' câu';
 
         const breakdownParts = [
-          `${subject.totalMcq} câu Nhiều lựa chọn`,
-          `${subject.totalTrueFalse} câu Đúng – Sai`
+          `${subject.totalMcq} câu Nhiều lựa chọn`
         ];
+        if (subject.totalTrueFalse) {
+          breakdownParts.push(`${subject.totalTrueFalse} câu Đúng – Sai`);
+        }
         if (subject.totalShortAnswer) {
           breakdownParts.push(`${subject.totalShortAnswer} câu Trả lời ngắn`);
         }

@@ -712,6 +712,39 @@ button {
   color: var(--text-secondary);
 }
 
+.passage-title {
+  font-weight: 800;
+  font-size: 1.04em;
+  color: var(--primary-hover);
+  margin-bottom: 8px;
+}
+
+.passage-para {
+  margin: 0 0 8px;
+}
+
+.passage-para:last-child {
+  margin-bottom: 0;
+}
+
+.q-underline {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  background: #fef9c3;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.blank-focus {
+  background: #dbeafe;
+  color: #1e40af;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid #93c5fd;
+}
+
 .instruction-divider {
   display: flex;
   align-items: center;
