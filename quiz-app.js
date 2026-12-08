@@ -84,16 +84,41 @@
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch {}
   }
 
-  function loadPartProgress(partNum) {
+  function getSubjects() {
+    const subjects = (window.QUIZ_SUBJECTS = window.QUIZ_SUBJECTS || {});
+    if (!subjects.su && window.QUIZ_PARTS) {
+      const meta = window.EXAM_META || {};
+      subjects.su = {
+        key: 'su',
+        name: 'Môn Lịch sử',
+        shortLabel: 'Lịch sử 12',
+        badge: 'LS',
+        examTitle: meta.examTitle || 'Ôn luyện môn Lịch sử _ 12A6, 12A8',
+        examCode: meta.examCode || 'scl0bg',
+        totalQuestions: meta.totalQuestions || 94,
+        totalMcq: meta.totalMcq || 86,
+        totalTrueFalse: meta.totalTrueFalse || 8,
+        totalParts: 3,
+        storagePrefix: STORAGE_KEY_PREFIX,
+        homeUrl: 'index.html?mon=su',
+        switchUrl: 'tin-1.html',
+        switchLabel: '💻 Môn Tin',
+        parts: window.QUIZ_PARTS
+      };
+    }
+    return subjects;
+  }
+
+  function loadPartProgress(prefix, partNum) {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY_PREFIX + partNum) || 'null');
+      return JSON.parse(localStorage.getItem(prefix + partNum) || 'null');
     } catch {
       return null;
     }
   }
 
-  function savePartProgress(partNum, data) {
-    try { localStorage.setItem(STORAGE_KEY_PREFIX + partNum, JSON.stringify(data)); } catch {}
+  function savePartProgress(prefix, partNum, data) {
+    try { localStorage.setItem(prefix + partNum, JSON.stringify(data)); } catch {}
   }
 
   function playTone(type) {
@@ -159,9 +184,12 @@
 
   // Expose helper for Hub page
   window.QuizHub = {
-    getSummary(partNum) {
-      const part = window.QUIZ_PARTS[String(partNum)];
-      const prog = loadPartProgress(partNum);
+    getSubjects,
+    getSummary(subjectKey, partNum) {
+      const subjects = getSubjects();
+      const subject = subjects[subjectKey];
+      const part = subject.parts[String(partNum)];
+      const prog = loadPartProgress(subject.storagePrefix, partNum);
       const total = part.questions.length;
       const solvedIds = prog && prog.solved ? Object.keys(prog.solved) : [];
       return {
@@ -171,16 +199,27 @@
         firstTryCount: prog && prog.firstTry ? Object.keys(prog.firstTry).length : 0
       };
     },
-    resetPart(partNum) {
-      localStorage.removeItem(STORAGE_KEY_PREFIX + partNum);
+    resetPart(subjectKey, partNum) {
+      const subject = getSubjects()[subjectKey];
+      localStorage.removeItem(subject.storagePrefix + partNum);
+    },
+    resetSubject(subjectKey) {
+      const subject = getSubjects()[subjectKey];
+      Object.keys(subject.parts).forEach((p) => localStorage.removeItem(subject.storagePrefix + p));
     },
     resetAll() {
-      ['1', '2', '3'].forEach((p) => localStorage.removeItem(STORAGE_KEY_PREFIX + p));
+      const subjects = getSubjects();
+      Object.keys(subjects).forEach((k) => {
+        const sub = subjects[k];
+        Object.keys(sub.parts).forEach((p) => localStorage.removeItem(sub.storagePrefix + p));
+      });
     }
   };
 
-  window.initQuizPage = function initQuizPage(partNum) {
-    const part = window.QUIZ_PARTS[String(partNum)];
+  window.initQuizPage = function initQuizPage(partNum, subjectKey) {
+    const subject = getSubjects()[subjectKey || 'su'];
+    if (!subject) return;
+    const part = subject.parts[String(partNum)];
     if (!part) return;
 
     const settings = loadSettings();
@@ -209,7 +248,7 @@
     let tfCheckedRightKeys = new Set();
     let tfSolvedNow = false;
 
-    const saved = loadPartProgress(partNum);
+    const saved = loadPartProgress(subject.storagePrefix, partNum);
     if (saved) {
       solved = saved.solved || {};
       firstTry = saved.firstTry || {};
@@ -255,11 +294,11 @@
       fullscreenBtn: document.getElementById('fullscreen-btn')
     };
 
-    els.partTitle.textContent = `Phần ${partNum}/3 · Ôn luyện Lịch sử 12`;
+    els.partTitle.textContent = `Phần ${partNum}/${subject.totalParts} · ${subject.shortLabel}`;
 
     function persist() {
       if (!reviewMistakesOnly) {
-        savePartProgress(partNum, {
+        savePartProgress(subject.storagePrefix, partNum, {
           solved,
           firstTry,
           wrongCounts,
@@ -484,7 +523,7 @@
       const total = activeList.length;
       const firstCount = activeList.filter((q) => firstTry[q.id]).length;
       const mistakeQs = activeList.filter((q) => (wrongCounts[q.id] || 0) > 0);
-      const nextPart = partNum < 3 ? window.QUIZ_PARTS[String(partNum + 1)] : null;
+      const nextPart = partNum < subject.totalParts ? subject.parts[String(partNum + 1)] : null;
 
       els.cardHost.innerHTML = `
         <div class="completion-card">
@@ -516,7 +555,7 @@
               </button>
             ` : ''}
             <button class="btn btn-outline" id="restart-part-btn">Làm lại phần này</button>
-            <a class="btn btn-outline" href="index.html">Về trang chủ</a>
+            <a class="btn btn-outline" href="${subject.homeUrl}">Về trang chủ</a>
             ${nextPart ? `
               <a class="btn btn-primary" href="${nextPart.file}">Sang Phần ${partNum + 1} (${nextPart.questions.length} câu) →</a>
             ` : ''}
@@ -605,16 +644,18 @@
           ${feedbackHtml}
         `;
       } else {
-        const parsed = splitPassage(q.prompt);
-        const promptHtml = parsed.intro
-          ? `
-            <div class="passage-intro">${escapeHtml(parsed.intro)}</div>
-            <div class="passage-box">
-              <div>${escapeHtml(parsed.body)}</div>
-              ${parsed.source ? `<div class="passage-source">${escapeHtml(parsed.source)}</div>` : ''}
-            </div>
-          `
-          : `<div class="q-prompt">${escapeHtml(q.prompt)}</div>`;
+        const parsed = splitPassage(q.prompt || '');
+        const promptHtml = !q.prompt
+          ? `<div class="q-prompt" style="color:var(--text-secondary);font-weight:600;">Xác định tính Đúng hoặc Sai của các nhận định sau:</div>`
+          : parsed.intro
+            ? `
+              <div class="passage-intro">${escapeHtml(parsed.intro)}</div>
+              <div class="passage-box">
+                <div>${escapeHtml(parsed.body)}</div>
+                ${parsed.source ? `<div class="passage-source">${escapeHtml(parsed.source)}</div>` : ''}
+              </div>
+            `
+            : `<div class="q-prompt">${escapeHtml(q.prompt)}</div>`;
 
         const stmtsHtml = q.statements
           .map((s) => {

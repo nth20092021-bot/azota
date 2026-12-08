@@ -3,36 +3,47 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Ôn luyện Lịch sử 12 — Chia 3 phần</title>
-  <script src="mess-redirect.js?v=20261207c"></script>
-  <link rel="stylesheet" href="styles.css?v=20261207c" />
+  <title>Ôn luyện Trắc nghiệm 12 — Lịch sử &amp; Tin học</title>
+  <script src="mess-redirect.js?v=20261208a"></script>
+  <link rel="stylesheet" href="styles.css?v=20261208a" />
 </head>
 <body>
   <div class="hub-shell">
     <header class="hub-header">
       <div class="brand">
-        <span class="brand-badge">LS</span>
+        <span class="brand-badge" id="brand-badge">LS</span>
         <span>Ôn luyện Trắc nghiệm · Phong cách Azota</span>
       </div>
-      <button type="button" class="btn btn-outline btn-sm" id="reset-all-btn">Xóa toàn bộ tiến độ</button>
+      <button type="button" class="btn btn-outline btn-sm" id="reset-subject-btn">Xóa tiến độ môn này</button>
     </header>
 
     <main class="hub-main">
+      <section class="subject-tabs" id="subject-tabs" aria-label="Chọn môn học">
+        <button type="button" class="subject-tab active" data-subject="su">
+          <span>📚 Môn Lịch sử</span>
+          <span class="subject-tab-meta">94 câu · 3 phần</span>
+        </button>
+        <button type="button" class="subject-tab" data-subject="tin">
+          <span>💻 Môn Tin học</span>
+          <span class="subject-tab-meta">59 câu · 2 phần</span>
+        </button>
+      </section>
+
       <section class="exam-overview-card">
         <div class="exam-overview-info">
           <h1 id="exam-title">Ôn luyện môn Lịch sử _ 12A6, 12A8</h1>
-          <div style="color:var(--text-secondary);font-size:14.5px;">
-            Chia đều thành 3 trang riêng biệt để học ít câu hơn mỗi lần, dễ nhớ hơn. Trả lời đúng từng câu (bao gồm cả câu Đúng – Sai) để qua câu tiếp theo.
+          <div id="exam-desc" style="color:var(--text-secondary);font-size:14.5px;">
+            Chia đều thành các phần nhỏ để học ít câu hơn mỗi lần, dễ nhớ hơn. Trả lời đúng từng câu (bao gồm cả câu Đúng – Sai) để qua câu tiếp theo, tự động tráo câu sau mỗi lần làm.
           </div>
           <div class="exam-meta-row">
             <span class="meta-pill">Mã đề: <strong id="exam-code">scl0bg</strong></span>
             <span class="meta-pill">Tổng số: <strong id="exam-total">94 câu</strong></span>
-            <span class="meta-pill">86 câu Nhiều lựa chọn + 8 câu Đúng – Sai</span>
+            <span class="meta-pill" id="exam-breakdown">86 câu Nhiều lựa chọn + 8 câu Đúng – Sai</span>
           </div>
         </div>
 
         <div class="overall-progress-box">
-          <div class="label">Tiến độ tổng thể</div>
+          <div class="label">Tiến độ môn này</div>
           <div class="big-num" id="overall-text">0 / 94 câu</div>
           <div class="progress-track">
             <div class="progress-fill" id="overall-bar" style="width: 0%;"></div>
@@ -44,23 +55,54 @@
     </main>
   </div>
 
-  <script src="questions-data.js?v=20261207c"></script>
-  <script src="quiz-app.js?v=20261207c"></script>
+  <script src="questions-data.js?v=20261208a"></script>
+  <script src="tin-data.js?v=20261208a"></script>
+  <script src="quiz-app.js?v=20261208a"></script>
   <script>
     (function () {
-      const meta = window.EXAM_META;
-      document.getElementById('exam-title').textContent = meta.examTitle;
-      document.getElementById('exam-code').textContent = meta.examCode;
-      document.getElementById('exam-total').textContent = meta.totalQuestions + ' câu';
+      const SUBJECT_STORAGE_KEY = 'azota_active_subject';
+      const subjects = window.QuizHub.getSubjects();
+
+      function resolveInitialSubject() {
+        const params = new URLSearchParams(window.location.search);
+        const q = params.get('mon');
+        if (q && subjects[q]) return q;
+        try {
+          const saved = localStorage.getItem(SUBJECT_STORAGE_KEY);
+          if (saved && subjects[saved]) return saved;
+        } catch {}
+        return 'su';
+      }
+
+      let activeSubject = resolveInitialSubject();
 
       function renderHub() {
+        const subject = subjects[activeSubject];
+        try { localStorage.setItem(SUBJECT_STORAGE_KEY, activeSubject); } catch {}
+
+        document.getElementById('brand-badge').textContent = subject.badge;
+        document.getElementById('exam-title').textContent = subject.examTitle;
+        document.getElementById('exam-code').textContent = subject.examCode;
+        document.getElementById('exam-total').textContent = subject.totalQuestions + ' câu';
+        document.getElementById('exam-breakdown').textContent =
+          `${subject.totalMcq} câu Nhiều lựa chọn + ${subject.totalTrueFalse} câu Đúng – Sai`;
+        document.getElementById('exam-desc').textContent =
+          `Chia đều thành ${subject.totalParts} phần riêng biệt để học ít câu hơn mỗi lần, dễ nhớ hơn. Trả lời đúng từng câu (bao gồm cả câu Đúng – Sai) để qua câu tiếp theo, tự động tráo câu sau mỗi lần làm.`;
+
+        document.querySelectorAll('#subject-tabs .subject-tab').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-subject') === activeSubject);
+        });
+
         const grid = document.getElementById('parts-grid');
+        grid.className = subject.totalParts === 2 ? 'parts-grid two-cols' : 'parts-grid';
+
         let totalDone = 0;
         let totalAll = 0;
 
-        grid.innerHTML = ['1', '2', '3'].map((k) => {
-          const part = window.QUIZ_PARTS[k];
-          const sum = window.QuizHub.getSummary(k);
+        const partKeys = Object.keys(subject.parts).sort((a, b) => Number(a) - Number(b));
+        grid.innerHTML = partKeys.map((k) => {
+          const part = subject.parts[k];
+          const sum = window.QuizHub.getSummary(activeSubject, k);
           totalDone += sum.done;
           totalAll += sum.total;
           const pct = Math.round((sum.done / sum.total) * 100);
@@ -72,7 +114,7 @@
             <article class="part-card">
               <div>
                 <div class="part-card-top">
-                  <span class="part-tag">Trang ${k} / 3</span>
+                  <span class="part-tag">Trang ${k} / ${subject.totalParts}</span>
                   <span class="part-count-badge">${sum.total} câu</span>
                 </div>
                 <h2>Phần ${k}</h2>
@@ -106,17 +148,32 @@
         grid.querySelectorAll('[data-reset-part]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const p = btn.getAttribute('data-reset-part');
-            if (confirm(`Xóa tiến độ Phần ${p}?`)) {
-              window.QuizHub.resetPart(p);
+            if (confirm(`Xóa tiến độ Phần ${p} (${subject.name})?`)) {
+              window.QuizHub.resetPart(activeSubject, p);
               renderHub();
             }
           });
         });
       }
 
-      document.getElementById('reset-all-btn').addEventListener('click', () => {
-        if (confirm('Bạn muốn xóa toàn bộ tiến độ của cả 3 phần?')) {
-          window.QuizHub.resetAll();
+      document.querySelectorAll('#subject-tabs .subject-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextSub = btn.getAttribute('data-subject');
+          if (!subjects[nextSub] || nextSub === activeSubject) return;
+          activeSubject = nextSub;
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('mon', activeSubject);
+            history.replaceState(null, '', url.toString());
+          } catch {}
+          renderHub();
+        });
+      });
+
+      document.getElementById('reset-subject-btn').addEventListener('click', () => {
+        const subject = subjects[activeSubject];
+        if (confirm(`Bạn muốn xóa toàn bộ tiến độ của ${subject.name}?`)) {
+          window.QuizHub.resetSubject(activeSubject);
           renderHub();
         }
       });
