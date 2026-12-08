@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Ôn luyện Trắc nghiệm 12 — Lịch sử &amp; Tin học</title>
-  <script src="mess-redirect.js?v=20261208a"></script>
-  <link rel="stylesheet" href="styles.css?v=20261208a" />
+  <script src="mess-redirect.js?v=20261208b"></script>
+  <link rel="stylesheet" href="styles.css?v=20261208b" />
 </head>
 <body>
   <div class="hub-shell">
@@ -25,7 +25,7 @@
         </button>
         <button type="button" class="subject-tab" data-subject="tin">
           <span>💻 Môn Tin học</span>
-          <span class="subject-tab-meta">59 câu · 2 phần</span>
+          <span class="subject-tab-meta">106 câu · 4 phần</span>
         </button>
       </section>
 
@@ -55,9 +55,9 @@
     </main>
   </div>
 
-  <script src="questions-data.js?v=20261208a"></script>
-  <script src="tin-data.js?v=20261208a"></script>
-  <script src="quiz-app.js?v=20261208a"></script>
+  <script src="questions-data.js?v=20261208b"></script>
+  <script src="tin-data.js?v=20261208b"></script>
+  <script src="quiz-app.js?v=20261208b"></script>
   <script>
     (function () {
       const SUBJECT_STORAGE_KEY = 'azota_active_subject';
@@ -94,7 +94,7 @@
         });
 
         const grid = document.getElementById('parts-grid');
-        grid.className = subject.totalParts === 2 ? 'parts-grid two-cols' : 'parts-grid';
+        grid.className = (subject.totalParts === 2 || subject.totalParts === 4) ? 'parts-grid two-cols' : 'parts-grid';
 
         let totalDone = 0;
         let totalAll = 0;

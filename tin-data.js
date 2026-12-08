@@ -1,4 +1,4 @@
-// Auto-generated from dapantin.docx — 59 questions split evenly into 2 parts (30 + 29)
+// Auto-generated from dapantin.docx (Parts 1-2) and dapantin2.docx (Parts 3-4)
 window.QUIZ_SUBJECTS = window.QUIZ_SUBJECTS || {};
 window.QUIZ_SUBJECTS.tin = {
   "key": "tin",
@@ -6,11 +6,11 @@ window.QUIZ_SUBJECTS.tin = {
   "shortLabel": "Tin học 12",
   "badge": "TH",
   "examTitle": "Ôn luyện môn Tin học 12",
-  "examCode": "dapantin",
-  "totalQuestions": 59,
-  "totalMcq": 49,
-  "totalTrueFalse": 10,
-  "totalParts": 2,
+  "examCode": "dapantin 1 & 2",
+  "totalQuestions": 106,
+  "totalMcq": 90,
+  "totalTrueFalse": 16,
+  "totalParts": 4,
   "storagePrefix": "azota_tinhoc_part_",
   "homeUrl": "index.html?mon=tin",
   "switchUrl": "phan-1.html",
@@ -1591,6 +1591,1262 @@ window.QUIZ_SUBJECTS.tin = {
               "key": "d",
               "text": "Không gian mạng cho phép con người giao tiếp với nhau thông qua các phần mềm và dịch vụ giao tiếp trực tuyến như mạng xã hội, thư giấy, tin nhắn, gọi điện thoại, gặp mặt trực tiếp với nhau.",
               "correct": false
+            }
+          ]
+        }
+      ]
+    },
+    "3": {
+      "partNumber": 3,
+      "title": "Phần 3 — Ôn luyện Tin học 12",
+      "subtitle": "21 câu Nhiều lựa chọn + 3 câu Đúng – Sai",
+      "file": "tin-3.html",
+      "questions": [
+        {
+          "id": "631984946",
+          "origNum": 1,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Liên kết đến hình ảnh sử dụng thẻ nào?",
+          "options": [
+            {
+              "key": "A",
+              "text": "<link>"
+            },
+            {
+              "key": "B",
+              "text": "<a> với thuộc tính src"
+            },
+            {
+              "key": "C",
+              "text": "<a> kết hợp với <img>"
+            },
+            {
+              "key": "D",
+              "text": "<img> kết hợp với <link>"
+            }
+          ],
+          "correct": "C"
+        },
+        {
+          "id": "631984931",
+          "origNum": 2,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Khi tạo liên kết tới một vị trí cụ thể trong cùng trang web, em cần tạo phần tử HTML có thuộc tính gì tại vị trí được liên kết đến?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Thuộc tính class."
+            },
+            {
+              "key": "B",
+              "text": "Thuộc tính sre"
+            },
+            {
+              "key": "C",
+              "text": "Thuộc tỉnh id."
+            },
+            {
+              "key": "D",
+              "text": "Thuộc tỉnh target."
+            }
+          ],
+          "correct": "C"
+        },
+        {
+          "id": "631984912",
+          "origNum": 4,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Thẻ nào được sử dụng để tạo dòng kẻ ngang trên trang web?",
+          "options": [
+            {
+              "key": "A",
+              "text": "<span>"
+            },
+            {
+              "key": "B",
+              "text": "<line>"
+            },
+            {
+              "key": "C",
+              "text": "<hr>"
+            },
+            {
+              "key": "D",
+              "text": "< br>"
+            }
+          ],
+          "correct": "C"
+        },
+        {
+          "id": "631984937",
+          "origNum": 5,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Trong trường hợp trang web liên kết tới thuộc thư mục khác và ở mức trên, ta sử dụng các kí tự nào khi viết đường dẫn?",
+          "options": [
+            {
+              "key": "A",
+              "text": "\"../\""
+            },
+            {
+              "key": "B",
+              "text": "\"..\""
+            },
+            {
+              "key": "C",
+              "text": "\"/..\"."
+            },
+            {
+              "key": "D",
+              "text": "\"./\"."
+            }
+          ],
+          "correct": "A"
+        },
+        {
+          "id": "631984916",
+          "origNum": 6,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Khi tạo danh sách, thuộc tính type được dùng để làm gì?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Xác định kiểu đánh số, các kiểu đánh số là \"1\", \"A\", \"a\", \"I\" và \"i\"."
+            },
+            {
+              "key": "B",
+              "text": "Xác định kiểu danh sách."
+            },
+            {
+              "key": "C",
+              "text": "Xác định kiểu kí tự đầu dòng."
+            },
+            {
+              "key": "D",
+              "text": "Xác định giá trị bắt đầu đánh số, nhận giá trị là các số nguyên."
+            }
+          ],
+          "correct": "C"
+        },
+        {
+          "id": "631984925",
+          "origNum": 7,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Để tạo danh sách không có thứ tự, chúng ta sử dụng thẻ nào?",
+          "options": [
+            {
+              "key": "A",
+              "text": "<ul>"
+            },
+            {
+              "key": "B",
+              "text": "<ol>"
+            },
+            {
+              "key": "C",
+              "text": "<li>"
+            },
+            {
+              "key": "D",
+              "text": "<dl>"
+            }
+          ],
+          "correct": "A"
+        },
+        {
+          "id": "631984918",
+          "origNum": 8,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Cặp thẻ nào trong HTML dùng để tạo danh sách có thứ tự?",
+          "options": [
+            {
+              "key": "A",
+              "text": "<al></al>"
+            },
+            {
+              "key": "B",
+              "text": "<ul></ul>"
+            },
+            {
+              "key": "C",
+              "text": "<il<il>"
+            },
+            {
+              "key": "D",
+              "text": "<ol</ol>"
+            }
+          ],
+          "correct": "D"
+        },
+        {
+          "id": "631984930",
+          "origNum": 9,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Đoạn mã HTML dùng để tạo liên kết từ trang homepage.html tới trang product.html trong thư mục project là",
+          "options": [
+            {
+              "key": "A",
+              "text": "<a url=\"project/product\">Product List</a>"
+            },
+            {
+              "key": "B",
+              "text": "<a href=\"project/product.html\">Product List</a>"
+            },
+            {
+              "key": "C",
+              "text": "<a href=\"project/homepage.html\">Product List</a>"
+            },
+            {
+              "key": "D",
+              "text": "<a link=\"project/product.html\">Product List</a>"
+            }
+          ],
+          "correct": "B"
+        },
+        {
+          "id": "631984944",
+          "origNum": 12,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Thuộc tính nào của thẻ <img> là bắt buộc?",
+          "options": [
+            {
+              "key": "A",
+              "text": "src."
+            },
+            {
+              "key": "B",
+              "text": "width."
+            },
+            {
+              "key": "C",
+              "text": "height."
+            },
+            {
+              "key": "D",
+              "text": "alt."
+            }
+          ],
+          "correct": "A"
+        },
+        {
+          "id": "631984941",
+          "origNum": 13,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "The <audio> không có thuộc tính nào sau đây?",
+          "options": [
+            {
+              "key": "A",
+              "text": "preload."
+            },
+            {
+              "key": "B",
+              "text": "autoplay"
+            },
+            {
+              "key": "C",
+              "text": "muted."
+            },
+            {
+              "key": "D",
+              "text": "width."
+            }
+          ],
+          "correct": "D"
+        },
+        {
+          "id": "631984902",
+          "origNum": 14,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Để định dạng kiểu chữ đậm và chữ màu đỏ cho tiêu đề “Lịch sử phát triển HTML\", em cần viết mã HTML như thế nào?",
+          "options": [
+            {
+              "key": "A",
+              "text": "<h1 style=\"color:rgb(205, 0, 0)\">Lịch sử phát triển của HTML</h1>."
+            },
+            {
+              "key": "B",
+              "text": "<h1 style=\"color:red\">Lịch sử phát triển của HTML</h1>."
+            },
+            {
+              "key": "C",
+              "text": "<p style=\"color:red\">Lịch sử phát triển của HTML</p>."
+            },
+            {
+              "key": "D",
+              "text": "<h1 style=\"color:red\"><em>Lịch sử phát triển của HTML</em></h1>"
+            }
+          ],
+          "correct": "B"
+        },
+        {
+          "id": "631984935",
+          "origNum": 15,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Đoạn mã HTML dùng để tạo liên kết từ trang homepage.html tới trang product.html trong thư mục project là",
+          "options": [
+            {
+              "key": "A",
+              "text": "<a link=\"project/product.html\">Product List</a>"
+            },
+            {
+              "key": "B",
+              "text": "<a href=\"project/product.html\">Product List</a>."
+            },
+            {
+              "key": "C",
+              "text": "<a href=\"project/homepage.html\">Product List</a>"
+            },
+            {
+              "key": "D",
+              "text": "<a url=\"project/product\">Product List</a>"
+            }
+          ],
+          "correct": "B"
+        },
+        {
+          "id": "631984903",
+          "origNum": 16,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Để giảng cỡ chữ, em sử dụng thẻ nào trong HTML5?",
+          "options": [
+            {
+              "key": "A",
+              "text": "<small>"
+            },
+            {
+              "key": "B",
+              "text": "<downsize>."
+            },
+            {
+              "key": "C",
+              "text": "<figure>."
+            },
+            {
+              "key": "D",
+              "text": "<sup>"
+            }
+          ],
+          "correct": "A"
+        },
+        {
+          "id": "631984938",
+          "origNum": 17,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Trường hợp liên kết nào sau đây là liên kết ngoài?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Liên kết tới vị trí khác trong cùng trang web."
+            },
+            {
+              "key": "B",
+              "text": "Liên kết tới trang web cùng thư mục."
+            },
+            {
+              "key": "C",
+              "text": "Liên kết từ một trang web tới một trang web khác trên Internet."
+            },
+            {
+              "key": "D",
+              "text": "Liên kết tới trang web thuộc thư mục khác, dưới hai (hay nhiều) cấp."
+            }
+          ],
+          "correct": "C"
+        },
+        {
+          "id": "631984915",
+          "origNum": 18,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Thẻ HTML dùng để tạo các ô dữ liệu trong bảng là",
+          "options": [
+            {
+              "key": "A",
+              "text": "<tr>."
+            },
+            {
+              "key": "B",
+              "text": "<th>."
+            },
+            {
+              "key": "C",
+              "text": "<table>."
+            },
+            {
+              "key": "D",
+              "text": "<td>."
+            }
+          ],
+          "correct": "D"
+        },
+        {
+          "id": "631984904",
+          "origNum": 19,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Đoạn mã nào sau đây được dùng để hiển thị công thức H₂SO₄?",
+          "options": [
+            {
+              "key": "A",
+              "text": "<p>H<sub>2</sub>SO<sub>4</sub></p>"
+            },
+            {
+              "key": "B",
+              "text": "<p>H<sup>2</sup>SO<sup>4</sup></p>."
+            },
+            {
+              "key": "C",
+              "text": "<small>2</small>SO<small>4</small></p>"
+            },
+            {
+              "key": "D",
+              "text": "<p>H<down>2</down>SO<down>4</down></p>."
+            }
+          ],
+          "correct": "A"
+        },
+        {
+          "id": "631984908",
+          "origNum": 20,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Thuộc tính nào được sử dụng để thay đổi màu sắc của phông chữ trong HTML?",
+          "options": [
+            {
+              "key": "A",
+              "text": "font-size"
+            },
+            {
+              "key": "B",
+              "text": "style"
+            },
+            {
+              "key": "C",
+              "text": "font-family"
+            },
+            {
+              "key": "D",
+              "text": "color"
+            }
+          ],
+          "correct": "D"
+        },
+        {
+          "id": "631984920",
+          "origNum": 21,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Thẻ <dl> trong HTML được sử dụng để:",
+          "options": [
+            {
+              "key": "A",
+              "text": "Tạo danh sách mô tả."
+            },
+            {
+              "key": "B",
+              "text": "Tạo danh sách có thử tự."
+            },
+            {
+              "key": "C",
+              "text": "Tạo bảng dữ liệu."
+            },
+            {
+              "key": "D",
+              "text": "Tạo một đoạn văn bản."
+            }
+          ],
+          "correct": "A"
+        },
+        {
+          "id": "631984929",
+          "origNum": 22,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Đoạn mã HTML dùng để tạo liên kết tới trang web https://www.google.com/là",
+          "options": [
+            {
+              "key": "A",
+              "text": "<a link=\"https://www.google.com/\">Google</a>"
+            },
+            {
+              "key": "B",
+              "text": "href=\"https://www.google.com/\">Google</a>."
+            },
+            {
+              "key": "C",
+              "text": "<a domain=\"https://www.google.com/\">Google</a>."
+            },
+            {
+              "key": "D",
+              "text": "<a url=\"https://www.google.com/\">Google</a>."
+            }
+          ],
+          "correct": "B"
+        },
+        {
+          "id": "631984911",
+          "origNum": 23,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Trong HTML, thẻ nào được sử dụng để in đậm văn bản?",
+          "options": [
+            {
+              "key": "A",
+              "text": "<em>"
+            },
+            {
+              "key": "B",
+              "text": "<mark>"
+            },
+            {
+              "key": "C",
+              "text": "< strong>"
+            },
+            {
+              "key": "D",
+              "text": "<>"
+            }
+          ],
+          "correct": "C"
+        },
+        {
+          "id": "631984921",
+          "origNum": 24,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Thuộc tính nào sau đây được sử dụng để xác định giá trị bắt đầu đánh số trong danh sách có thứ tự?",
+          "options": [
+            {
+              "key": "A",
+              "text": "value"
+            },
+            {
+              "key": "B",
+              "text": "list-style-type"
+            },
+            {
+              "key": "C",
+              "text": "start"
+            },
+            {
+              "key": "D",
+              "text": "type"
+            }
+          ],
+          "correct": "C"
+        },
+        {
+          "id": "631984939",
+          "origNum": 3,
+          "type": "true_false",
+          "section": "PHẦN 2. TRẮC NGHIỆM ĐÚNG – SAI",
+          "prompt": "Siêu văn bản là loại văn bản mà nội dung của nó không chỉ chứa văn bản mà còn có thể chứa nhiều dạng dữ liệu khác như âm thanh, hình ảnh,... và đặc biệt là chứa các siêu liênkết tới siêu văn bản khác.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Có hai loại đường dẫn chính là đường dẫn tuyệt đối và đường dẫn tương đối.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Các tệp có phần mở rộng txt đều là các siêu văn bản.",
+              "correct": false
+            },
+            {
+              "key": "c",
+              "text": "Trong HTML, người ta sử dụng thẻ <href> để tạo siêu liên kết.",
+              "correct": false
+            },
+            {
+              "key": "d",
+              "text": "Đường dẫn tương đối không yêu cầu giao thức hay tên miền mà chỉ cần tên đường dẫn.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "631984913",
+          "origNum": 10,
+          "type": "true_false",
+          "section": "PHẦN 2. TRẮC NGHIỆM ĐÚNG – SAI",
+          "prompt": "Thuộc tính của thẻ có tác dụng bổ sung thông tin, làm rõ các điều khiển được thẻ chỉ định.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Trong trường hợp thẻ có nhiều hơn một thuộc tính thì các thuộc tính ngăn cách bởi dấu cách.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Mỗi thẻ HTML đều phải có thuộc tính.",
+              "correct": false
+            },
+            {
+              "key": "c",
+              "text": "Cú pháp để xác định thuộc tỉnh: tên thuộc_tính=\"giá trị\".",
+              "correct": true
+            },
+            {
+              "key": "d",
+              "text": "Thuộc tính có thể nằm trong thẻ kết thúc.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "631984928",
+          "origNum": 11,
+          "type": "true_false",
+          "section": "PHẦN 2. TRẮC NGHIỆM ĐÚNG – SAI",
+          "prompt": "Đánh dấu Đúng (Đ) hoặc Sai (S) cho các tuyên bố sau về bảng trong HTML?",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Thẻ <tr> được sử dụng để tạo ô trong bảng.",
+              "correct": false
+            },
+            {
+              "key": "b",
+              "text": "Thuộc tính colspan được sử dụng để gộp các hàng trong bảng.",
+              "correct": false
+            },
+            {
+              "key": "c",
+              "text": "Thuộc tính width và height được sử dụng để điều chỉnh kích thước của bảng.",
+              "correct": true
+            },
+            {
+              "key": "d",
+              "text": "The <caption> được sử dụng để thêm tiêu đề cho bảng.",
+              "correct": true
+            }
+          ]
+        }
+      ]
+    },
+    "4": {
+      "partNumber": 4,
+      "title": "Phần 4 — Ôn luyện Tin học 12",
+      "subtitle": "20 câu Nhiều lựa chọn + 3 câu Đúng – Sai",
+      "file": "tin-4.html",
+      "questions": [
+        {
+          "id": "631984906",
+          "origNum": 25,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Thẻ HTML nào thường được sử dụng để tạo đoạn văn bản?",
+          "options": [
+            {
+              "key": "A",
+              "text": "<span>"
+            },
+            {
+              "key": "B",
+              "text": "<section>"
+            },
+            {
+              "key": "C",
+              "text": "<p>"
+            },
+            {
+              "key": "D",
+              "text": "<div>"
+            }
+          ],
+          "correct": "C"
+        },
+        {
+          "id": "631984919",
+          "origNum": 26,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Để gộp ở trên cột, em sử dụng thuộc tính nào?",
+          "options": [
+            {
+              "key": "A",
+              "text": "rowspan."
+            },
+            {
+              "key": "B",
+              "text": "rowsize."
+            },
+            {
+              "key": "C",
+              "text": "colframe."
+            },
+            {
+              "key": "D",
+              "text": "colspan."
+            }
+          ],
+          "correct": "D"
+        },
+        {
+          "id": "631984905",
+          "origNum": 27,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "HTML5 không hỗ trợ thẻ nào sau đây?",
+          "options": [
+            {
+              "key": "A",
+              "text": "<em>."
+            },
+            {
+              "key": "B",
+              "text": "< u>"
+            },
+            {
+              "key": "C",
+              "text": "<del>."
+            },
+            {
+              "key": "D",
+              "text": "< strong>."
+            }
+          ],
+          "correct": "B"
+        },
+        {
+          "id": "631984942",
+          "origNum": 28,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Trong trường hợp có nhiều video hoặc nhiều tệp âm thanh tương ứng với các định dạng khác nhau, em có thể sử dụng thẻ HTML nào để chỉ định các loại định dạng khác nhau?",
+          "options": [
+            {
+              "key": "A",
+              "text": "type."
+            },
+            {
+              "key": "B",
+              "text": "control."
+            },
+            {
+              "key": "C",
+              "text": "form."
+            },
+            {
+              "key": "D",
+              "text": "source."
+            }
+          ],
+          "correct": "D"
+        },
+        {
+          "id": "631984933",
+          "origNum": 29,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Trường hợp liên kết nào sau đây là liên kết ngoài?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Liên kết tới vị trí khác trong cùng trang web."
+            },
+            {
+              "key": "B",
+              "text": "Liên kết từ một trang web tới một trang web khác trên Internet."
+            },
+            {
+              "key": "C",
+              "text": "Liên kết tới trang web thuộc thư mục khác, dưới hai (hay nhiều) cấp."
+            },
+            {
+              "key": "D",
+              "text": "Liên kết tới trang web cùng thư mục."
+            }
+          ],
+          "correct": "B"
+        },
+        {
+          "id": "631984917",
+          "origNum": 30,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Khi định dạng tạo khung bảng, thuộc tính nhỏ kiểu_viền của thuộc tính con border trong thuộc tính style không nhận giá trị nào sau đây?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Shadow."
+            },
+            {
+              "key": "B",
+              "text": "Dotted."
+            },
+            {
+              "key": "C",
+              "text": "Solid"
+            },
+            {
+              "key": "D",
+              "text": "None."
+            }
+          ],
+          "correct": "A"
+        },
+        {
+          "id": "631984932",
+          "origNum": 31,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Trong trường hợp trang web liên kết tới thuộc thư mục khác và ở mức trên, ta sử dụng các kí tự nào khi viết đường dẫn?",
+          "options": [
+            {
+              "key": "A",
+              "text": "\"/\""
+            },
+            {
+              "key": "B",
+              "text": "\"./\""
+            },
+            {
+              "key": "C",
+              "text": "\"../\""
+            },
+            {
+              "key": "D",
+              "text": "\"..\""
+            }
+          ],
+          "correct": "C"
+        },
+        {
+          "id": "631984901",
+          "origNum": 34,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Thuộc tỉnh nào dùng để thiết lập định dạng văn bản như chọn màu sắc, phông chữ, cỡ chữ, kiểu chữ, căn lề, tạo khung... cho một phần tử HTML?",
+          "options": [
+            {
+              "key": "A",
+              "text": "design."
+            },
+            {
+              "key": "B",
+              "text": "set."
+            },
+            {
+              "key": "C",
+              "text": "format."
+            },
+            {
+              "key": "D",
+              "text": "style."
+            }
+          ],
+          "correct": "D"
+        },
+        {
+          "id": "631984909",
+          "origNum": 35,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Để thay đổi kiểu phông chữ trong một đoạn văn bản HTML, thuộc tính nào được sử dụng?",
+          "options": [
+            {
+              "key": "A",
+              "text": "text-align"
+            },
+            {
+              "key": "B",
+              "text": "color"
+            },
+            {
+              "key": "C",
+              "text": "font-size"
+            },
+            {
+              "key": "D",
+              "text": "font-family"
+            }
+          ],
+          "correct": "D"
+        },
+        {
+          "id": "631984924",
+          "origNum": 36,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Thuộc tính nào được dùng để tạo khung cho bảng trong HTML?",
+          "options": [
+            {
+              "key": "A",
+              "text": "align"
+            },
+            {
+              "key": "B",
+              "text": "list-style"
+            },
+            {
+              "key": "C",
+              "text": "width"
+            },
+            {
+              "key": "D",
+              "text": "border"
+            }
+          ],
+          "correct": "D"
+        },
+        {
+          "id": "631984926",
+          "origNum": 37,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Để thay đổi kí tự đầu dòng trong danh sách không có thứ tự, chúng ta sử dụng thuộc tính nào?",
+          "options": [
+            {
+              "key": "A",
+              "text": "bullet-type"
+            },
+            {
+              "key": "B",
+              "text": "type"
+            },
+            {
+              "key": "C",
+              "text": "list-style-type"
+            },
+            {
+              "key": "D",
+              "text": "start"
+            }
+          ],
+          "correct": "C"
+        },
+        {
+          "id": "631984910",
+          "origNum": 38,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Để viết số mũ trong HTML, thẻ nào được sử dụng?",
+          "options": [
+            {
+              "key": "A",
+              "text": "<sup>"
+            },
+            {
+              "key": "B",
+              "text": "<sub>"
+            },
+            {
+              "key": "C",
+              "text": "<s>"
+            },
+            {
+              "key": "D",
+              "text": ""
+            }
+          ],
+          "correct": "A"
+        },
+        {
+          "id": "631984943",
+          "origNum": 39,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Để trình duyệt chạy video ngay khi hiển thị, em cần sử dụng thuộc tính nào cho thẻ <video>?",
+          "options": [
+            {
+              "key": "A",
+              "text": "autoplay"
+            },
+            {
+              "key": "B",
+              "text": "controls."
+            },
+            {
+              "key": "C",
+              "text": "active."
+            },
+            {
+              "key": "D",
+              "text": "poster."
+            }
+          ],
+          "correct": "A"
+        },
+        {
+          "id": "631984922",
+          "origNum": 41,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Trong bảng HTML, thẻ <tr> được sử dụng để:",
+          "options": [
+            {
+              "key": "A",
+              "text": "Tạo một tiêu đề bảng."
+            },
+            {
+              "key": "B",
+              "text": "Thêm chú thích cho bảng."
+            },
+            {
+              "key": "C",
+              "text": "Tạo một ô dữ liệu mới."
+            },
+            {
+              "key": "D",
+              "text": "Tạo một hàng mới."
+            }
+          ],
+          "correct": "D"
+        },
+        {
+          "id": "631984907",
+          "origNum": 42,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Thẻ nào trong HTML được sử dụng để tạo một khối nội dung và bắt đầu trên dòng mới?",
+          "options": [
+            {
+              "key": "A",
+              "text": "<section>"
+            },
+            {
+              "key": "B",
+              "text": "<p>"
+            },
+            {
+              "key": "C",
+              "text": "<div>"
+            },
+            {
+              "key": "D",
+              "text": "<span>"
+            }
+          ],
+          "correct": "C"
+        },
+        {
+          "id": "631984934",
+          "origNum": 43,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Đoạn mã HTML dùng để tạo liên kết tới trang web https://www.google.com/là",
+          "options": [
+            {
+              "key": "A",
+              "text": "<a link=\"https://www.google.com/\">Google</a>."
+            },
+            {
+              "key": "B",
+              "text": "a domain=\"https://www.google.com/\">Google</a>"
+            },
+            {
+              "key": "C",
+              "text": "<a href=\"https://www.google.com/\">Google</a>"
+            },
+            {
+              "key": "D",
+              "text": "<a url=\"https://www.google.com/\">Google</a>"
+            }
+          ],
+          "correct": "C"
+        },
+        {
+          "id": "631984945",
+          "origNum": 44,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Phương án nào sau đây là một định dạng tệp video?",
+          "options": [
+            {
+              "key": "A",
+              "text": "flac."
+            },
+            {
+              "key": "B",
+              "text": "webm"
+            },
+            {
+              "key": "C",
+              "text": "wav."
+            },
+            {
+              "key": "D",
+              "text": "ogg."
+            }
+          ],
+          "correct": "B"
+        },
+        {
+          "id": "631984936",
+          "origNum": 45,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Khi tạo liên kết tới một vị trí cụ thể trong cùng trang web, em cần tạo phần tử HTML có thuộc tính gì tại vị trí được liên kết đến?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Thuộc tính class."
+            },
+            {
+              "key": "B",
+              "text": "Thuộc tính target."
+            },
+            {
+              "key": "C",
+              "text": "Thuộc tính src."
+            },
+            {
+              "key": "D",
+              "text": "Thuộc tính id."
+            }
+          ],
+          "correct": "D"
+        },
+        {
+          "id": "631984923",
+          "origNum": 46,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Thẻ <th> trong HTML được sử dụng để:",
+          "options": [
+            {
+              "key": "A",
+              "text": "Tạo khung cho bảng."
+            },
+            {
+              "key": "B",
+              "text": "Tạo ở tiêu đề trong bảng."
+            },
+            {
+              "key": "C",
+              "text": "Tạo tiêu đề trang."
+            },
+            {
+              "key": "D",
+              "text": "Tạo ô dữ liệu trong bảng."
+            }
+          ],
+          "correct": "B"
+        },
+        {
+          "id": "631984947",
+          "origNum": 47,
+          "type": "mcq",
+          "section": "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+          "prompt": "Khi chèn khung nội tuyến vào trang web, bạn nên sử dụng thẻ nào?",
+          "options": [
+            {
+              "key": "A",
+              "text": "<object>"
+            },
+            {
+              "key": "B",
+              "text": "<iframe>"
+            },
+            {
+              "key": "C",
+              "text": "<frame>"
+            },
+            {
+              "key": "D",
+              "text": "<embed>"
+            }
+          ],
+          "correct": "B"
+        },
+        {
+          "id": "631984927",
+          "origNum": 32,
+          "type": "true_false",
+          "section": "PHẦN 2. TRẮC NGHIỆM ĐÚNG – SAI",
+          "prompt": "Sử dụng danh sách và bảng sẽ giúp văn bản được trình bày khoa học hơn.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Có hai dạng danh sách trong HTML là danh sách có thứ tự và danh sách không có thứ tự.",
+              "correct": false
+            },
+            {
+              "key": "b",
+              "text": "Sử dụng thuộc tính con width và height của thuộc tỉnh style để điều chỉnh kích thước của bảng.",
+              "correct": true
+            },
+            {
+              "key": "c",
+              "text": "Để thêm tiêu đề cho bảng, ta sử dụng thẻ <caption>, ngay trước thẻ <table>",
+              "correct": false
+            },
+            {
+              "key": "d",
+              "text": "Để chọn kí tự đầu dòng, ta thiết lập giá trị của đặc tính list-style-type trong thuộc tỉnh style bằng một trong 4 giá trị disc, circle, square và none.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "631984914",
+          "origNum": 33,
+          "type": "true_false",
+          "section": "PHẦN 2. TRẮC NGHIỆM ĐÚNG – SAI",
+          "prompt": "Để định dạng tiêu đề và đoạn văn bản trong HTML, có thể sử dụng các thẻ sau đúng hay sai?",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Thẻ <span> được sử dụng để tạo các đoạn văn bản bắt đầu trên dòng mới.",
+              "correct": false
+            },
+            {
+              "key": "b",
+              "text": "Thẻ <h1> đến <h6> được sử dụng để định dạng các tiêu đề từ cấp 1 đến cấp 6.",
+              "correct": true
+            },
+            {
+              "key": "c",
+              "text": "Thẻ <p> được sử dụng để định dạng đoạn văn bản.",
+              "correct": true
+            },
+            {
+              "key": "d",
+              "text": "Thẻ <div> và <span> có thể được sử dụng để chứa các nội dung khác nhau trong trang web.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "631984940",
+          "origNum": 40,
+          "type": "true_false",
+          "section": "PHẦN 2. TRẮC NGHIỆM ĐÚNG – SAI",
+          "prompt": "Các cách liên kết tới một trang web sau đây đúng hay sai?",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Để liên kết tới một vị trí khác trong cùng trang web, chúng ta cần sử dụng một đường dẫn tuyệt đối và mã định danh của phần tử mục tiêu.",
+              "correct": false
+            },
+            {
+              "key": "b",
+              "text": "Liên kết từ một trang web tới một trang web khác trên Internet được gọi là liên kết ngoài và sử dụng đường dẫn tương đối.",
+              "correct": false
+            },
+            {
+              "key": "c",
+              "text": "Liên kết trong web là liên kết trỏ tới các trang trong cùng một trang web và thường sử dụng đường dẫn tương đối.",
+              "correct": true
+            },
+            {
+              "key": "d",
+              "text": "The <a href=\"#CLBTT*>Theo dõi lịch hoạt động các CLB Thể thao</a> tạo liên kết đến bảng \"Lịch hoạt động các CLB Thể thao\" có mã định danh id=\"CLBTT\"",
+              "correct": true
             }
           ]
         }

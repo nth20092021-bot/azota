@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Phần 3 (24 câu) — Ôn luyện Tin học 12</title>
+  <script src="mess-redirect.js?v=20261208b"></script>
+  <link rel="stylesheet" href="styles.css?v=20261208b" />
+</head>
+<body>
+  <div class="quiz-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="index.html?mon=tin" class="icon-btn" title="Về trang chủ">‹ <span class="home-label">Trang chủ</span></a>
+        <nav class="part-switcher" aria-label="Chuyển phần">
+          <a href="tin-1.html" class="part-switch-link">P1<span class="part-count-short"> (30)</span></a>
+          <a href="tin-2.html" class="part-switch-link">P2<span class="part-count-short"> (29)</span></a>
+          <a href="tin-3.html" class="part-switch-link active">P3<span class="part-count-short"> (24)</span></a>
+          <a href="tin-4.html" class="part-switch-link">P4<span class="part-count-short"> (23)</span></a>
+        </nav>
+        <a href="phan-1.html" class="subject-switch-pill" title="Chuyển sang Môn Lịch sử">📚 <span class="home-label">Môn </span>Sử</a>
+      </div>
+
+      <div class="topbar-center">
+        <span class="quiz-title-inline" id="part-title">Phần 3/4</span>
+        <span class="timer-pill">⏱ <span id="timer-text">00 : 00 : 00</span></span>
+        <span class="mastery-pill" id="mastery-text">Đã đúng: 0/24</span>
+        <button type="button" class="icon-btn mobile-only-btn" id="settings-toggle-btn" title="Tùy chỉnh">⚙</button>
+      </div>
+
+      <div class="topbar-right" id="topbar-right">
+        <button type="button" class="icon-btn" id="font-dec" title="Giảm cỡ chữ">A-</button>
+        <button type="button" class="icon-btn" id="font-inc" title="Tăng cỡ chữ">A+</button>
+        <button type="button" class="icon-btn" id="sound-toggle">🔊 Âm thanh</button>
+        <button type="button" class="icon-btn" id="auto-toggle">⚡ Tự qua câu: Tắt</button>
+        <button type="button" class="icon-btn active" id="shuffle-toggle">🔀 Tráo câu: Bật</button>
+        <button type="button" class="icon-btn" id="fullscreen-btn" title="Toàn màn hình">⛶</button>
+      </div>
+    </header>
+
+    <main class="quiz-main">
+      <div class="shortcut-banner" id="shortcut-banner">
+        <div class="shortcut-list" id="shortcut-list"></div>
+        <button type="button" class="banner-close" id="banner-close" title="Ẩn">×</button>
+      </div>
+      <div id="card-host"></div>
+    </main>
+
+    <footer class="bottombar">
+      <div class="bottombar-left">
+        <button type="button" class="btn btn-outline btn-sm" id="reset-btn">↺ Làm lại</button>
+        <button type="button" class="btn btn-outline btn-sm" id="q-counter-btn">📋 <span id="q-counter-text">Câu 1/24</span></button>
+        <div class="dots-strip" id="dots-strip"></div>
+      </div>
+      <div class="bottombar-right">
+        <button type="button" class="btn btn-outline" id="prev-btn">‹ Câu trước</button>
+        <button type="button" class="btn btn-primary" id="primary-action-btn">Kiểm tra</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="q-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Danh sách câu hỏi · Tin học Phần 3</h3>
+        <button type="button" class="icon-btn" id="modal-close">✕ Đóng</button>
+      </div>
+      <div class="modal-body">
+        <div class="q-grid-legend">
+          <span class="legend-item"><span class="legend-box" style="background:var(--success-bg);border:1px solid var(--success-border);"></span> Đã trả lời đúng</span>
+          <span class="legend-item"><span class="legend-box" style="background:var(--warn-bg);border:1px solid var(--warn-border);"></span> Từng làm sai</span>
+          <span class="legend-item"><span class="legend-box" style="background:var(--surface);border:1px solid var(--primary);"></span> Đang làm</span>
+        </div>
+        <div class="q-nav-grid" id="q-nav-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="tin-data.js?v=20261208b"></script>
+  <script src="quiz-app.js?v=20261208b"></script>
+  <script>window.initQuizPage(3, 'tin');</script>
+</body>
+</html>
