@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Ôn luyện Trắc nghiệm 12 — Lịch sử, Tiếng Anh &amp; Sinh học</title>
-  <script src="mess-redirect.js?v=20261208e"></script>
-  <link rel="stylesheet" href="styles.css?v=20261208e" />
+  <script src="mess-redirect.js?v=20261208f"></script>
+  <link rel="stylesheet" href="styles.css?v=20261208f" />
 </head>
 <body>
   <div class="hub-shell">
@@ -29,7 +29,7 @@
         </button>
         <button type="button" class="subject-tab" data-subject="sinh">
           <span>🧬 Môn Sinh học</span>
-          <span class="subject-tab-meta">85 câu · 6 mục</span>
+          <span class="subject-tab-meta">85 câu · 6 mục + Đáp án</span>
         </button>
       </section>
 
@@ -56,13 +56,18 @@
       </section>
 
       <section class="parts-grid" id="parts-grid"></section>
+
+      <section id="sinh-guides-wrap" style="display:none;flex-direction:column;gap:12px;">
+        <div class="guide-section-divider" style="margin-top:4px;">📖 Đáp án &amp; Lời giải chi tiết (dạng lướt xuống — học trước khi làm từng phần)</div>
+        <div class="parts-grid" id="sinh-guides-grid"></div>
+      </section>
     </main>
   </div>
 
-  <script src="questions-data.js?v=20261208e"></script>
-  <script src="eng-data.js?v=20261208e"></script>
-  <script src="sinh-data.js?v=20261208e"></script>
-  <script src="quiz-app.js?v=20261208e"></script>
+  <script src="questions-data.js?v=20261208f"></script>
+  <script src="eng-data.js?v=20261208f"></script>
+  <script src="sinh-data.js?v=20261208f"></script>
+  <script src="quiz-app.js?v=20261208f"></script>
   <script>
     (function () {
       const SUBJECT_STORAGE_KEY = 'azota_active_subject';
@@ -176,6 +181,34 @@
             }
           });
         });
+
+        const guidesWrap = document.getElementById('sinh-guides-wrap');
+        const guidesGrid = document.getElementById('sinh-guides-grid');
+        if (activeSubject === 'sinh') {
+          guidesWrap.style.display = 'flex';
+          const guideDefs = [
+            { num: 1, file: 'sinh-dapan-1.html', desc: '20 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 29 },
+            { num: 2, file: 'sinh-dapan-2.html', desc: '19 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 28 },
+            { num: 3, file: 'sinh-dapan-3.html', desc: '19 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 28 }
+          ];
+          guidesGrid.innerHTML = guideDefs.map((g) => `
+            <article class="part-card">
+              <div>
+                <div class="part-card-top">
+                  <span class="part-tag" style="background:#f0fdf4;color:var(--success);border-color:#bbf7d0;">Đáp án &amp; Lời giải</span>
+                  <span class="part-count-badge">${g.total} câu</span>
+                </div>
+                <h2>Phần ${g.num} (Đáp án)</h2>
+                <p>${g.desc}</p>
+              </div>
+              <div class="part-card-actions">
+                <a class="btn btn-soft btn-full" href="${g.file}">📖 Xem đáp án dạng lướt</a>
+              </div>
+            </article>
+          `).join('');
+        } else {
+          guidesWrap.style.display = 'none';
+        }
       }
 
       document.querySelectorAll('#subject-tabs .subject-tab').forEach((btn) => {
