@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ôn tập Trắc nghiệm Lịch sử 12</title>
+  <meta name="description" content="94 câu Trắc nghiệm & Đúng/Sai môn Lịch sử 12 chia 3 phần dễ học, có kiểm tra từng câu và tự động đảo đề." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ôn tập Trắc nghiệm Lịch sử 12" />
+  <meta property="og:description" content="94 câu Trắc nghiệm & Đúng/Sai môn Lịch sử 12 chia 3 phần dễ học, có kiểm tra từng câu và tự động đảo đề." />
+  <meta property="og:url" content="https://nth20092021-bot.github.io/azota/su.html" />
+  <script src="theme.js?v=20261209b"></script>
+  <script src="mess-redirect.js?v=20261209b"></script>
+  <link rel="stylesheet" href="styles.css?v=20261209b" />
+</head>
+<body>
+  <div class="hub-shell">
+    <header class="hub-header">
+      <div class="brand">
+        <span class="brand-badge" id="brand-badge">LS</span>
+        <span>Ôn luyện Trắc nghiệm · Phong cách Azota</span>
+      </div>
+      <div class="hub-header-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="reset-subject-btn">Xóa tiến độ môn này</button>
+        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" title="Chuyển chế độ Sáng / Tối"></button>
+      </div>
+    </header>
+
+    <main class="hub-main">
+      <section class="subject-tabs" id="subject-tabs" aria-label="Chọn môn học">
+        <button type="button" class="subject-tab active" data-subject="su">
+          <span>📚 Môn Lịch sử</span>
+          <span class="subject-tab-meta">94 câu · 3 phần</span>
+        </button>
+        <button type="button" class="subject-tab" data-subject="eng">
+          <span>🇬🇧 Môn Tiếng Anh</span>
+          <span class="subject-tab-meta">100 câu · 4 phần</span>
+        </button>
+        <button type="button" class="subject-tab" data-subject="sinh">
+          <span>🧬 Môn Sinh học</span>
+          <span class="subject-tab-meta">85 câu · 6 mục + Đáp án</span>
+        </button>
+        <button type="button" class="subject-tab" data-subject="hoa">
+          <span>🧪 Môn Hóa học</span>
+          <span class="subject-tab-meta">35 câu · 4 mục + Đề cương</span>
+        </button>
+      </section>
+
+      <section class="exam-overview-card">
+        <div class="exam-overview-info">
+          <h1 id="exam-title">Ôn luyện môn Lịch sử _ 12A6, 12A8</h1>
+          <div id="exam-desc" style="color:var(--text-secondary);font-size:14.5px;">
+            94 câu Trắc nghiệm & Đúng/Sai môn Lịch sử 12 chia 3 phần dễ học, có kiểm tra từng câu và tự động đảo đề.
+          </div>
+          <div class="exam-meta-row">
+            <span class="meta-pill">Mã đề: <strong id="exam-code">...</strong></span>
+            <span class="meta-pill">Tổng số: <strong id="exam-total">...</strong></span>
+            <span class="meta-pill" id="exam-breakdown">...</span>
+          </div>
+        </div>
+
+        <div class="overall-progress-box">
+          <div class="label">Tiến độ môn này</div>
+          <div class="big-num" id="overall-text">0 câu</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="overall-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="parts-grid" id="parts-grid"></section>
+
+      <section id="sinh-guides-wrap" style="display:none;flex-direction:column;gap:12px;">
+        <div class="guide-section-divider" id="guides-section-title" style="margin-top:4px;">📖 Đáp án &amp; Lời giải chi tiết (dạng lướt xuống — học trước khi làm từng phần)</div>
+        <div class="parts-grid" id="sinh-guides-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>window.INITIAL_SUBJECT = 'su';</script>
+  <script src="questions-data.js?v=20261209b"></script>
+  <script src="eng-data.js?v=20261209b"></script>
+  <script src="sinh-data.js?v=20261209b"></script>
+  <script src="hoa-data.js?v=20261209b"></script>
+  <script src="quiz-app.js?v=20261209b"></script>
+  <script src="hub-app.js?v=20261209b"></script>
+  <script>window.initQuizHub('su');</script>
+</body>
+</html>

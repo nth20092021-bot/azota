@@ -13,7 +13,7 @@ window.QUIZ_SUBJECTS.sinh = {
   "totalShortAnswer": 15,
   "totalParts": 6,
   "storagePrefix": "azota_sinhhoc_part_",
-  "homeUrl": "index.html?mon=sinh",
+  "homeUrl": "sinh.html",
   "parts": {
     "1": {
       "partNumber": 1,

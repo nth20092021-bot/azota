@@ -12,7 +12,7 @@ window.QUIZ_SUBJECTS.hoa = {
   "totalTrueFalse": 4,
   "totalParts": 4,
   "storagePrefix": "azota_hoahoc_part_",
-  "homeUrl": "index.html?mon=hoa",
+  "homeUrl": "hoa.html",
   "parts": {
     "1": {
       "partNumber": 1,

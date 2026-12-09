@@ -3,16 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Ôn luyện Trắc nghiệm 12 — Lịch sử, Tiếng Anh, Sinh học &amp; Hóa học</title>
-  <script src="theme.js?v=20261209a"></script>
-  <script src="mess-redirect.js?v=20261209a"></script>
-  <link rel="stylesheet" href="styles.css?v=20261209a" />
+  <title>Ôn luyện Trắc nghiệm 12 — Lịch sử, Tiếng Anh, Sinh học & Hóa học</title>
+  <meta name="description" content="Ôn luyện trắc nghiệm 4 môn lớp 12 theo phong cách Azota: Lịch sử (94 câu), Tiếng Anh (100 câu), Sinh học (85 câu), Hóa học (35 câu)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ôn luyện Trắc nghiệm 12 — Lịch sử, Tiếng Anh, Sinh học & Hóa học" />
+  <meta property="og:description" content="Ôn luyện trắc nghiệm 4 môn lớp 12 theo phong cách Azota: Lịch sử (94 câu), Tiếng Anh (100 câu), Sinh học (85 câu), Hóa học (35 câu)." />
+  <meta property="og:url" content="https://nth20092021-bot.github.io/azota/" />
+  <script src="theme.js?v=20261209b"></script>
+  <script src="mess-redirect.js?v=20261209b"></script>
+  <link rel="stylesheet" href="styles.css?v=20261209b" />
 </head>
 <body>
   <div class="hub-shell">
     <header class="hub-header">
       <div class="brand">
-        <span class="brand-badge" id="brand-badge">LS</span>
+        <span class="brand-badge" id="brand-badge">12</span>
         <span>Ôn luyện Trắc nghiệm · Phong cách Azota</span>
       </div>
       <div class="hub-header-actions">
@@ -45,18 +50,18 @@
         <div class="exam-overview-info">
           <h1 id="exam-title">Ôn luyện môn Lịch sử _ 12A6, 12A8</h1>
           <div id="exam-desc" style="color:var(--text-secondary);font-size:14.5px;">
-            Chia đều thành các phần nhỏ để học ít câu hơn mỗi lần, dễ nhớ hơn. Chọn đáp án rồi bấm Kiểm tra (nút xanh dương) để xét đúng sai; trả lời đúng để bấm sang câu tiếp theo.
+            Ôn luyện trắc nghiệm 4 môn lớp 12 theo phong cách Azota: Lịch sử (94 câu), Tiếng Anh (100 câu), Sinh học (85 câu), Hóa học (35 câu).
           </div>
           <div class="exam-meta-row">
-            <span class="meta-pill">Mã đề: <strong id="exam-code">scl0bg</strong></span>
-            <span class="meta-pill">Tổng số: <strong id="exam-total">94 câu</strong></span>
-            <span class="meta-pill" id="exam-breakdown">86 câu Nhiều lựa chọn + 8 câu Đúng – Sai</span>
+            <span class="meta-pill">Mã đề: <strong id="exam-code">...</strong></span>
+            <span class="meta-pill">Tổng số: <strong id="exam-total">...</strong></span>
+            <span class="meta-pill" id="exam-breakdown">...</span>
           </div>
         </div>
 
         <div class="overall-progress-box">
           <div class="label">Tiến độ môn này</div>
-          <div class="big-num" id="overall-text">0 / 94 câu</div>
+          <div class="big-num" id="overall-text">0 câu</div>
           <div class="progress-track">
             <div class="progress-fill" id="overall-bar" style="width: 0%;"></div>
           </div>
@@ -72,192 +77,12 @@
     </main>
   </div>
 
-  <script src="questions-data.js?v=20261209a"></script>
-  <script src="eng-data.js?v=20261209a"></script>
-  <script src="sinh-data.js?v=20261209a"></script>
-  <script src="hoa-data.js?v=20261209a"></script>
-  <script src="quiz-app.js?v=20261209a"></script>
-  <script>
-    (function () {
-      const SUBJECT_STORAGE_KEY = 'azota_active_subject';
-      const subjects = window.QuizHub.getSubjects();
-
-      function resolveInitialSubject() {
-        const params = new URLSearchParams(window.location.search);
-        const q = params.get('mon');
-        if (q && subjects[q]) return q;
-        try {
-          const saved = localStorage.getItem(SUBJECT_STORAGE_KEY);
-          if (saved && subjects[saved]) return saved;
-        } catch {}
-        return 'su';
-      }
-
-      let activeSubject = resolveInitialSubject();
-
-      function renderHub() {
-        const subject = subjects[activeSubject];
-        try { localStorage.setItem(SUBJECT_STORAGE_KEY, activeSubject); } catch {}
-
-        document.getElementById('brand-badge').textContent = subject.badge;
-        document.getElementById('exam-title').textContent = subject.examTitle;
-        document.getElementById('exam-code').textContent = subject.examCode;
-        document.getElementById('exam-total').textContent = subject.totalQuestions + ' câu';
-
-        const breakdownParts = [
-          `${subject.totalMcq} câu Nhiều lựa chọn`
-        ];
-        if (subject.totalTrueFalse) {
-          breakdownParts.push(`${subject.totalTrueFalse} câu Đúng – Sai`);
-        }
-        if (subject.totalShortAnswer) {
-          breakdownParts.push(`${subject.totalShortAnswer} câu Trả lời ngắn`);
-        }
-        document.getElementById('exam-breakdown').textContent = breakdownParts.join(' + ');
-
-        document.getElementById('exam-desc').textContent =
-          `Chia thành ${subject.totalParts} mục dễ học (gồm chia phần đều và luyện riêng từng dạng nếu có). Chọn đáp án rồi bấm nút Kiểm tra để xét đúng sai; đúng sẽ hiện xanh và mở nút Câu tiếp theo.`;
-
-        document.querySelectorAll('#subject-tabs .subject-tab').forEach((btn) => {
-          btn.classList.toggle('active', btn.getAttribute('data-subject') === activeSubject);
-        });
-
-        const grid = document.getElementById('parts-grid');
-        grid.className = (subject.totalParts === 2 || subject.totalParts === 4) ? 'parts-grid two-cols' : 'parts-grid';
-
-        const partKeys = Object.keys(subject.parts).sort((a, b) => Number(a) - Number(b));
-        grid.innerHTML = partKeys.map((k) => {
-          const part = subject.parts[k];
-          const sum = window.QuizHub.getSummary(activeSubject, k);
-          const pct = Math.round((sum.done / sum.total) * 100);
-          const mcqCount = part.questions.filter((q) => q.type === 'mcq').length;
-          const tfCount = part.questions.filter((q) => q.type === 'true_false').length;
-          const shortCount = part.questions.filter((q) => q.type === 'short_answer').length;
-          const isFinished = sum.done === sum.total;
-
-          const countParts = [];
-          if (mcqCount > 0) countParts.push(`${mcqCount} Nhiều lựa chọn`);
-          if (tfCount > 0) countParts.push(`${tfCount} Đúng – Sai`);
-          if (shortCount > 0) countParts.push(`${shortCount} Trả lời ngắn`);
-          const countsLine = countParts.join(' · ');
-
-          const tagTxt = part.tagLabel || `Trang ${k} / ${subject.totalParts}`;
-          const cardTitle = part.cardTitle || `Phần ${k}`;
-
-          return `
-            <article class="part-card">
-              <div>
-                <div class="part-card-top">
-                  <span class="part-tag">${tagTxt}</span>
-                  <span class="part-count-badge">${sum.total} câu</span>
-                </div>
-                <h2>${cardTitle}</h2>
-                <p>${countsLine}</p>
-              </div>
-
-              <div class="part-stats">
-                <div class="part-stats-row">
-                  <span>Đã thuộc</span>
-                  <strong style="color:${isFinished ? 'var(--success)' : 'var(--text)'};">${sum.done} / ${sum.total} (${pct}%)</strong>
-                </div>
-                <div class="progress-track">
-                  <div class="progress-fill" style="width:${pct}%;background:${isFinished ? 'var(--success)' : 'var(--primary)'};"></div>
-                </div>
-              </div>
-
-              <div class="part-card-actions">
-                <a class="btn ${isFinished ? 'btn-success' : 'btn-primary'} btn-full" href="${part.file}">
-                  ${sum.done === 0 ? 'Bắt đầu luyện tập' : isFinished ? '✓ Đã xong · Vào ôn lại' : 'Tiếp tục làm bài'}
-                </a>
-                ${sum.done > 0 ? `<button type="button" class="btn btn-outline btn-sm" data-reset-part="${k}" title="Xóa tiến độ ${cardTitle}">↺</button>` : ''}
-              </div>
-            </article>
-          `;
-        }).join('');
-
-        const totalAll = subject.totalQuestions;
-        const totalDone = window.QuizHub.getSubjectUniqueDone(activeSubject);
-        document.getElementById('overall-text').textContent = `${totalDone} / ${totalAll} câu`;
-        const totalPct = totalAll ? Math.round((totalDone / totalAll) * 100) : 0;
-        document.getElementById('overall-bar').style.width = totalPct + '%';
-
-        grid.querySelectorAll('[data-reset-part]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const p = btn.getAttribute('data-reset-part');
-            if (confirm(`Xóa tiến độ Phần ${p} (${subject.name})?`)) {
-              window.QuizHub.resetPart(activeSubject, p);
-              renderHub();
-            }
-          });
-        });
-
-        const guidesWrap = document.getElementById('sinh-guides-wrap');
-        const guidesGrid = document.getElementById('sinh-guides-grid');
-        const guidesTitle = document.getElementById('guides-section-title');
-        const guideCatalog = {
-          sinh: [
-            { num: 1, file: 'sinh-dapan-1.html', label: 'Phần 1 (Đáp án)', desc: '20 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 29 },
-            { num: 2, file: 'sinh-dapan-2.html', label: 'Phần 2 (Đáp án)', desc: '19 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 28 },
-            { num: 3, file: 'sinh-dapan-3.html', label: 'Phần 3 (Đáp án)', desc: '19 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 28 }
-          ],
-          hoa: [
-            { num: 1, file: 'hoa-dapan-1.html', label: 'Phần 1 (Đề cương Đáp án)', desc: '16 Nhiều lựa chọn (Câu 1–16) · 2 Đúng – Sai (Câu 32–33)', total: 18 },
-            { num: 2, file: 'hoa-dapan-2.html', label: 'Phần 2 (Đề cương Đáp án)', desc: '15 Nhiều lựa chọn (Câu 17–31) · 2 Đúng – Sai (Câu 34–35)', total: 17 }
-          ]
-        };
-        const guideDefs = guideCatalog[activeSubject];
-        if (guideDefs) {
-          guidesWrap.style.display = 'flex';
-          guidesGrid.className = guideDefs.length === 2 ? 'parts-grid two-cols' : 'parts-grid';
-          if (guidesTitle) {
-            guidesTitle.textContent = activeSubject === 'hoa'
-              ? '📖 Đề cương & Đáp án chi tiết Trắc nghiệm – Đúng/Sai của 2 phần (dạng lướt xuống)'
-              : '📖 Đáp án & Lời giải chi tiết (dạng lướt xuống — học trước khi làm từng phần)';
-          }
-          guidesGrid.innerHTML = guideDefs.map((g) => `
-            <article class="part-card">
-              <div>
-                <div class="part-card-top">
-                  <span class="part-tag" style="background:#f0fdf4;color:var(--success);border-color:#bbf7d0;">Đáp án &amp; Lời giải</span>
-                  <span class="part-count-badge">${g.total} câu</span>
-                </div>
-                <h2>${g.label}</h2>
-                <p>${g.desc}</p>
-              </div>
-              <div class="part-card-actions">
-                <a class="btn btn-soft btn-full" href="${g.file}">📖 Xem đáp án dạng lướt</a>
-              </div>
-            </article>
-          `).join('');
-        } else {
-          guidesWrap.style.display = 'none';
-        }
-      }
-
-      document.querySelectorAll('#subject-tabs .subject-tab').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const nextSub = btn.getAttribute('data-subject');
-          if (!subjects[nextSub] || nextSub === activeSubject) return;
-          activeSubject = nextSub;
-          try {
-            const url = new URL(window.location.href);
-            url.searchParams.set('mon', activeSubject);
-            history.replaceState(null, '', url.toString());
-          } catch {}
-          renderHub();
-        });
-      });
-
-      document.getElementById('reset-subject-btn').addEventListener('click', () => {
-        const subject = subjects[activeSubject];
-        if (confirm(`Bạn muốn xóa toàn bộ tiến độ của ${subject.name}?`)) {
-          window.QuizHub.resetSubject(activeSubject);
-          renderHub();
-        }
-      });
-
-      renderHub();
-    })();
-  </script>
+  <script src="questions-data.js?v=20261209b"></script>
+  <script src="eng-data.js?v=20261209b"></script>
+  <script src="sinh-data.js?v=20261209b"></script>
+  <script src="hoa-data.js?v=20261209b"></script>
+  <script src="quiz-app.js?v=20261209b"></script>
+  <script src="hub-app.js?v=20261209b"></script>
+  <script>window.initQuizHub();</script>
 </body>
 </html>

@@ -1,0 +1,209 @@
+(function () {
+  const SUBJECT_STORAGE_KEY = 'azota_active_subject';
+  const SUBJECT_PAGE_FILES = {
+    su: 'su.html',
+    eng: 'anh.html',
+    sinh: 'sinh.html',
+    hoa: 'hoa.html'
+  };
+  const SUBJECT_PAGE_TITLES = {
+    su: 'Ôn tập Trắc nghiệm Lịch sử 12',
+    eng: 'Ôn tập Trắc nghiệm Tiếng Anh 12',
+    sinh: 'Ôn tập Trắc nghiệm Sinh học 12',
+    hoa: 'Ôn tập Trắc nghiệm Hóa học 12'
+  };
+  const GUIDE_CATALOG = {
+    sinh: [
+      { num: 1, file: 'sinh-dapan-1.html', label: 'Phần 1 (Đáp án)', desc: '20 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 29 },
+      { num: 2, file: 'sinh-dapan-2.html', label: 'Phần 2 (Đáp án)', desc: '19 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 28 },
+      { num: 3, file: 'sinh-dapan-3.html', label: 'Phần 3 (Đáp án)', desc: '19 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 28 }
+    ],
+    hoa: [
+      { num: 1, file: 'hoa-dapan-1.html', label: 'Phần 1 (Đề cương Đáp án)', desc: '16 Nhiều lựa chọn (Câu 1–16) · 2 Đúng – Sai (Câu 32–33)', total: 18 },
+      { num: 2, file: 'hoa-dapan-2.html', label: 'Phần 2 (Đề cương Đáp án)', desc: '15 Nhiều lựa chọn (Câu 17–31) · 2 Đúng – Sai (Câu 34–35)', total: 17 }
+    ]
+  };
+
+  function syncBrowserLocation(subjectKey, preserveGenericIndex) {
+    const targetFile = SUBJECT_PAGE_FILES[subjectKey];
+    if (!targetFile) return;
+    if (SUBJECT_PAGE_TITLES[subjectKey] && (!preserveGenericIndex || window.INITIAL_SUBJECT)) {
+      document.title = SUBJECT_PAGE_TITLES[subjectKey];
+    }
+    if (preserveGenericIndex) return;
+    try {
+      const url = new URL(targetFile, window.location.href);
+      history.replaceState(null, '', url.toString());
+    } catch {}
+  }
+
+  window.initQuizHub = function initQuizHub(forcedSubject) {
+    const subjects = window.QuizHub.getSubjects();
+    const initialSub = forcedSubject || window.INITIAL_SUBJECT || '';
+    const params = new URLSearchParams(window.location.search);
+    const queryMon = params.get('mon');
+
+    let activeSubject = 'su';
+    let cameFromExplicitSubject = false;
+
+    if (initialSub && subjects[initialSub]) {
+      activeSubject = initialSub;
+      cameFromExplicitSubject = true;
+    } else if (queryMon && subjects[queryMon]) {
+      activeSubject = queryMon;
+      cameFromExplicitSubject = true;
+      syncBrowserLocation(activeSubject, false);
+    } else {
+      try {
+        const saved = localStorage.getItem(SUBJECT_STORAGE_KEY);
+        if (saved && subjects[saved]) activeSubject = saved;
+      } catch {}
+    }
+
+    function renderHub() {
+      const subject = subjects[activeSubject];
+      try { localStorage.setItem(SUBJECT_STORAGE_KEY, activeSubject); } catch {}
+      if (cameFromExplicitSubject) {
+        document.title = SUBJECT_PAGE_TITLES[activeSubject] || subject.examTitle;
+      }
+
+      document.getElementById('brand-badge').textContent = subject.badge;
+      document.getElementById('exam-title').textContent = subject.examTitle;
+      document.getElementById('exam-code').textContent = subject.examCode;
+      document.getElementById('exam-total').textContent = subject.totalQuestions + ' câu';
+
+      const breakdownParts = [`${subject.totalMcq} câu Nhiều lựa chọn`];
+      if (subject.totalTrueFalse) breakdownParts.push(`${subject.totalTrueFalse} câu Đúng – Sai`);
+      if (subject.totalShortAnswer) breakdownParts.push(`${subject.totalShortAnswer} câu Trả lời ngắn`);
+      document.getElementById('exam-breakdown').textContent = breakdownParts.join(' + ');
+
+      document.getElementById('exam-desc').textContent =
+        `Chia thành ${subject.totalParts} mục dễ học (gồm chia phần đều và luyện riêng từng dạng nếu có). Chọn đáp án rồi bấm nút Kiểm tra để xét đúng sai; đúng sẽ hiện xanh và mở nút Câu tiếp theo.`;
+
+      document.querySelectorAll('#subject-tabs .subject-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-subject') === activeSubject);
+      });
+
+      const grid = document.getElementById('parts-grid');
+      grid.className = (subject.totalParts === 2 || subject.totalParts === 4) ? 'parts-grid two-cols' : 'parts-grid';
+
+      const partKeys = Object.keys(subject.parts).sort((a, b) => Number(a) - Number(b));
+      grid.innerHTML = partKeys.map((k) => {
+        const part = subject.parts[k];
+        const sum = window.QuizHub.getSummary(activeSubject, k);
+        const pct = Math.round((sum.done / sum.total) * 100);
+        const mcqCount = part.questions.filter((q) => q.type === 'mcq').length;
+        const tfCount = part.questions.filter((q) => q.type === 'true_false').length;
+        const shortCount = part.questions.filter((q) => q.type === 'short_answer').length;
+        const isFinished = sum.done === sum.total;
+
+        const countParts = [];
+        if (mcqCount > 0) countParts.push(`${mcqCount} Nhiều lựa chọn`);
+        if (tfCount > 0) countParts.push(`${tfCount} Đúng – Sai`);
+        if (shortCount > 0) countParts.push(`${shortCount} Trả lời ngắn`);
+        const countsLine = countParts.join(' · ');
+
+        const tagTxt = part.tagLabel || `Trang ${k} / ${subject.totalParts}`;
+        const cardTitle = part.cardTitle || `Phần ${k}`;
+
+        return `
+          <article class="part-card">
+            <div>
+              <div class="part-card-top">
+                <span class="part-tag">${tagTxt}</span>
+                <span class="part-count-badge">${sum.total} câu</span>
+              </div>
+              <h2>${cardTitle}</h2>
+              <p>${countsLine}</p>
+            </div>
+
+            <div class="part-stats">
+              <div class="part-stats-row">
+                <span>Đã thuộc</span>
+                <strong style="color:${isFinished ? 'var(--success)' : 'var(--text)'};">${sum.done} / ${sum.total} (${pct}%)</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%;background:${isFinished ? 'var(--success)' : 'var(--primary)'};"></div>
+              </div>
+            </div>
+
+            <div class="part-card-actions">
+              <a class="btn ${isFinished ? 'btn-success' : 'btn-primary'} btn-full" href="${part.file}">
+                ${sum.done === 0 ? 'Bắt đầu luyện tập' : isFinished ? '✓ Đã xong · Vào ôn lại' : 'Tiếp tục làm bài'}
+              </a>
+              ${sum.done > 0 ? `<button type="button" class="btn btn-outline btn-sm" data-reset-part="${k}" title="Xóa tiến độ ${cardTitle}">↺</button>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      const totalAll = subject.totalQuestions;
+      const totalDone = window.QuizHub.getSubjectUniqueDone(activeSubject);
+      document.getElementById('overall-text').textContent = `${totalDone} / ${totalAll} câu`;
+      const totalPct = totalAll ? Math.round((totalDone / totalAll) * 100) : 0;
+      document.getElementById('overall-bar').style.width = totalPct + '%';
+
+      grid.querySelectorAll('[data-reset-part]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.getAttribute('data-reset-part');
+          if (confirm(`Xóa tiến độ Phần ${p} (${subject.name})?`)) {
+            window.QuizHub.resetPart(activeSubject, p);
+            renderHub();
+          }
+        });
+      });
+
+      const guidesWrap = document.getElementById('sinh-guides-wrap');
+      const guidesGrid = document.getElementById('sinh-guides-grid');
+      const guidesTitle = document.getElementById('guides-section-title');
+      const guideDefs = GUIDE_CATALOG[activeSubject];
+      if (guideDefs) {
+        guidesWrap.style.display = 'flex';
+        guidesGrid.className = guideDefs.length === 2 ? 'parts-grid two-cols' : 'parts-grid';
+        if (guidesTitle) {
+          guidesTitle.textContent = activeSubject === 'hoa'
+            ? '📖 Đề cương & Đáp án chi tiết Trắc nghiệm – Đúng/Sai của 2 phần (dạng lướt xuống)'
+            : '📖 Đáp án & Lời giải chi tiết (dạng lướt xuống — học trước khi làm từng phần)';
+        }
+        guidesGrid.innerHTML = guideDefs.map((g) => `
+          <article class="part-card">
+            <div>
+              <div class="part-card-top">
+                <span class="part-tag" style="background:#f0fdf4;color:var(--success);border-color:#bbf7d0;">Đáp án &amp; Lời giải</span>
+                <span class="part-count-badge">${g.total} câu</span>
+              </div>
+              <h2>${g.label}</h2>
+              <p>${g.desc}</p>
+            </div>
+            <div class="part-card-actions">
+              <a class="btn btn-soft btn-full" href="${g.file}">📖 Xem đáp án dạng lướt</a>
+            </div>
+          </article>
+        `).join('');
+      } else {
+        guidesWrap.style.display = 'none';
+      }
+    }
+
+    document.querySelectorAll('#subject-tabs .subject-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextSub = btn.getAttribute('data-subject');
+        if (!subjects[nextSub] || nextSub === activeSubject) return;
+        activeSubject = nextSub;
+        cameFromExplicitSubject = true;
+        syncBrowserLocation(activeSubject, false);
+        renderHub();
+      });
+    });
+
+    document.getElementById('reset-subject-btn').addEventListener('click', () => {
+      const subject = subjects[activeSubject];
+      if (confirm(`Bạn muốn xóa toàn bộ tiến độ của ${subject.name}?`)) {
+        window.QuizHub.resetSubject(activeSubject);
+        renderHub();
+      }
+    });
+
+    renderHub();
+  };
+})();

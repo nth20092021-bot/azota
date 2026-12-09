@@ -13,7 +13,7 @@ window.QUIZ_SUBJECTS.eng = {
   "totalShortAnswer": 0,
   "totalParts": 4,
   "storagePrefix": "azota_tienganh_part_",
-  "homeUrl": "index.html?mon=eng",
+  "homeUrl": "anh.html",
   "parts": {
     "1": {
       "partNumber": 1,

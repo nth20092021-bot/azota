@@ -104,7 +104,7 @@
         totalTrueFalse: meta.totalTrueFalse || 8,
         totalParts: 3,
         storagePrefix: STORAGE_KEY_PREFIX,
-        homeUrl: 'index.html?mon=su',
+        homeUrl: 'su.html',
         switchUrl: 'tin-1.html',
         switchLabel: '💻 Môn Tin',
         parts: window.QUIZ_PARTS
