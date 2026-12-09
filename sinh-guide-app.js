@@ -11,13 +11,16 @@
     return escapeHtml(str).replace(/X\^([A-Za-z])/g, 'X<sup>$1</sup>');
   }
 
-  window.initSinhGuidePage = function initSinhGuidePage(partNum) {
-    const subject = window.QUIZ_SUBJECTS && window.QUIZ_SUBJECTS.sinh;
+  function initGuidePage(partNum, subjectKey) {
+    const key = subjectKey || 'sinh';
+    const subject = window.QUIZ_SUBJECTS && window.QUIZ_SUBJECTS[key];
     if (!subject) return;
     const part = subject.parts[String(partNum)];
     if (!part) return;
 
-    const explanations = window.SINH_EXPLANATIONS || {};
+    const allExplanations = window.QUIZ_EXPLANATIONS || {};
+    const explanations =
+      allExplanations[key] || (key === 'sinh' ? window.SINH_EXPLANATIONS : window.HOA_EXPLANATIONS) || {};
     let activeFilter = 'all';
     let hideAnswers = false;
     let fontSize = 16;
@@ -44,12 +47,10 @@
     };
 
     function renderFilters() {
-      const tabs = [
-        { k: 'all', label: `Tất cả (${counts.all})` },
-        { k: 'mcq', label: `Nhiều lựa chọn (${counts.mcq})` },
-        { k: 'true_false', label: `Đúng / Sai (${counts.true_false})` },
-        { k: 'short_answer', label: `Trả lời ngắn (${counts.short_answer})` }
-      ];
+      const tabs = [{ k: 'all', label: `Tất cả (${counts.all})` }];
+      if (counts.mcq > 0) tabs.push({ k: 'mcq', label: `Nhiều lựa chọn (${counts.mcq})` });
+      if (counts.true_false > 0) tabs.push({ k: 'true_false', label: `Đúng / Sai (${counts.true_false})` });
+      if (counts.short_answer > 0) tabs.push({ k: 'short_answer', label: `Trả lời ngắn (${counts.short_answer})` });
       filterBar.innerHTML = tabs
         .map(
           (t) =>
@@ -188,5 +189,10 @@
 
     renderFilters();
     renderList();
+  }
+
+  window.initGuidePage = initGuidePage;
+  window.initSinhGuidePage = function initSinhGuidePage(partNum) {
+    return initGuidePage(partNum, 'sinh');
   };
 })();

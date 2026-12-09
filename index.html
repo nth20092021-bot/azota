@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Ôn luyện Trắc nghiệm 12 — Lịch sử, Tiếng Anh &amp; Sinh học</title>
-  <script src="theme.js?v=20261208g"></script>
-  <script src="mess-redirect.js?v=20261208g"></script>
-  <link rel="stylesheet" href="styles.css?v=20261208g" />
+  <title>Ôn luyện Trắc nghiệm 12 — Lịch sử, Tiếng Anh, Sinh học &amp; Hóa học</title>
+  <script src="theme.js?v=20261209a"></script>
+  <script src="mess-redirect.js?v=20261209a"></script>
+  <link rel="stylesheet" href="styles.css?v=20261209a" />
 </head>
 <body>
   <div class="hub-shell">
@@ -35,6 +35,10 @@
           <span>🧬 Môn Sinh học</span>
           <span class="subject-tab-meta">85 câu · 6 mục + Đáp án</span>
         </button>
+        <button type="button" class="subject-tab" data-subject="hoa">
+          <span>🧪 Môn Hóa học</span>
+          <span class="subject-tab-meta">35 câu · 4 mục + Đề cương</span>
+        </button>
       </section>
 
       <section class="exam-overview-card">
@@ -62,16 +66,17 @@
       <section class="parts-grid" id="parts-grid"></section>
 
       <section id="sinh-guides-wrap" style="display:none;flex-direction:column;gap:12px;">
-        <div class="guide-section-divider" style="margin-top:4px;">📖 Đáp án &amp; Lời giải chi tiết (dạng lướt xuống — học trước khi làm từng phần)</div>
+        <div class="guide-section-divider" id="guides-section-title" style="margin-top:4px;">📖 Đáp án &amp; Lời giải chi tiết (dạng lướt xuống — học trước khi làm từng phần)</div>
         <div class="parts-grid" id="sinh-guides-grid"></div>
       </section>
     </main>
   </div>
 
-  <script src="questions-data.js?v=20261208g"></script>
-  <script src="eng-data.js?v=20261208g"></script>
-  <script src="sinh-data.js?v=20261208g"></script>
-  <script src="quiz-app.js?v=20261208g"></script>
+  <script src="questions-data.js?v=20261209a"></script>
+  <script src="eng-data.js?v=20261209a"></script>
+  <script src="sinh-data.js?v=20261209a"></script>
+  <script src="hoa-data.js?v=20261209a"></script>
+  <script src="quiz-app.js?v=20261209a"></script>
   <script>
     (function () {
       const SUBJECT_STORAGE_KEY = 'azota_active_subject';
@@ -188,13 +193,27 @@
 
         const guidesWrap = document.getElementById('sinh-guides-wrap');
         const guidesGrid = document.getElementById('sinh-guides-grid');
-        if (activeSubject === 'sinh') {
+        const guidesTitle = document.getElementById('guides-section-title');
+        const guideCatalog = {
+          sinh: [
+            { num: 1, file: 'sinh-dapan-1.html', label: 'Phần 1 (Đáp án)', desc: '20 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 29 },
+            { num: 2, file: 'sinh-dapan-2.html', label: 'Phần 2 (Đáp án)', desc: '19 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 28 },
+            { num: 3, file: 'sinh-dapan-3.html', label: 'Phần 3 (Đáp án)', desc: '19 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 28 }
+          ],
+          hoa: [
+            { num: 1, file: 'hoa-dapan-1.html', label: 'Phần 1 (Đề cương Đáp án)', desc: '16 Nhiều lựa chọn (Câu 1–16) · 2 Đúng – Sai (Câu 32–33)', total: 18 },
+            { num: 2, file: 'hoa-dapan-2.html', label: 'Phần 2 (Đề cương Đáp án)', desc: '15 Nhiều lựa chọn (Câu 17–31) · 2 Đúng – Sai (Câu 34–35)', total: 17 }
+          ]
+        };
+        const guideDefs = guideCatalog[activeSubject];
+        if (guideDefs) {
           guidesWrap.style.display = 'flex';
-          const guideDefs = [
-            { num: 1, file: 'sinh-dapan-1.html', desc: '20 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 29 },
-            { num: 2, file: 'sinh-dapan-2.html', desc: '19 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 28 },
-            { num: 3, file: 'sinh-dapan-3.html', desc: '19 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 28 }
-          ];
+          guidesGrid.className = guideDefs.length === 2 ? 'parts-grid two-cols' : 'parts-grid';
+          if (guidesTitle) {
+            guidesTitle.textContent = activeSubject === 'hoa'
+              ? '📖 Đề cương & Đáp án chi tiết Trắc nghiệm – Đúng/Sai của 2 phần (dạng lướt xuống)'
+              : '📖 Đáp án & Lời giải chi tiết (dạng lướt xuống — học trước khi làm từng phần)';
+          }
           guidesGrid.innerHTML = guideDefs.map((g) => `
             <article class="part-card">
               <div>
@@ -202,7 +221,7 @@
                   <span class="part-tag" style="background:#f0fdf4;color:var(--success);border-color:#bbf7d0;">Đáp án &amp; Lời giải</span>
                   <span class="part-count-badge">${g.total} câu</span>
                 </div>
-                <h2>Phần ${g.num} (Đáp án)</h2>
+                <h2>${g.label}</h2>
                 <p>${g.desc}</p>
               </div>
               <div class="part-card-actions">
