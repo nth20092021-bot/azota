@@ -1595,6 +1595,134 @@ button {
   margin: 22px 0;
 }
 
+.completion-stats-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.completion-review-wrap {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.completion-review-head {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.completion-review-head h3 {
+  margin: 0 0 3px;
+  font-size: 17px;
+  color: var(--text);
+}
+
+.completion-review-head p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.review-card-wrong {
+  border-color: var(--warn-border);
+}
+
+.review-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.review-status-badge.is-right {
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success);
+}
+
+.review-status-badge.is-wrong {
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--error);
+}
+
+.guide-opt.is-picked-wrong {
+  border-color: var(--error-border);
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+.guide-opt.is-picked-wrong .guide-opt-letter {
+  background: var(--error);
+  border-color: var(--error);
+  color: #fff;
+}
+
+.review-wrong-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--error);
+  flex-shrink: 0;
+}
+
+.guide-tf-row.is-missed-tf {
+  border-color: var(--warn-border);
+}
+
+.review-wrong-inline {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--error);
+  margin-left: 6px;
+}
+
+.review-short-wrong {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--error);
+  font-size: 0.92em;
+}
+
+.review-passage-details {
+  margin-bottom: 12px;
+}
+
+.review-passage-details summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  display: inline-block;
+}
+
+.review-passage-details .passage-box {
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
 .stat-box {
   background: var(--surface-soft);
   border: 1px solid var(--border);
@@ -1731,10 +1859,30 @@ html[data-theme="dark"] .guide-tf-badge.is-false {
   color: #fda4af;
 }
 
-html[data-theme="dark"] .part-tag.is-guide {
+html[data-theme="dark"] .part-tag.is-guide,
+html[data-theme="dark"] .review-status-badge.is-right {
   background: rgba(16, 185, 129, 0.14);
   border-color: rgba(52, 211, 153, 0.38);
   color: #6ee7b7;
+}
+
+html[data-theme="dark"] .review-status-badge.is-wrong,
+html[data-theme="dark"] .guide-opt.is-picked-wrong,
+html[data-theme="dark"] .review-short-wrong {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.36);
+  color: #fecaca;
+}
+
+html[data-theme="dark"] .guide-opt.is-picked-wrong .guide-opt-letter {
+  background: #b91c1c;
+  border-color: #ef4444;
+  color: #fef2f2;
+}
+
+html[data-theme="dark"] .review-wrong-tag,
+html[data-theme="dark"] .review-wrong-inline {
+  color: #fda4af;
 }
 
 html[data-theme="dark"] .option-letter,
@@ -1785,8 +1933,8 @@ html[data-theme="dark"] .q-image-wrap {
     min-height: 44px;
     font-size: 14px;
   }
-  .completion-stats {
-    grid-template-columns: 1fr;
+  .completion-stats, .completion-stats-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .quiz-title-inline {
     display: none;

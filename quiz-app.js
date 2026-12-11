@@ -289,6 +289,7 @@
     let solved = {};      // id -> true
     let firstTry = {};    // id -> true (answered right on first attempt)
     let wrongCounts = {}; // id -> number of wrong attempts
+    let wrongHistory = {}; // id -> array of wrong answers/keys recorded in this attempt
     let showBanner = true;
     let autoTimer = null;
 
@@ -312,6 +313,7 @@
       solved = saved.solved || {};
       firstTry = saved.firstTry || {};
       wrongCounts = saved.wrongCounts || {};
+      wrongHistory = saved.wrongHistory || {};
       elapsed = saved.elapsed || 0;
       attemptCount = saved.attemptCount || 1;
       if (saved.attemptPlan && Array.isArray(saved.attemptPlan.orderIds)) {
@@ -361,6 +363,7 @@
           solved,
           firstTry,
           wrongCounts,
+          wrongHistory,
           elapsed,
           currentIdx,
           attemptCount,
@@ -500,6 +503,8 @@
         wrongMcqKeys.add(key);
         selectedMcqKey = null;
         wrongCounts[q.id] = (wrongCounts[q.id] || 0) + 1;
+        const prevWrong = Array.isArray(wrongHistory[q.id]) ? wrongHistory[q.id] : [];
+        if (!prevWrong.includes(key)) wrongHistory[q.id] = [...prevWrong, key];
         if (settings.sound) playTone('err');
         persist();
         renderQuestionCard();
@@ -529,6 +534,9 @@
       } else {
         shortCheckedWrong = true;
         wrongCounts[q.id] = (wrongCounts[q.id] || 0) + 1;
+        const rawAttempt = String(shortInput || '').trim();
+        const prevWrong = Array.isArray(wrongHistory[q.id]) ? wrongHistory[q.id] : [];
+        if (rawAttempt && !prevWrong.includes(rawAttempt)) wrongHistory[q.id] = [...prevWrong, rawAttempt];
         if (settings.sound) playTone('err');
         persist();
         renderQuestionCard();
@@ -579,6 +587,9 @@
         }
       } else {
         wrongCounts[q.id] = (wrongCounts[q.id] || 0) + 1;
+        const prevWrong = Array.isArray(wrongHistory[q.id]) ? wrongHistory[q.id] : [];
+        const wrongKeys = Array.from(tfCheckedWrongKeys);
+        wrongHistory[q.id] = Array.from(new Set([...prevWrong, ...wrongKeys]));
         if (settings.sound) playTone('err');
         persist();
         renderQuestionCard();
@@ -623,6 +634,12 @@
       const mistakeQs = activeList.filter((q) => (wrongCounts[q.id] || 0) > 0);
       const partLabel = part.cardTitle || `Phần ${partNum}`;
       const nextPart = partNum < subject.totalParts ? subject.parts[String(partNum + 1)] : null;
+      const allExps = window.QUIZ_EXPLANATIONS || {};
+      const expMap =
+        allExps[subject.key] ||
+        (subject.key === 'sinh' ? window.SINH_EXPLANATIONS : subject.key === 'hoa' ? window.HOA_EXPLANATIONS : subject.key === 'eng' ? window.ENG_EXPLANATIONS : {}) ||
+        {};
+      let reviewFilter = 'all';
 
       els.cardHost.innerHTML = `
         <div class="completion-card">
@@ -631,9 +648,9 @@
           <p style="margin:0;color:var(--text-secondary);">
             ${reviewMistakesOnly
               ? 'Bạn đã trả lời đúng toàn bộ các câu từng làm sai.'
-              : `Bạn đã trả lời đúng toàn bộ ${total} câu hỏi trong ${part.title} (lần thứ ${attemptCount}). Bấm "Làm lại phần này" để tráo mới toàn bộ câu hỏi và đáp án.`}
+              : `Bạn đã hoàn thành toàn bộ ${total} câu hỏi trong ${escapeHtml(part.title)} (lần thứ ${attemptCount}). Kéo xuống dưới để xem lại từng câu đúng / sai và đáp án chi tiết.`}
           </p>
-          <div class="completion-stats">
+          <div class="completion-stats completion-stats-4">
             <div class="stat-box">
               <div class="val" style="color:var(--success);">${total}/${total}</div>
               <div class="lbl">Câu đã hoàn thành</div>
@@ -643,14 +660,21 @@
               <div class="lbl">Đúng ngay lần đầu</div>
             </div>
             <div class="stat-box">
+              <div class="val" style="color:${mistakeQs.length > 0 ? 'var(--error)' : 'var(--success)'};">${mistakeQs.length}</div>
+              <div class="lbl">Câu từng làm sai</div>
+            </div>
+            <div class="stat-box">
               <div class="val">${formatTime(elapsed)}</div>
               <div class="lbl">Thời gian ôn luyện</div>
             </div>
           </div>
           <div class="completion-actions">
+            <button type="button" class="btn btn-soft" id="scroll-review-btn">
+              📋 Xem lại đúng / sai &amp; đáp án
+            </button>
             ${mistakeQs.length > 0 && !reviewMistakesOnly ? `
-              <button class="btn btn-soft" id="review-mistakes-btn">
-                Ôn lại ${mistakeQs.length} câu từng sai
+              <button class="btn btn-outline" id="review-mistakes-btn">
+                🔁 Làm lại ${mistakeQs.length} câu từng sai
               </button>
             ` : ''}
             <button class="btn btn-outline" id="restart-part-btn">Làm lại phần này</button>
@@ -660,7 +684,173 @@
             ` : ''}
           </div>
         </div>
+
+        <section class="completion-review-wrap" id="completion-review-wrap">
+          <div class="completion-review-head">
+            <div>
+              <h3>Chi tiết bài làm &amp; Đáp án (${total} câu)</h3>
+              <p>Đối chiếu các câu đã đúng ngay lần đầu, câu từng chọn sai và đáp án chuẩn của từng câu.</p>
+            </div>
+            <div class="guide-filter-bar" id="review-filter-bar" style="margin:0;"></div>
+          </div>
+          <div class="review-list" id="review-list-host"></div>
+        </section>
       `;
+
+      function formatReviewText(str) {
+        return formatRichText(str).replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/g, '<u class="q-underline">$1</u>');
+      }
+
+      function renderReviewSection() {
+        const filterBar = document.getElementById('review-filter-bar');
+        const listHost = document.getElementById('review-list-host');
+        if (!filterBar || !listHost) return;
+
+        const filterTabs = [
+          { k: 'all', label: `Tất cả (${total})` },
+          { k: 'correct', label: `✓ Đúng ngay (${firstCount})` },
+          { k: 'wrong', label: `✕ Từng sai (${mistakeQs.length})` }
+        ];
+        filterBar.innerHTML = filterTabs
+          .map(
+            (t) =>
+              `<button type="button" class="guide-filter-btn ${reviewFilter === t.k ? 'active' : ''}" data-rev-filter="${t.k}">${t.label}</button>`
+          )
+          .join('');
+        filterBar.querySelectorAll('[data-rev-filter]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            reviewFilter = btn.getAttribute('data-rev-filter');
+            renderReviewSection();
+          });
+        });
+
+        const visible = activeList
+          .map((q, idx) => ({ q, idx }))
+          .filter(({ q }) => {
+            const wrongs = wrongCounts[q.id] || 0;
+            if (reviewFilter === 'correct') return wrongs === 0;
+            if (reviewFilter === 'wrong') return wrongs > 0;
+            return true;
+          });
+
+        if (visible.length === 0) {
+          listHost.innerHTML = `
+            <div class="guide-card" style="text-align:center;color:var(--text-secondary);">
+              ${reviewFilter === 'wrong'
+                ? 'Tuyệt vời! Bạn không làm sai câu nào trong mục này.'
+                : 'Chưa có câu nào đúng ngay lần đầu ở mục này.'}
+            </div>
+          `;
+          return;
+        }
+
+        listHost.innerHTML = visible
+          .map(({ q, idx }) => {
+            const wCount = wrongCounts[q.id] || 0;
+            const wHist = Array.isArray(wrongHistory[q.id]) ? wrongHistory[q.id] : [];
+            const statusBadge =
+              wCount > 0
+                ? `<span class="review-status-badge is-wrong">✕ Từng sai ${wCount} lần</span>`
+                : `<span class="review-status-badge is-right">✓ Đúng ngay lần đầu</span>`;
+
+            const passageHtml = q.passage
+              ? `<details class="review-passage-details"><summary>📄 Xem đoạn văn / bài đọc câu ${idx + 1}</summary>${formatPassageHtml(q.passage, q.origNum)}</details>`
+              : '';
+            const imgHtml = q.image
+              ? `<div class="q-image-wrap"><img src="${escapeHtml(q.image)}" alt="Bảng số liệu câu hỏi" class="q-image" /></div>`
+              : '';
+
+            let ansHtml = '';
+            if (q.type === 'mcq') {
+              ansHtml = `
+                <div class="guide-opts-list">
+                  ${q.options
+                    .map((o) => {
+                      const isRight = o.key === q.correct;
+                      const wasWrongPick = !isRight && wHist.includes(o.key);
+                      let cls = 'guide-opt';
+                      if (isRight) cls += ' is-correct';
+                      else if (wasWrongPick) cls += ' is-picked-wrong';
+                      return `
+                        <div class="${cls}">
+                          <span class="guide-opt-letter">${o.key}</span>
+                          <span class="guide-opt-text">${formatReviewText(o.text)}</span>
+                          ${isRight ? '<span class="guide-ans-tag">✓ Đáp án đúng</span>' : ''}
+                          ${wasWrongPick ? '<span class="review-wrong-tag">✕ Bạn đã chọn</span>' : ''}
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              `;
+            } else if (q.type === 'true_false') {
+              ansHtml = `
+                <div class="guide-tf-list">
+                  ${q.statements
+                    .map((s) => {
+                      const missed = wHist.includes(s.key);
+                      return `
+                        <div class="guide-tf-row ${missed ? 'is-missed-tf' : ''}">
+                          <div class="guide-tf-text">
+                            <span class="tf-key">${s.key})</span>${formatReviewText(s.text)}
+                            ${missed ? '<span class="review-wrong-inline"> (từng chọn nhầm)</span>' : ''}
+                          </div>
+                          <span class="guide-tf-badge ${s.correct ? 'is-true' : 'is-false'}">${s.correct ? 'Đúng' : 'Sai'}</span>
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              `;
+            } else {
+              const wrongInputsHtml =
+                wHist.length > 0
+                  ? `<div class="review-short-wrong">✕ Bạn từng nhập: <strong>${wHist.map(escapeHtml).join(', ')}</strong></div>`
+                  : '';
+              ansHtml = `
+                ${wrongInputsHtml}
+                <div class="guide-short-ans">
+                  <span class="guide-short-label">✓ Đáp án đúng:</span>
+                  <strong class="guide-short-val">${escapeHtml(q.correct)}</strong>
+                  ${q.note ? `<span class="guide-short-note">(${escapeHtml(q.note)})</span>` : ''}
+                </div>
+              `;
+            }
+
+            const expTxt = expMap[q.id] || '';
+            const expHtml = expTxt
+              ? `<div class="guide-explain"><strong>Giải thích:</strong> ${formatReviewText(expTxt)}</div>`
+              : '';
+
+            return `
+              <article class="guide-card ${wCount > 0 ? 'review-card-wrong' : 'review-card-right'}">
+                <div class="guide-card-head">
+                  <span class="guide-q-num">Câu ${idx + 1} / ${total}</span>
+                  <div class="question-badges">
+                    ${statusBadge}
+                    <span class="q-meta-chip">Đề gốc: Câu ${q.origNum}</span>
+                  </div>
+                </div>
+                ${passageHtml}
+                <div class="q-prompt">${formatReviewText(q.prompt)}</div>
+                ${imgHtml}
+                ${ansHtml}
+                ${expHtml}
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      renderReviewSection();
+
+      const scrollBtn = document.getElementById('scroll-review-btn');
+      if (scrollBtn) {
+        scrollBtn.addEventListener('click', () => {
+          const wrap = document.getElementById('completion-review-wrap');
+          if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
 
       const revBtn = document.getElementById('review-mistakes-btn');
       if (revBtn) {
@@ -1033,6 +1223,7 @@
       solved = {};
       firstTry = {};
       wrongCounts = {};
+      wrongHistory = {};
       elapsed = 0;
       currentIdx = 0;
       attemptCount += 1;
