@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ôn tập Trắc nghiệm Công nghệ 12</title>
+  <meta name="description" content="Đề ôn tập Công nghệ 12 (Chuyên đề Lâm nghiệp – Thuỷ sản): Đề số 1 gồm 28 câu (24 Nhiều lựa chọn · 4 Đúng/Sai) kèm đáp án & giải thích chi tiết." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ôn tập Trắc nghiệm Công nghệ 12" />
+  <meta property="og:description" content="Đề ôn tập Công nghệ 12 (Chuyên đề Lâm nghiệp – Thuỷ sản): Đề số 1 gồm 28 câu (24 Nhiều lựa chọn · 4 Đúng/Sai) kèm đáp án & giải thích chi tiết." />
+  <meta property="og:url" content="https://nth20092021-bot.github.io/azota/cn.html" />
+  <script src="theme.js?v=20261211d"></script>
+  <script src="mess-redirect.js?v=20261211d"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261211d" />
+</head>
+<body>
+  <div class="hub-shell">
+    <header class="hub-header">
+      <a href="index.html" class="brand-logo-center" title="Azotôm — Trang chủ">
+        <span class="azotom-wordmark">Azotôm</span>
+      </a>
+      <div class="hub-header-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="reset-subject-btn">Xóa tiến độ môn này</button>
+        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" title="Chuyển chế độ Sáng / Tối"></button>
+      </div>
+    </header>
+
+    <main class="hub-main">
+      <section class="subject-tabs" id="subject-tabs" aria-label="Chọn môn học">
+        <button type="button" class="subject-tab" data-subject="su">
+          <span>📚 Môn Lịch sử</span>
+          <span class="subject-tab-meta">94 câu · 3 phần</span>
+        </button>
+        <button type="button" class="subject-tab" data-subject="eng">
+          <span>🇬🇧 Môn Tiếng Anh</span>
+          <span class="subject-tab-meta">300 câu · 6 phần + Đáp án</span>
+        </button>
+        <button type="button" class="subject-tab" data-subject="sinh">
+          <span>🧬 Môn Sinh học</span>
+          <span class="subject-tab-meta">85 câu · 6 mục + Đáp án</span>
+        </button>
+        <button type="button" class="subject-tab" data-subject="hoa">
+          <span>🧪 Môn Hóa học</span>
+          <span class="subject-tab-meta">175 câu · Tổng hợp + 4 phần</span>
+        </button>
+        <button type="button" class="subject-tab active" data-subject="cn">
+          <span>⚙️ Môn Công nghệ</span>
+          <span class="subject-tab-meta">28 câu · Đề số 1 + Đáp án</span>
+        </button>
+      </section>
+
+      <section class="exam-overview-card">
+        <div class="exam-overview-info">
+          <h1 id="exam-title">Đề ôn tập Công nghệ 12 — Lâm nghiệp &amp; Thuỷ sản</h1>
+          <div id="exam-desc" style="color:var(--text-secondary);font-size:14.5px;">
+            Đề ôn tập Công nghệ 12 (Chuyên đề Lâm nghiệp – Thuỷ sản): Đề số 1 gồm 28 câu (24 Nhiều lựa chọn · 4 Đúng/Sai) kèm đáp án & giải thích chi tiết.
+          </div>
+          <div class="exam-meta-row">
+            <span class="meta-pill">Mã đề: <strong id="exam-code">...</strong></span>
+            <span class="meta-pill">Tổng số: <strong id="exam-total">...</strong></span>
+            <span class="meta-pill" id="exam-breakdown">...</span>
+          </div>
+        </div>
+
+        <div class="overall-progress-box">
+          <div class="label">Tiến độ môn này</div>
+          <div class="big-num" id="overall-text">0 câu</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="overall-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="parts-grid" id="parts-grid"></section>
+
+      <section id="sinh-guides-wrap" style="display:none;flex-direction:column;gap:12px;">
+        <div class="guide-section-divider" id="guides-section-title" style="margin-top:4px;">📖 Đáp án &amp; Giải thích chi tiết Đề số 1 (dạng lướt xuống — xem lại hoặc ôn trước khi làm)</div>
+        <div class="parts-grid" id="sinh-guides-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>window.INITIAL_SUBJECT = 'cn';</script>
+  <script src="questions-data.js?v=20261211d"></script>
+  <script src="eng-data.js?v=20261211d"></script>
+  <script src="sinh-data.js?v=20261211d"></script>
+  <script src="hoa-data.js?v=20261211d"></script>
+  <script src="cn-data.js?v=20261211d"></script>
+  <script src="quiz-app.js?v=20261211d"></script>
+  <script src="hub-app.js?v=20261211d"></script>
+  <script>window.initQuizHub('cn');</script>
+</body>
+</html>

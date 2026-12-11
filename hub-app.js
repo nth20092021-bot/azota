@@ -4,13 +4,15 @@
     su: 'su.html',
     eng: 'anh.html',
     sinh: 'sinh.html',
-    hoa: 'hoa.html'
+    hoa: 'hoa.html',
+    cn: 'cn.html'
   };
   const SUBJECT_PAGE_TITLES = {
     su: 'Ôn tập Trắc nghiệm Lịch sử 12',
     eng: 'Ôn tập Trắc nghiệm Tiếng Anh 12',
     sinh: 'Ôn tập Trắc nghiệm Sinh học 12',
-    hoa: 'Ôn tập Trắc nghiệm Hóa học 12'
+    hoa: 'Ôn tập Trắc nghiệm Hóa học 12',
+    cn: 'Ôn tập Trắc nghiệm Công nghệ 12'
   };
   const GUIDE_CATALOG = {
     eng: [
@@ -32,6 +34,9 @@
       { num: 2, file: 'hoa-dapan-2.html', label: 'Phần 2 (Đáp án)', desc: '32 Nhiều lựa chọn · 6 Đúng – Sai · 6 Trả lời ngắn', total: 44 },
       { num: 3, file: 'hoa-dapan-3.html', label: 'Phần 3 (Đáp án)', desc: '32 Nhiều lựa chọn · 6 Đúng – Sai · 6 Trả lời ngắn', total: 44 },
       { num: 4, file: 'hoa-dapan-4.html', label: 'Phần 4 (Đáp án)', desc: '32 Nhiều lựa chọn · 5 Đúng – Sai · 6 Trả lời ngắn', total: 43 }
+    ],
+    cn: [
+      { num: 1, file: 'cn-dapan-1.html', label: 'Đề số 1 (Đáp án & Lời giải)', desc: 'Trọn bộ 28 câu Lâm nghiệp – Thuỷ sản (24 Nhiều lựa chọn · 4 Đúng – Sai) kèm giải thích', total: 28, fullWidth: true }
     ]
   };
 
@@ -89,8 +94,9 @@
       if (subject.totalShortAnswer) breakdownParts.push(`${subject.totalShortAnswer} câu Trả lời ngắn`);
       document.getElementById('exam-breakdown').textContent = breakdownParts.join(' + ');
 
-      document.getElementById('exam-desc').textContent =
-        `Chia thành ${subject.totalParts} mục dễ học (gồm chia phần đều và luyện riêng từng dạng nếu có). Chọn đáp án rồi bấm nút Kiểm tra để xét đúng sai; đúng sẽ hiện xanh và mở nút Câu tiếp theo.`;
+      document.getElementById('exam-desc').textContent = subject.totalParts === 1
+        ? `Giữ nguyên trọn đề 1 mục (Đề số 1 gồm ${subject.totalQuestions} câu). Chọn đáp án rồi bấm nút Kiểm tra để xét đúng sai; đúng sẽ hiện xanh và mở nút Câu tiếp theo.`
+        : `Chia thành ${subject.totalParts} mục dễ học (gồm chia phần đều và luyện riêng từng dạng nếu có). Chọn đáp án rồi bấm nút Kiểm tra để xét đúng sai; đúng sẽ hiện xanh và mở nút Câu tiếp theo.`;
 
       document.querySelectorAll('#subject-tabs .subject-tab').forEach((btn) => {
         btn.classList.toggle('active', btn.getAttribute('data-subject') === activeSubject);
@@ -179,6 +185,8 @@
             guidesTitle.textContent = '📖 Đề cương & Đáp án chi tiết (Tổng hợp 175 câu & 4 Phần chia nhỏ — xem để học trước khi làm)';
           } else if (activeSubject === 'eng') {
             guidesTitle.textContent = '📖 Đáp án & Giải thích chi tiết Practice 1 – 6 (dạng lướt xuống — học trước khi làm)';
+          } else if (activeSubject === 'cn') {
+            guidesTitle.textContent = '📖 Đáp án & Giải thích chi tiết Đề số 1 (dạng lướt xuống — xem lại hoặc ôn trước khi làm)';
           } else {
             guidesTitle.textContent = '📖 Đáp án & Lời giải chi tiết (dạng lướt xuống — học trước khi làm từng phần)';
           }
