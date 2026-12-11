@@ -36,7 +36,7 @@
       if (q.type === 'mcq') {
         itemOrders[q.id] = shuffleArray(['A', 'B', 'C', 'D']);
       } else if (q.type === 'true_false') {
-        itemOrders[q.id] = shuffleArray(['a', 'b', 'c', 'd']);
+        itemOrders[q.id] = shuffleArray(q.statements.map((s) => s.key));
       }
     });
     return { orderIds, itemOrders };
@@ -70,12 +70,12 @@
         });
         return { ...q, options: newOptions, correct: newCorrect };
       } else if (q.type === 'true_false') {
-        const letters = ['a', 'b', 'c', 'd'];
+        const origKeys = q.statements.map((s) => s.key);
         const stmtMap = new Map(q.statements.map((s) => [s.key, s]));
-        const srcKeys = Array.isArray(perm) && perm.length === 4 ? perm : letters;
+        const srcKeys = Array.isArray(perm) && perm.length === origKeys.length ? perm : origKeys;
         const newStatements = srcKeys.map((origKey, idx) => {
-          const orig = stmtMap.get(origKey);
-          return { key: letters[idx], text: orig.text, correct: orig.correct };
+          const orig = stmtMap.get(origKey) || q.statements[idx];
+          return { key: origKeys[idx], text: orig.text, correct: orig.correct };
         });
         return { ...q, statements: newStatements };
       } else {
@@ -278,6 +278,7 @@
     if (!part) return;
 
     const settings = loadSettings();
+    const lockNoShuffle = subject.key === 'eng' || !!subject.noShuffle;
     document.documentElement.style.setProperty('--q-font-size', settings.fontSize + 'px');
 
     let activeList = [];
@@ -327,7 +328,7 @@
     if (!attemptPlan) {
       attemptPlan = createAttemptPlan(part.questions);
     }
-    activeList = buildQuestionsFromPlan(part.questions, attemptPlan, settings.shuffle);
+    activeList = buildQuestionsFromPlan(part.questions, attemptPlan, !lockNoShuffle && settings.shuffle);
 
     // DOM refs
     const els = {
@@ -373,11 +374,12 @@
     }
 
     function applyShuffle(resetIdx, forceNewPlan) {
-      if (forceNewPlan || !attemptPlan) {
+      const useShuf = !lockNoShuffle && settings.shuffle;
+      if (useShuf && (forceNewPlan || !attemptPlan)) {
         attemptPlan = createAttemptPlan(part.questions);
       }
-      const built = buildQuestionsFromPlan(part.questions, attemptPlan, settings.shuffle);
-      if (settings.shuffle) {
+      const built = buildQuestionsFromPlan(part.questions, attemptPlan, useShuf);
+      if (useShuf) {
         const unsolved = built.filter((q) => !solved[q.id]);
         const done = built.filter((q) => solved[q.id]);
         activeList = [...unsolved, ...done];
@@ -411,8 +413,16 @@
       els.autoToggle.classList.toggle('active', settings.autoNext);
       els.autoToggle.title = 'Tự động sang câu tiếp theo khi trả lời đúng';
       els.autoToggle.textContent = settings.autoNext ? '⚡ Tự qua câu: Bật' : '⚡ Tự qua câu: Tắt';
-      els.shuffleToggle.classList.toggle('active', settings.shuffle);
-      els.shuffleToggle.textContent = settings.shuffle ? '🔀 Tráo câu: Bật' : '🔀 Thứ tự gốc';
+      if (lockNoShuffle) {
+        els.shuffleToggle.classList.remove('active');
+        els.shuffleToggle.disabled = true;
+        els.shuffleToggle.textContent = '🔀 Thứ tự gốc';
+        els.shuffleToggle.title = 'Môn Tiếng Anh giữ nguyên thứ tự câu và đáp án gốc';
+      } else {
+        els.shuffleToggle.disabled = false;
+        els.shuffleToggle.classList.toggle('active', settings.shuffle);
+        els.shuffleToggle.textContent = settings.shuffle ? '🔀 Tráo câu: Bật' : '🔀 Thứ tự gốc';
+      }
     }
 
     function updateMastery() {
@@ -518,8 +528,11 @@
       const userNorm = normalizeShortAnswer(shortInput);
       if (!userNorm) return;
       const expectedNorm = normalizeShortAnswer(q.correct);
+      const uNum = Number(userNorm.replace(',', '.'));
+      const eNum = Number(expectedNorm.replace(',', '.'));
+      const numericMatch = userNorm !== '' && expectedNorm !== '' && Number.isFinite(uNum) && Number.isFinite(eNum) && Math.abs(uNum - eNum) < 1e-6;
 
-      if (userNorm === expectedNorm) {
+      if (userNorm === expectedNorm || numericMatch) {
         shortSolvedNow = true;
         shortCheckedWrong = false;
         if (settings.sound) playTone('ok');
@@ -615,7 +628,7 @@
       } else if (q.type === 'true_false') {
         els.shortcutList.innerHTML = `
           <span><strong>Câu Đúng – Sai:</strong></span>
-          <span>Chọn <strong>Đúng</strong> hoặc <strong>Sai</strong> cho cả 4 ý a, b, c, d</span>
+          <span>Chọn <strong>Đúng</strong> hoặc <strong>Sai</strong> cho cả ${q.statements.length} ý</span>
           <span><span class="kbd">Enter</span> Kiểm tra / Câu tiếp theo</span>
         `;
       } else {
@@ -633,7 +646,7 @@
       const firstCount = activeList.filter((q) => firstTry[q.id]).length;
       const mistakeQs = activeList.filter((q) => (wrongCounts[q.id] || 0) > 0);
       const partLabel = part.cardTitle || `Phần ${partNum}`;
-      const nextPart = partNum < subject.totalParts ? subject.parts[String(partNum + 1)] : null;
+      const nextPart = partNum > 0 ? (subject.parts[String(partNum + 1)] || null) : null;
       const allExps = window.QUIZ_EXPLANATIONS || {};
       const expMap =
         allExps[subject.key] ||
@@ -859,7 +872,7 @@
           const mistakeIds = new Set(mistakeQs.map((q) => q.id));
           const rawMistakes = part.questions.filter((q) => mistakeIds.has(q.id));
           const reviewPlan = createAttemptPlan(rawMistakes);
-          activeList = buildQuestionsFromPlan(rawMistakes, reviewPlan, settings.shuffle);
+          activeList = buildQuestionsFromPlan(rawMistakes, reviewPlan, !lockNoShuffle && settings.shuffle);
           activeList.forEach((q) => {
             delete solved[q.id];
           });
@@ -995,7 +1008,7 @@
         if (tfSolvedNow) {
           feedbackHtml = `
             <div class="feedback-banner success">
-              <span>✓ Chính xác cả 4 ý!${q.note ? ` (${escapeHtml(q.note)})` : ''}${settings.autoNext ? ' Đang chuyển câu tiếp theo...' : ''}</span>
+              <span>✓ Chính xác cả ${q.statements.length} ý!${q.note ? ` (${escapeHtml(q.note)})` : ''}${settings.autoNext ? ' Đang chuyển câu tiếp theo...' : ''}</span>
             </div>
           `;
         } else if (tfCheckedWrongKeys.size > 0) {
@@ -1311,6 +1324,7 @@
     });
 
     els.shuffleToggle.addEventListener('click', () => {
+      if (lockNoShuffle) return;
       settings.shuffle = !settings.shuffle;
       saveSettings(settings);
       applyShuffle(true, settings.shuffle);

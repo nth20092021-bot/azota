@@ -27,8 +27,11 @@
       { num: 3, file: 'sinh-dapan-3.html', label: 'Phần 3 (Đáp án)', desc: '19 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 28 }
     ],
     hoa: [
-      { num: 1, file: 'hoa-dapan-1.html', label: 'Phần 1 (Đề cương Đáp án)', desc: '16 Nhiều lựa chọn (Câu 1–16) · 2 Đúng – Sai (Câu 32–33)', total: 18 },
-      { num: 2, file: 'hoa-dapan-2.html', label: 'Phần 2 (Đề cương Đáp án)', desc: '15 Nhiều lựa chọn (Câu 17–31) · 2 Đúng – Sai (Câu 34–35)', total: 17 }
+      { num: 0, file: 'hoa-dapan-tonghop.html', label: 'Tổng hợp (Đề cương Đáp án)', desc: 'Đầy đủ 175 câu: 128 Nhiều lựa chọn · 23 Đúng – Sai · 24 Trả lời ngắn', total: 175, fullWidth: true },
+      { num: 1, file: 'hoa-dapan-1.html', label: 'Phần 1 (Đáp án)', desc: '32 Nhiều lựa chọn · 6 Đúng – Sai · 6 Trả lời ngắn', total: 44 },
+      { num: 2, file: 'hoa-dapan-2.html', label: 'Phần 2 (Đáp án)', desc: '32 Nhiều lựa chọn · 6 Đúng – Sai · 6 Trả lời ngắn', total: 44 },
+      { num: 3, file: 'hoa-dapan-3.html', label: 'Phần 3 (Đáp án)', desc: '32 Nhiều lựa chọn · 6 Đúng – Sai · 6 Trả lời ngắn', total: 44 },
+      { num: 4, file: 'hoa-dapan-4.html', label: 'Phần 4 (Đáp án)', desc: '32 Nhiều lựa chọn · 5 Đúng – Sai · 6 Trả lời ngắn', total: 43 }
     ]
   };
 
@@ -75,7 +78,8 @@
         document.title = SUBJECT_PAGE_TITLES[activeSubject] || subject.examTitle;
       }
 
-      document.getElementById('brand-badge').textContent = subject.badge;
+      const badgeEl = document.getElementById('brand-badge');
+      if (badgeEl) badgeEl.textContent = subject.badge;
       document.getElementById('exam-title').textContent = subject.examTitle;
       document.getElementById('exam-code').textContent = subject.examCode;
       document.getElementById('exam-total').textContent = subject.totalQuestions + ' câu';
@@ -92,10 +96,11 @@
         btn.classList.toggle('active', btn.getAttribute('data-subject') === activeSubject);
       });
 
-      const grid = document.getElementById('parts-grid');
-      grid.className = (subject.totalParts === 2 || subject.totalParts === 4) ? 'parts-grid two-cols' : 'parts-grid';
-
       const partKeys = Object.keys(subject.parts).sort((a, b) => Number(a) - Number(b));
+      const hasFeaturedPart = partKeys.some((k) => subject.parts[k].fullWidth);
+      const grid = document.getElementById('parts-grid');
+      grid.className = (hasFeaturedPart || subject.totalParts === 2 || subject.totalParts === 4) ? 'parts-grid two-cols' : 'parts-grid';
+
       grid.innerHTML = partKeys.map((k) => {
         const part = subject.parts[k];
         const sum = window.QuizHub.getSummary(activeSubject, k);
@@ -115,7 +120,7 @@
         const cardTitle = part.cardTitle || `Phần ${k}`;
 
         return `
-          <article class="part-card">
+          <article class="part-card ${part.fullWidth ? 'part-card-full' : ''}">
             <div>
               <div class="part-card-top">
                 <span class="part-tag">${tagTxt}</span>
@@ -167,10 +172,11 @@
       const guideDefs = GUIDE_CATALOG[activeSubject];
       if (guideDefs) {
         guidesWrap.style.display = 'flex';
-        guidesGrid.className = guideDefs.length === 2 ? 'parts-grid two-cols' : 'parts-grid';
+        const hasFeaturedGuide = guideDefs.some((g) => g.fullWidth);
+        guidesGrid.className = (hasFeaturedGuide || guideDefs.length === 2) ? 'parts-grid two-cols' : 'parts-grid';
         if (guidesTitle) {
           if (activeSubject === 'hoa') {
-            guidesTitle.textContent = '📖 Đề cương & Đáp án chi tiết Trắc nghiệm – Đúng/Sai của 2 phần (dạng lướt xuống)';
+            guidesTitle.textContent = '📖 Đề cương & Đáp án chi tiết (Tổng hợp 175 câu & 4 Phần chia nhỏ — xem để học trước khi làm)';
           } else if (activeSubject === 'eng') {
             guidesTitle.textContent = '📖 Đáp án & Giải thích chi tiết Practice 1 – 6 (dạng lướt xuống — học trước khi làm)';
           } else {
@@ -178,7 +184,7 @@
           }
         }
         guidesGrid.innerHTML = guideDefs.map((g) => `
-          <article class="part-card">
+          <article class="part-card ${g.fullWidth ? 'part-card-full' : ''}">
             <div>
               <div class="part-card-top">
                 <span class="part-tag is-guide">Đáp án &amp; Lời giải</span>
