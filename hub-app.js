@@ -13,6 +13,14 @@
     hoa: 'Ôn tập Trắc nghiệm Hóa học 12'
   };
   const GUIDE_CATALOG = {
+    eng: [
+      { num: 1, file: 'eng-dapan-1.html', label: 'Practice 1 (Đáp án)', desc: 'Urbanization & Lifelong Learning · 50 câu có giải thích', total: 50 },
+      { num: 2, file: 'eng-dapan-2.html', label: 'Practice 2 (Đáp án)', desc: 'Heritage, Smart Cities & Heat · 50 câu có giải thích', total: 50 },
+      { num: 3, file: 'eng-dapan-3.html', label: 'Practice 3 (Đáp án)', desc: 'Green Living & Future Work · 50 câu (đã sửa chuẩn)', total: 50 },
+      { num: 4, file: 'eng-dapan-4.html', label: 'Practice 4 (Đáp án)', desc: 'Environment, Saigon & Meetings · 50 câu có giải thích', total: 50 },
+      { num: 5, file: 'eng-dapan-5.html', label: 'Practice 5 (Đáp án)', desc: 'Urbanization & Eco-Friendly Home · 50 câu có giải thích', total: 50 },
+      { num: 6, file: 'eng-dapan-6.html', label: 'Practice 6 (Đáp án)', desc: 'Culture, Green Cities & Learning · 50 câu có giải thích', total: 50 }
+    ],
     sinh: [
       { num: 1, file: 'sinh-dapan-1.html', label: 'Phần 1 (Đáp án)', desc: '20 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 29 },
       { num: 2, file: 'sinh-dapan-2.html', label: 'Phần 2 (Đáp án)', desc: '19 Nhiều lựa chọn · 4 Đúng – Sai · 5 Trả lời ngắn', total: 28 },
@@ -161,15 +169,19 @@
         guidesWrap.style.display = 'flex';
         guidesGrid.className = guideDefs.length === 2 ? 'parts-grid two-cols' : 'parts-grid';
         if (guidesTitle) {
-          guidesTitle.textContent = activeSubject === 'hoa'
-            ? '📖 Đề cương & Đáp án chi tiết Trắc nghiệm – Đúng/Sai của 2 phần (dạng lướt xuống)'
-            : '📖 Đáp án & Lời giải chi tiết (dạng lướt xuống — học trước khi làm từng phần)';
+          if (activeSubject === 'hoa') {
+            guidesTitle.textContent = '📖 Đề cương & Đáp án chi tiết Trắc nghiệm – Đúng/Sai của 2 phần (dạng lướt xuống)';
+          } else if (activeSubject === 'eng') {
+            guidesTitle.textContent = '📖 Đáp án & Giải thích chi tiết Practice 1 – 6 (dạng lướt xuống — học trước khi làm)';
+          } else {
+            guidesTitle.textContent = '📖 Đáp án & Lời giải chi tiết (dạng lướt xuống — học trước khi làm từng phần)';
+          }
         }
         guidesGrid.innerHTML = guideDefs.map((g) => `
           <article class="part-card">
             <div>
               <div class="part-card-top">
-                <span class="part-tag" style="background:#f0fdf4;color:var(--success);border-color:#bbf7d0;">Đáp án &amp; Lời giải</span>
+                <span class="part-tag is-guide">Đáp án &amp; Lời giải</span>
                 <span class="part-count-badge">${g.total} câu</span>
               </div>
               <h2>${g.label}</h2>

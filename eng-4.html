@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Ôn tập Trắc nghiệm Tiếng Anh 12 — Prac 4 (28 câu)</title>
-  <meta name="description" content="Practice 4 Tiếng Anh 12 (TEST-SEMESTER-1): Đọc hiểu & Tổng hợp." />
+  <title>Ôn tập Trắc nghiệm Tiếng Anh 12 — Practice 4 (50 câu)</title>
+  <meta name="description" content="Practice 4 Tiếng Anh 12 HK1: Environment, Urban Life &amp; Workplace (50 câu)." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Ôn tập Trắc nghiệm Tiếng Anh 12 — Prac 4 (28 câu)" />
-  <meta property="og:description" content="Practice 4 Tiếng Anh 12 (TEST-SEMESTER-1): Đọc hiểu & Tổng hợp." />
+  <meta property="og:title" content="Ôn tập Trắc nghiệm Tiếng Anh 12 — Practice 4 (50 câu)" />
+  <meta property="og:description" content="Practice 4 Tiếng Anh 12 HK1: Environment, Urban Life &amp; Workplace (50 câu)." />
   <meta property="og:url" content="https://nth20092021-bot.github.io/azota/eng-4.html" />
-  <script src="theme.js?v=20261209b"></script>
-  <script src="mess-redirect.js?v=20261209b"></script>
-  <link rel="stylesheet" href="styles.css?v=20261209b" />
+  <script src="theme.js?v=20261211a"></script>
+  <script src="mess-redirect.js?v=20261211a"></script>
+  <link rel="stylesheet" href="styles.css?v=20261211a" />
 </head>
 <body>
   <div class="quiz-shell">
@@ -19,20 +19,23 @@
       <div class="topbar-left">
         <a href="anh.html" class="icon-btn" title="Về trang chủ">‹ <span class="home-label">Trang chủ</span></a>
         <nav class="part-switcher" aria-label="Chuyển phần Tiếng Anh">
-          <a href="eng-1.html" class="part-switch-link">Prac 1<span class="part-count-short"> (22)</span></a>
-          <a href="eng-2.html" class="part-switch-link">Prac 2<span class="part-count-short"> (28)</span></a>
-          <a href="eng-3.html" class="part-switch-link">Prac 3<span class="part-count-short"> (22)</span></a>
-          <a href="eng-4.html" class="part-switch-link active">Prac 4<span class="part-count-short"> (28)</span></a>
+          <a href="eng-1.html" class="part-switch-link" title="Practice 1 (50 câu)">P1</a>
+          <a href="eng-2.html" class="part-switch-link" title="Practice 2 (50 câu)">P2</a>
+          <a href="eng-3.html" class="part-switch-link" title="Practice 3 (50 câu)">P3</a>
+          <a href="eng-4.html" class="part-switch-link active" title="Practice 4 (50 câu)">P4</a>
+          <a href="eng-5.html" class="part-switch-link" title="Practice 5 (50 câu)">P5</a>
+          <a href="eng-6.html" class="part-switch-link" title="Practice 6 (50 câu)">P6</a>
         </nav>
+        <a href="eng-dapan-4.html" class="subject-switch-pill" title="Xem đáp án &amp; giải thích Practice 4">📖 <span class="home-label">Đáp án</span></a>
         <a href="phan-1.html" class="subject-switch-pill" title="Chuyển sang Môn Lịch sử">📚 <span class="home-label">Sử</span></a>
         <a href="sinh-1.html" class="subject-switch-pill" title="Chuyển sang Môn Sinh học">🧬 <span class="home-label">Sinh</span></a>
         <a href="hoa-1.html" class="subject-switch-pill" title="Chuyển sang Môn Hóa học">🧪 <span class="home-label">Hóa</span></a>
       </div>
 
       <div class="topbar-center">
-        <span class="quiz-title-inline" id="part-title">Prac 4/4</span>
+        <span class="quiz-title-inline" id="part-title">Practice 4/6</span>
         <span class="timer-pill">⏱ <span id="timer-text">00 : 00 : 00</span></span>
-        <span class="mastery-pill" id="mastery-text">Đã đúng: 0/28</span>
+        <span class="mastery-pill" id="mastery-text">Đã đúng: 0/50</span>
         <button type="button" class="icon-btn mobile-only-btn" id="settings-toggle-btn" title="Tùy chỉnh">⚙</button>
       </div>
 
@@ -58,7 +61,7 @@
     <footer class="bottombar">
       <div class="bottombar-left">
         <button type="button" class="btn btn-outline btn-sm" id="reset-btn">↺ Làm lại</button>
-        <button type="button" class="btn btn-outline btn-sm" id="q-counter-btn">📋 <span id="q-counter-text">Câu 1/28</span></button>
+        <button type="button" class="btn btn-outline btn-sm" id="q-counter-btn">📋 <span id="q-counter-text">Câu 1/50</span></button>
         <div class="dots-strip" id="dots-strip"></div>
       </div>
       <div class="bottombar-right">
@@ -71,7 +74,7 @@
   <div class="modal-backdrop" id="q-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>Danh sách câu hỏi · Tiếng Anh Prac 4</h3>
+        <h3>Danh sách câu hỏi · Practice 4</h3>
         <button type="button" class="icon-btn" id="modal-close">✕ Đóng</button>
       </div>
       <div class="modal-body">
@@ -85,8 +88,8 @@
     </div>
   </div>
 
-  <script src="eng-data.js?v=20261209b"></script>
-  <script src="quiz-app.js?v=20261209b"></script>
+  <script src="eng-data.js?v=20261211a"></script>
+  <script src="quiz-app.js?v=20261211a"></script>
   <script>window.initQuizPage(4, 'eng');</script>
 </body>
 </html>

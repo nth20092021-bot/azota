@@ -8,7 +8,22 @@
   }
 
   function formatRichText(str) {
-    return escapeHtml(str).replace(/X\^([A-Za-z])/g, 'X<sup>$1</sup>');
+    return escapeHtml(str)
+      .replace(/X\^([A-Za-z])/g, 'X<sup>$1</sup>')
+      .replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/g, '<u class="q-underline">$1</u>');
+  }
+
+  function formatPassageHtml(passage) {
+    if (!passage) return '';
+    const lines = String(passage).split('\n').filter((l) => l.trim().length > 0);
+    const parts = lines.map((line, idx) => {
+      const rendered = formatRichText(line).replace(/(\(\d+\)\s*_+|_+\s*\(\d+\))/g, '<mark class="blank-focus">$1</mark>');
+      if (idx === 0 && lines.length > 1 && line.length < 90 && !/[.?!]$/.test(line.trim())) {
+        return `<div class="passage-title">${rendered}</div>`;
+      }
+      return `<p class="passage-para">${rendered}</p>`;
+    });
+    return `<div class="passage-box">${parts.join('')}</div>`;
   }
 
   function initGuidePage(partNum, subjectKey) {
@@ -46,11 +61,30 @@
       short_answer: part.questions.filter((q) => q.type === 'short_answer').length
     };
 
+    const hasMixedTypes =
+      (counts.mcq > 0 ? 1 : 0) + (counts.true_false > 0 ? 1 : 0) + (counts.short_answer > 0 ? 1 : 0) > 1;
+
+    function getRangeMatch(q, filterKey) {
+      if (filterKey === 'all') return true;
+      if (hasMixedTypes) return q.type === filterKey;
+      const n = Number(q.origNum || 0);
+      if (filterKey === 'part1') return n <= 22;
+      if (filterKey === 'part2') return n >= 23 && n <= 40;
+      if (filterKey === 'part3') return n >= 41;
+      return true;
+    }
+
     function renderFilters() {
       const tabs = [{ k: 'all', label: `Tất cả (${counts.all})` }];
-      if (counts.mcq > 0) tabs.push({ k: 'mcq', label: `Nhiều lựa chọn (${counts.mcq})` });
-      if (counts.true_false > 0) tabs.push({ k: 'true_false', label: `Đúng / Sai (${counts.true_false})` });
-      if (counts.short_answer > 0) tabs.push({ k: 'short_answer', label: `Trả lời ngắn (${counts.short_answer})` });
+      if (hasMixedTypes) {
+        if (counts.mcq > 0) tabs.push({ k: 'mcq', label: `Nhiều lựa chọn (${counts.mcq})` });
+        if (counts.true_false > 0) tabs.push({ k: 'true_false', label: `Đúng / Sai (${counts.true_false})` });
+        if (counts.short_answer > 0) tabs.push({ k: 'short_answer', label: `Trả lời ngắn (${counts.short_answer})` });
+      } else if (key === 'eng' && counts.all === 50) {
+        tabs.push({ k: 'part1', label: 'Đọc điền & Sắp xếp (1–22)' });
+        tabs.push({ k: 'part2', label: 'Đọc hiểu (23–40)' });
+        tabs.push({ k: 'part3', label: 'Ngữ pháp & Từ vựng (41–50)' });
+      }
       filterBar.innerHTML = tabs
         .map(
           (t) =>
@@ -70,16 +104,22 @@
       const filtered =
         activeFilter === 'all'
           ? part.questions
-          : part.questions.filter((q) => q.type === activeFilter);
+          : part.questions.filter((q) => getRangeMatch(q, activeFilter));
 
       let lastSection = '';
+      let lastPassage = '';
       const blocks = [];
 
       filtered.forEach((q, idx) => {
         const globalNum = part.questions.indexOf(q) + 1;
         if (q.section !== lastSection) {
           lastSection = q.section;
+          lastPassage = '';
           blocks.push(`<div class="guide-section-divider">${escapeHtml(q.section)}</div>`);
+        }
+        if (q.passage && q.passage !== lastPassage) {
+          lastPassage = q.passage;
+          blocks.push(formatPassageHtml(q.passage));
         }
 
         const imageHtml = q.image

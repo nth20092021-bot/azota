@@ -365,6 +365,12 @@ button {
   border-radius: 999px;
 }
 
+.part-tag.is-guide {
+  background: #f0fdf4;
+  color: var(--success);
+  border-color: #bbf7d0;
+}
+
 .part-count-badge {
   font-size: 13px;
   font-weight: 700;
@@ -1298,14 +1304,15 @@ button {
 
 .guide-explain {
   margin-top: 12px;
-  padding: 10px 13px;
+  padding: 11px 14px;
   border-radius: 10px;
   background: #f8fafc;
   border: 1px solid var(--border);
   border-left: 4px solid var(--primary);
-  font-size: 0.9em;
-  line-height: 1.55;
+  font-size: 0.94em;
+  line-height: 1.68;
   color: var(--text-secondary);
+  white-space: pre-line;
 }
 
 .guide-explain strong {
@@ -1656,23 +1663,38 @@ html[data-theme="dark"] .banner-close {
 
 html[data-theme="dark"] .passage-box,
 html[data-theme="dark"] .guide-explain {
-  background: #172033;
-  color: #e2e8f0;
+  background: #151e2f;
+  border-color: #26354d;
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .guide-explain {
+  border-left: 4px solid #60a5fa;
+  letter-spacing: 0.01em;
 }
 
 html[data-theme="dark"] .passage-title,
-html[data-theme="dark"] .guide-explain strong,
 html[data-theme="dark"] .guide-section-divider {
   color: #93c5fd;
 }
 
+html[data-theme="dark"] .guide-explain strong {
+  color: #7dd3fc;
+}
+
+html[data-theme="dark"] .guide-card .q-prompt,
+html[data-theme="dark"] .guide-opt-text,
+html[data-theme="dark"] .guide-tf-text {
+  color: #dbe4f0;
+}
+
 html[data-theme="dark"] .q-underline {
-  background: rgba(250, 204, 21, 0.24);
-  color: #fef08a;
+  background: rgba(250, 204, 21, 0.16);
+  color: #fde68a;
 }
 
 html[data-theme="dark"] .blank-focus {
-  background: rgba(59, 130, 246, 0.28);
+  background: rgba(59, 130, 246, 0.24);
   color: #bfdbfe;
   border-color: #3b82f6;
 }
@@ -1680,7 +1702,39 @@ html[data-theme="dark"] .blank-focus {
 html[data-theme="dark"] .option-btn.correct,
 html[data-theme="dark"] .guide-opt.is-correct,
 html[data-theme="dark"] .guide-short-ans {
-  color: #bbf7d0;
+  background: rgba(16, 185, 129, 0.13);
+  border-color: rgba(52, 211, 153, 0.42);
+  color: #d1fae5;
+}
+
+html[data-theme="dark"] .option-btn.correct .option-letter,
+html[data-theme="dark"] .guide-opt.is-correct .guide-opt-letter {
+  background: #059669;
+  border-color: #10b981;
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .guide-ans-tag,
+html[data-theme="dark"] .guide-short-val {
+  color: #6ee7b7;
+}
+
+html[data-theme="dark"] .guide-tf-badge.is-true {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.4);
+  color: #6ee7b7;
+}
+
+html[data-theme="dark"] .guide-tf-badge.is-false {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.36);
+  color: #fda4af;
+}
+
+html[data-theme="dark"] .part-tag.is-guide {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.38);
+  color: #6ee7b7;
 }
 
 html[data-theme="dark"] .option-letter,
