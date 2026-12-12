@@ -475,12 +475,32 @@
       return -1;
     }
 
+    function isNearPageBottom() {
+      const doc = document.documentElement;
+      const scrollTop = window.scrollY || window.pageYOffset || doc.scrollTop || 0;
+      const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+      return maxScroll > 10 && (maxScroll - scrollTop) <= 140;
+    }
+
+    function renderWithBottomAnchor(wasAtBottom) {
+      render();
+      if (!wasAtBottom) return;
+      requestAnimationFrame(() => {
+        const doc = document.documentElement;
+        const nextMaxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+        if (nextMaxScroll > 0) {
+          window.scrollTo({ top: nextMaxScroll, behavior: 'auto' });
+        }
+      });
+    }
+
     function advanceAfterCorrect() {
+      const wasAtBottom = isNearPageBottom();
       if (currentIdx + 1 < activeList.length) {
         currentIdx += 1;
         resetEphemeral();
         persist();
-        render();
+        renderWithBottomAnchor(wasAtBottom);
         return;
       }
       const nextUnsolved = findNextUnsolvedIndex(currentIdx);
@@ -488,7 +508,7 @@
         currentIdx = nextUnsolved;
         resetEphemeral();
         persist();
-        render();
+        renderWithBottomAnchor(wasAtBottom);
         return;
       }
       // All done!
@@ -1262,10 +1282,11 @@
 
     function jumpTo(idx) {
       if (idx < 0 || idx >= activeList.length) return;
+      const wasAtBottom = isNearPageBottom();
       currentIdx = idx;
       resetEphemeral();
       persist();
-      render();
+      renderWithBottomAnchor(wasAtBottom);
       els.modal.classList.remove('open');
     }
 
