@@ -934,6 +934,12 @@
         : '';
       const readingPassageHtml = q.passage ? formatPassageHtml(q.passage, q.origNum) : '';
 
+      const inlineActionHtml = `
+        <div class="card-check-wrap">
+          <button type="button" id="inline-action-btn" class="btn btn-primary btn-inline-check">Kiểm tra</button>
+        </div>
+      `;
+
       let bodyHtml = '';
       if (q.type === 'mcq') {
         const optsHtml = q.options
@@ -985,6 +991,7 @@
           ${imageHtml}
           <div class="instruction-divider">Chọn một đáp án rồi bấm Kiểm tra</div>
           <div class="options-list">${optsHtml}</div>
+          ${inlineActionHtml}
           ${feedbackHtml}
         `;
       } else if (q.type === 'true_false') {
@@ -1060,6 +1067,7 @@
           ${imageHtml}
           <div class="instruction-divider">Chọn Đúng hoặc Sai cho từng ý rồi bấm Kiểm tra</div>
           <div class="tf-list">${stmtsHtml}</div>
+          ${inlineActionHtml}
           ${feedbackHtml}
         `;
       } else {
@@ -1091,6 +1099,7 @@
             <label for="short-answer-input" class="short-label">Đáp án của bạn:</label>
             <input id="short-answer-input" type="text" inputmode="decimal" autocomplete="off" class="${inputCls}" placeholder="Nhập số hoặc đáp án (ví dụ: 16 hoặc 0,25)..." value="${escapeHtml(shortInput)}" ${shortSolvedNow ? 'disabled' : ''} />
           </div>
+          ${inlineActionHtml}
           ${feedbackHtml}
         `;
       }
@@ -1142,9 +1151,23 @@
       if (hintBtn) {
         hintBtn.addEventListener('click', () => {
           hintShown = true;
-          renderQuestionCard();
+          render();
         });
       }
+
+      const inlineBtn = document.getElementById('inline-action-btn');
+      if (inlineBtn) {
+        inlineBtn.addEventListener('click', () => els.actionBtn.click());
+      }
+    }
+
+    function syncInlineActionBtn() {
+      const inlineBtn = document.getElementById('inline-action-btn');
+      if (!inlineBtn) return;
+      inlineBtn.className = `${els.actionBtn.className} btn-inline-check`;
+      inlineBtn.disabled = els.actionBtn.disabled;
+      inlineBtn.textContent = els.actionBtn.textContent;
+      inlineBtn.style.display = els.actionBtn.style.display;
     }
 
     function updateBottomBar() {
@@ -1234,6 +1257,7 @@
           els.actionBtn.textContent = 'Kiểm tra';
         }
       }
+      syncInlineActionBtn();
     }
 
     function jumpTo(idx) {
