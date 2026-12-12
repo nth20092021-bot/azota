@@ -42,21 +42,28 @@
     return { orderIds, itemOrders };
   }
 
-  function buildQuestionsFromPlan(rawQuestions, plan, useShuffle) {
-    if (!useShuffle || !plan) {
+  function buildQuestionsFromPlan(rawQuestions, plan, shuffleQuestions, shuffleOptions) {
+    if (shuffleOptions === undefined) shuffleOptions = shuffleQuestions;
+    if ((!shuffleQuestions && !shuffleOptions) || !plan) {
       return rawQuestions.map((q) => ({ ...q }));
     }
-    const byId = new Map(rawQuestions.map((q) => [q.id, q]));
-    const ordered = [];
-    (plan.orderIds || []).forEach((id) => {
-      if (byId.has(id)) {
-        ordered.push(byId.get(id));
-        byId.delete(id);
-      }
-    });
-    byId.forEach((q) => ordered.push(q));
+    let ordered;
+    if (shuffleQuestions) {
+      const byId = new Map(rawQuestions.map((q) => [q.id, q]));
+      ordered = [];
+      (plan.orderIds || []).forEach((id) => {
+        if (byId.has(id)) {
+          ordered.push(byId.get(id));
+          byId.delete(id);
+        }
+      });
+      byId.forEach((q) => ordered.push(q));
+    } else {
+      ordered = rawQuestions;
+    }
 
     return ordered.map((q) => {
+      if (!shuffleOptions) return { ...q };
       const perm = plan.itemOrders && plan.itemOrders[q.id];
       if (q.type === 'mcq') {
         const letters = ['A', 'B', 'C', 'D'];
@@ -68,7 +75,7 @@
           if (origKey === q.correct) newCorrect = newKey;
           return { key: newKey, text: optMap.get(origKey) };
         });
-        return { ...q, options: newOptions, correct: newCorrect };
+        return { ...q, options: newOptions, correct: newCorrect, _origCorrect: q.correct };
       } else if (q.type === 'true_false') {
         const origKeys = q.statements.map((s) => s.key);
         const stmtMap = new Map(q.statements.map((s) => [s.key, s]));
@@ -82,6 +89,17 @@
         return { ...q };
       }
     });
+  }
+
+  function adjustExplanationForShuffle(expTxt, q) {
+    if (!expTxt || !q || q.type !== 'mcq' || !q._origCorrect || q.correct === q._origCorrect) {
+      return expTxt;
+    }
+    const oldL = q._origCorrect;
+    const newL = q.correct;
+    return String(expTxt)
+      .replace(new RegExp(`^Đáp án\\s+${oldL}(?=\\s*[:.–-])`), `Đáp án ${newL} (đề gốc ${oldL})`)
+      .replace(new RegExp(`^${oldL}(?=\\s*[.–:])`), `${newL} (đề gốc ${oldL})`);
   }
 
   function saveSettings(s) {
@@ -278,7 +296,8 @@
     if (!part) return;
 
     const settings = loadSettings();
-    const lockNoShuffle = subject.key === 'eng' || !!subject.noShuffle;
+    const lockNoShuffle = !!subject.noShuffle;
+    const keepQuestionOrder = subject.key === 'eng' || !!subject.keepQuestionOrder;
     document.documentElement.style.setProperty('--q-font-size', settings.fontSize + 'px');
 
     let activeList = [];
@@ -325,10 +344,15 @@
       }
     }
 
-    if (!attemptPlan) {
+    if (!attemptPlan || !attemptPlan.itemOrders) {
       attemptPlan = createAttemptPlan(part.questions);
     }
-    activeList = buildQuestionsFromPlan(part.questions, attemptPlan, !lockNoShuffle && settings.shuffle);
+    activeList = buildQuestionsFromPlan(
+      part.questions,
+      attemptPlan,
+      !lockNoShuffle && !keepQuestionOrder && settings.shuffle,
+      !lockNoShuffle && settings.shuffle
+    );
 
     // DOM refs
     const els = {
@@ -374,12 +398,13 @@
     }
 
     function applyShuffle(resetIdx, forceNewPlan) {
-      const useShuf = !lockNoShuffle && settings.shuffle;
-      if (useShuf && (forceNewPlan || !attemptPlan)) {
+      const useShufQ = !lockNoShuffle && !keepQuestionOrder && settings.shuffle;
+      const useShufOpts = !lockNoShuffle && settings.shuffle;
+      if (useShufOpts && (forceNewPlan || !attemptPlan)) {
         attemptPlan = createAttemptPlan(part.questions);
       }
-      const built = buildQuestionsFromPlan(part.questions, attemptPlan, useShuf);
-      if (useShuf) {
+      const built = buildQuestionsFromPlan(part.questions, attemptPlan, useShufQ, useShufOpts);
+      if (useShufQ) {
         const unsolved = built.filter((q) => !solved[q.id]);
         const done = built.filter((q) => solved[q.id]);
         activeList = [...unsolved, ...done];
@@ -417,7 +442,12 @@
         els.shuffleToggle.classList.remove('active');
         els.shuffleToggle.disabled = true;
         els.shuffleToggle.textContent = '🔀 Thứ tự gốc';
-        els.shuffleToggle.title = 'Môn Tiếng Anh giữ nguyên thứ tự câu và đáp án gốc';
+        els.shuffleToggle.title = 'Giữ nguyên thứ tự câu và đáp án gốc';
+      } else if (keepQuestionOrder) {
+        els.shuffleToggle.disabled = false;
+        els.shuffleToggle.classList.toggle('active', settings.shuffle);
+        els.shuffleToggle.textContent = settings.shuffle ? '🔀 Đảo A B C D: Bật' : '🔀 Đáp án gốc';
+        els.shuffleToggle.title = 'Giữ nguyên thứ tự câu hỏi trong đề, chỉ đảo vị trí đáp án A, B, C, D';
       } else {
         els.shuffleToggle.disabled = false;
         els.shuffleToggle.classList.toggle('active', settings.shuffle);
@@ -830,7 +860,7 @@
               `;
             }
 
-            const expTxt = expMap[q.id] || '';
+            const expTxt = adjustExplanationForShuffle(expMap[q.id] || '', q);
             const expHtml = expTxt
               ? `<div class="guide-explain"><strong>Giải thích:</strong> ${formatReviewText(expTxt)}</div>`
               : '';
@@ -872,7 +902,12 @@
           const mistakeIds = new Set(mistakeQs.map((q) => q.id));
           const rawMistakes = part.questions.filter((q) => mistakeIds.has(q.id));
           const reviewPlan = createAttemptPlan(rawMistakes);
-          activeList = buildQuestionsFromPlan(rawMistakes, reviewPlan, !lockNoShuffle && settings.shuffle);
+          activeList = buildQuestionsFromPlan(
+            rawMistakes,
+            reviewPlan,
+            !lockNoShuffle && !keepQuestionOrder && settings.shuffle,
+            !lockNoShuffle && settings.shuffle
+          );
           activeList.forEach((q) => {
             delete solved[q.id];
           });
@@ -1327,7 +1362,7 @@
       if (lockNoShuffle) return;
       settings.shuffle = !settings.shuffle;
       saveSettings(settings);
-      applyShuffle(true, settings.shuffle);
+      applyShuffle(!keepQuestionOrder, settings.shuffle);
       resetEphemeral();
       persist();
       render();
