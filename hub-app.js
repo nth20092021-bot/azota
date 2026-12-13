@@ -36,7 +36,9 @@
       { num: 4, file: 'hoa-dapan-4.html', label: 'Phần 4 (Đáp án)', desc: '32 Nhiều lựa chọn · 5 Đúng – Sai · 6 Trả lời ngắn', total: 43 }
     ],
     cn: [
-      { num: 1, file: 'cn-dapan-1.html', label: 'Đề số 1 (Đáp án & Lời giải)', desc: 'Trọn bộ 28 câu Lâm nghiệp – Thuỷ sản (24 Nhiều lựa chọn · 4 Đúng – Sai) kèm giải thích', total: 28, fullWidth: true }
+      { num: 1, file: 'cn-dapan-1.html', label: 'Đề số 1 (Đáp án)', desc: '24 Nhiều lựa chọn · 4 Đúng – Sai (Lâm nghiệp – Thuỷ sản)', total: 28 },
+      { num: 2, file: 'cn-dapan-chude3.html', label: 'Chủ đề 3 (Đáp án)', desc: '23 Nhiều lựa chọn · 2 Đúng – Sai (Bảo vệ & khai thác rừng)', total: 25 },
+      { num: 3, file: 'cn-dapan-chude4.html', label: 'Chủ đề 4 (Đáp án)', desc: '33 Nhiều lựa chọn · 3 Đúng – Sai (Giới thiệu chung về thuỷ sản)', total: 36 }
     ]
   };
 
@@ -186,7 +188,7 @@
           } else if (activeSubject === 'eng') {
             guidesTitle.textContent = '📖 Đáp án & Giải thích chi tiết Practice 1 – 6 (dạng lướt xuống — học trước khi làm)';
           } else if (activeSubject === 'cn') {
-            guidesTitle.textContent = '📖 Đáp án & Giải thích chi tiết Đề số 1 (dạng lướt xuống — xem lại hoặc ôn trước khi làm)';
+            guidesTitle.textContent = '📖 Đáp án & Giải thích chi tiết Công nghệ 12 (dạng lướt xuống — học trước khi làm từng phần)';
           } else {
             guidesTitle.textContent = '📖 Đáp án & Lời giải chi tiết (dạng lướt xuống — học trước khi làm từng phần)';
           }
