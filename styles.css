@@ -1624,6 +1624,24 @@ button {
   margin-bottom: 14px;
 }
 
+.modal-retry-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+}
+
+.modal-retry-info {
+  font-size: 13px;
+  color: var(--text);
+}
+
 .legend-item {
   display: inline-flex;
   align-items: center;

@@ -302,6 +302,8 @@
     let attemptPlan = null;
     let attemptCount = 1;
     let reviewMistakesOnly = false;
+    let retryRound = 0;
+    let retryBaseQuestions = null;
     let currentIdx = 0;
     let elapsed = 0;
     let solved = {};      // id -> true
@@ -396,12 +398,13 @@
     }
 
     function applyShuffle(resetIdx, forceNewPlan) {
+      const baseQuestions = (reviewMistakesOnly && Array.isArray(retryBaseQuestions)) ? retryBaseQuestions : part.questions;
       const useShufQ = !lockNoShuffle && !keepQuestionOrder && settings.shuffle;
       const useShufOpts = !lockNoShuffle && settings.shuffle;
       if (useShufOpts && (forceNewPlan || !attemptPlan)) {
-        attemptPlan = createAttemptPlan(part.questions);
+        attemptPlan = createAttemptPlan(baseQuestions);
       }
-      const built = buildQuestionsFromPlan(part.questions, attemptPlan, useShufQ, useShufOpts);
+      const built = buildQuestionsFromPlan(baseQuestions, attemptPlan, useShufQ, useShufOpts);
       if (useShufQ) {
         const unsolved = built.filter((q) => !solved[q.id]);
         const done = built.filter((q) => solved[q.id]);
@@ -410,6 +413,28 @@
         activeList = built;
       }
       if (resetIdx) currentIdx = 0;
+    }
+
+    function startMistakeRetryRound(targetQuestions) {
+      const mistakeIds = new Set((targetQuestions || []).map((q) => q.id));
+      const rawMistakes = part.questions.filter((q) => mistakeIds.has(q.id));
+      if (!rawMistakes.length) return;
+
+      retryRound += 1;
+      reviewMistakesOnly = true;
+      retryBaseQuestions = rawMistakes;
+      rawMistakes.forEach((q) => {
+        delete solved[q.id];
+        delete firstTry[q.id];
+        delete wrongCounts[q.id];
+        delete wrongHistory[q.id];
+      });
+      attemptPlan = createAttemptPlan(rawMistakes);
+      applyShuffle(true, false);
+      resetEphemeral();
+      els.modal.classList.remove('open');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function resetEphemeral() {
@@ -457,6 +482,11 @@
       const doneCount = activeList.filter((q) => solved[q.id]).length;
       els.mastery.textContent = `Đã đúng: ${doneCount}/${activeList.length}`;
       els.timer.textContent = formatTime(elapsed);
+      if (reviewMistakesOnly) {
+        els.partTitle.textContent = `🔁 Ôn câu sai (Vòng ${retryRound}) · ${subject.shortLabel}`;
+      } else {
+        els.partTitle.textContent = `${part.navLabel || `Phần ${partNum}/${subject.totalParts}`} · ${subject.shortLabel}`;
+      }
     }
 
     function getCurrentQuestion() {
@@ -705,11 +735,15 @@
       els.cardHost.innerHTML = `
         <div class="completion-card">
           <div class="completion-icon">✓</div>
-          <h2 style="margin:0 0 6px;">Hoàn thành ${escapeHtml(partLabel)}!</h2>
+          <h2 style="margin:0 0 6px;">${reviewMistakesOnly ? (mistakeQs.length > 0 ? `Xong Vòng ${retryRound} — Vẫn còn ${mistakeQs.length} câu sai!` : `Hoàn thành toàn bộ câu sai (Vòng ${retryRound})!`) : `Hoàn thành ${escapeHtml(partLabel)}!`}</h2>
           <p style="margin:0;color:var(--text-secondary);">
             ${reviewMistakesOnly
-              ? 'Bạn đã trả lời đúng toàn bộ các câu từng làm sai.'
-              : `Bạn đã hoàn thành toàn bộ ${total} câu hỏi trong ${escapeHtml(part.title)} (lần thứ ${attemptCount}). Kéo xuống dưới để xem lại từng câu đúng / sai và đáp án chi tiết.`}
+              ? (mistakeQs.length > 0
+                ? `Bạn đã làm lại ${total} câu nhưng còn ${mistakeQs.length} câu bị chọn sai trong vòng này. Tiếp tục làm lại ${mistakeQs.length} câu đó cho đến khi đúng hết 100%.`
+                : `Tuyệt vời! Bạn đã trả lời đúng ngay 100% toàn bộ các câu sai sau ${retryRound} vòng ôn tập.`)
+              : (mistakeQs.length > 0
+                ? `Bạn đã hoàn thành ${total} câu hỏi trong ${escapeHtml(part.title)} (lần thứ ${attemptCount}), còn ${mistakeQs.length} câu từng làm sai. Bạn có thể làm lại riêng các câu sai cho đến khi đúng hết!`
+                : `Xuất sắc! Bạn đã hoàn thành toàn bộ ${total} câu hỏi trong ${escapeHtml(part.title)} (lần thứ ${attemptCount}) mà không sai câu nào.`)}
           </p>
           <div class="completion-stats completion-stats-4">
             <div class="stat-box">
@@ -722,7 +756,7 @@
             </div>
             <div class="stat-box">
               <div class="val" style="color:${mistakeQs.length > 0 ? 'var(--error)' : 'var(--success)'};">${mistakeQs.length}</div>
-              <div class="lbl">Câu từng làm sai</div>
+              <div class="lbl">${reviewMistakesOnly ? 'Còn sai trong vòng này' : 'Câu từng làm sai'}</div>
             </div>
             <div class="stat-box">
               <div class="val">${formatTime(elapsed)}</div>
@@ -730,18 +764,18 @@
             </div>
           </div>
           <div class="completion-actions">
+            ${mistakeQs.length > 0 ? `
+              <button type="button" class="btn btn-primary" id="review-mistakes-btn">
+                🔁 Làm lại ${mistakeQs.length} câu sai${retryRound > 0 ? ` (Vòng ${retryRound + 1})` : ''}
+              </button>
+            ` : ''}
             <button type="button" class="btn btn-soft" id="scroll-review-btn">
               📋 Xem lại đúng / sai &amp; đáp án
             </button>
-            ${mistakeQs.length > 0 && !reviewMistakesOnly ? `
-              <button class="btn btn-outline" id="review-mistakes-btn">
-                🔁 Làm lại ${mistakeQs.length} câu từng sai
-              </button>
-            ` : ''}
-            <button class="btn btn-outline" id="restart-part-btn">Làm lại phần này</button>
+            <button type="button" class="btn btn-outline" id="restart-part-btn">Làm lại cả đề</button>
             <a class="btn btn-outline" href="${subject.homeUrl}">Về trang chủ</a>
             ${nextPart ? `
-              <a class="btn btn-primary" href="${nextPart.file}">Sang ${escapeHtml(nextPart.cardTitle || `Phần ${partNum + 1}`)} (${nextPart.questions.length} câu) →</a>
+              <a class="btn ${mistakeQs.length > 0 ? 'btn-outline' : 'btn-primary'}" href="${nextPart.file}">Sang ${escapeHtml(nextPart.cardTitle || `Phần ${partNum + 1}`)} (${nextPart.questions.length} câu) →</a>
             ` : ''}
           </div>
         </div>
@@ -916,22 +950,7 @@
       const revBtn = document.getElementById('review-mistakes-btn');
       if (revBtn) {
         revBtn.addEventListener('click', () => {
-          reviewMistakesOnly = true;
-          const mistakeIds = new Set(mistakeQs.map((q) => q.id));
-          const rawMistakes = part.questions.filter((q) => mistakeIds.has(q.id));
-          const reviewPlan = createAttemptPlan(rawMistakes);
-          activeList = buildQuestionsFromPlan(
-            rawMistakes,
-            reviewPlan,
-            !lockNoShuffle && !keepQuestionOrder && settings.shuffle,
-            !lockNoShuffle && settings.shuffle
-          );
-          activeList.forEach((q) => {
-            delete solved[q.id];
-          });
-          currentIdx = 0;
-          resetEphemeral();
-          render();
+          startMistakeRetryRound(mistakeQs);
         });
       }
       document.getElementById('restart-part-btn').addEventListener('click', restartAll);
@@ -1129,6 +1148,7 @@
             <div class="question-badges">
               <span class="q-meta-chip">Đề gốc: Câu ${q.origNum}</span>
               <span class="q-meta-chip q-id-chip">ID:${q.id}</span>
+              ${retryRound > 0 ? `<span class="q-meta-chip retry">🔁 Vòng ${retryRound} · Ôn câu sai</span>` : ''}
               ${isAlreadyDone ? '<span class="q-meta-chip" style="color:var(--success);border-color:#bbf7d0;background:var(--success-bg);">✓ Đã thuộc</span>' : ''}
               ${prevWrongCount > 0 ? `<span class="q-meta-chip retry">Sai ${prevWrongCount} lần</span>` : ''}
             </div>
@@ -1289,6 +1309,31 @@
     }
 
     function openQuestionModal() {
+      let retryBar = document.getElementById('modal-retry-bar');
+      if (!retryBar && els.qNavGrid && els.qNavGrid.parentNode) {
+        retryBar = document.createElement('div');
+        retryBar.id = 'modal-retry-bar';
+        retryBar.className = 'modal-retry-bar';
+        els.qNavGrid.parentNode.insertBefore(retryBar, els.qNavGrid);
+      }
+      const currentMistakes = activeList.filter((q) => (wrongCounts[q.id] || 0) > 0);
+      if (retryBar) {
+        if (currentMistakes.length > 0) {
+          retryBar.style.display = 'flex';
+          retryBar.innerHTML = `
+            <span class="modal-retry-info">Đang có <strong>${currentMistakes.length}</strong> câu bị sai${retryRound > 0 ? ` trong Vòng ${retryRound}` : ''}.</span>
+            <button type="button" class="btn btn-soft btn-sm" id="modal-retry-wrong-btn">🔁 Làm lại ${currentMistakes.length} câu sai ngay</button>
+          `;
+          const btn = document.getElementById('modal-retry-wrong-btn');
+          if (btn) {
+            btn.addEventListener('click', () => startMistakeRetryRound(currentMistakes));
+          }
+        } else {
+          retryBar.style.display = 'none';
+          retryBar.innerHTML = '';
+        }
+      }
+
       els.qNavGrid.innerHTML = activeList
         .map((item, idx) => {
           let cls = 'q-nav-btn';
@@ -1311,6 +1356,9 @@
 
     function restartAll() {
       reviewMistakesOnly = false;
+      retryRound = 0;
+      retryBaseQuestions = null;
+      attemptPlan = null;
       solved = {};
       firstTry = {};
       wrongCounts = {};
@@ -1367,7 +1415,10 @@
     });
 
     els.resetBtn.addEventListener('click', () => {
-      if (confirm('Bạn muốn làm lại từ đầu phần này?')) {
+      const msg = retryRound > 0
+        ? 'Bạn muốn thoát chế độ ôn câu sai và làm lại toàn bộ đề từ đầu?'
+        : 'Bạn muốn làm lại từ đầu phần này?';
+      if (confirm(msg)) {
         restartAll();
       }
     });
