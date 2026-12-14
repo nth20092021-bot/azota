@@ -20,14 +20,14 @@
   <meta name="twitter:title" content="Ôn tập Trắc nghiệm Lịch sử 12" />
   <meta name="twitter:description" content="94 câu Lịch sử 12 chia 5 mục (Phần 1–3 + Tổng hợp Trắc nghiệm &amp; Đúng/Sai) kèm 3 trang đáp án &amp; giải thích chi tiết." />
   <meta name="twitter:image" content="https://nth20092021-bot.github.io/azota/assets/og-azotom.png" />
-  <link rel="icon" type="image/png" href="assets/favicon-azotom.png?v=20261214a" />
-  <link rel="apple-touch-icon" href="assets/favicon-azotom.png?v=20261214a" />
-  <script src="theme.js?v=20261214a"></script>
-  <script src="mess-redirect.js?v=20261214a"></script>
+  <link rel="icon" type="image/png" href="assets/favicon-azotom.png?v=20261214b" />
+  <link rel="apple-touch-icon" href="assets/favicon-azotom.png?v=20261214b" />
+  <script src="theme.js?v=20261214b"></script>
+  <script src="mess-redirect.js?v=20261214b"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261214a" />
+  <link rel="stylesheet" href="styles.css?v=20261214b" />
 </head>
 <body>
   <div class="hub-shell">
@@ -43,12 +43,12 @@
 
     <main class="hub-main">
       <section class="subject-tabs" id="subject-tabs" aria-label="Chọn môn học">
-        <button type="button" class="subject-tab active" data-subject="su">
-          <span>📚 Môn Lịch sử</span>
+        <button type="button" class="subject-tab active is-upcoming-exam" data-subject="su">
+          <span class="subject-tab-left"><span>📚 Môn Lịch sử</span><span class="subject-status-tag is-upcoming">[ Sắp thi ]</span></span>
           <span class="subject-tab-meta">94 câu · 5 mục + Đáp án</span>
         </button>
-        <button type="button" class="subject-tab" data-subject="eng">
-          <span>🇬🇧 Môn Tiếng Anh</span>
+        <button type="button" class="subject-tab is-finished-exam" data-subject="eng">
+          <span class="subject-tab-left"><span class="subject-strike">🇬🇧 Môn Tiếng Anh</span><span class="subject-status-tag is-done">[ Đã thi xong ]</span></span>
           <span class="subject-tab-meta">300 câu · 6 phần + Đáp án</span>
         </button>
         <button type="button" class="subject-tab" data-subject="sinh">
@@ -59,8 +59,8 @@
           <span>🧪 Môn Hóa học</span>
           <span class="subject-tab-meta">175 câu · Tổng hợp + 4 phần</span>
         </button>
-        <button type="button" class="subject-tab" data-subject="cn">
-          <span>⚙️ Môn Công nghệ</span>
+        <button type="button" class="subject-tab is-upcoming-exam" data-subject="cn">
+          <span class="subject-tab-left"><span>⚙️ Môn Công nghệ</span><span class="subject-status-tag is-upcoming">[ Sắp thi ]</span></span>
           <span class="subject-tab-meta">89 câu · 5 mục + Đáp án</span>
         </button>
       </section>
@@ -97,13 +97,13 @@
   </div>
 
   <script>window.INITIAL_SUBJECT = 'su';</script>
-  <script src="questions-data.js?v=20261214a"></script>
-  <script src="eng-data.js?v=20261214a"></script>
-  <script src="sinh-data.js?v=20261214a"></script>
-  <script src="hoa-data.js?v=20261214a"></script>
-  <script src="cn-data.js?v=20261214a"></script>
-  <script src="quiz-app.js?v=20261214a"></script>
-  <script src="hub-app.js?v=20261214a"></script>
+  <script src="questions-data.js?v=20261214b"></script>
+  <script src="eng-data.js?v=20261214b"></script>
+  <script src="sinh-data.js?v=20261214b"></script>
+  <script src="hoa-data.js?v=20261214b"></script>
+  <script src="cn-data.js?v=20261214b"></script>
+  <script src="quiz-app.js?v=20261214b"></script>
+  <script src="hub-app.js?v=20261214b"></script>
   <script>window.initQuizHub('su');</script>
 </body>
 </html>

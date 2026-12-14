@@ -339,6 +339,78 @@ button {
   color: var(--primary-hover);
 }
 
+.subject-tab-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.subject-strike {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.subject-status-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.subject-status-tag.is-done {
+  background: #e2e8f0;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.subject-status-tag.is-upcoming {
+  background: #fde68a;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+}
+
+.subject-tab.is-finished-exam {
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  opacity: 0.78;
+}
+
+.subject-tab.is-finished-exam:hover,
+.subject-tab.is-finished-exam.active {
+  opacity: 1;
+}
+
+.subject-tab.is-upcoming-exam {
+  background: linear-gradient(135deg, #fefce8 0%, #fef3c7 100%);
+  border-color: #f59e0b;
+  color: #78350f;
+  box-shadow: 0 2px 12px rgba(245, 158, 11, 0.2);
+}
+
+.subject-tab.is-upcoming-exam:hover {
+  background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
+  border-color: #d97706;
+}
+
+.subject-tab.is-upcoming-exam.active {
+  background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
+  border-color: #d97706;
+  color: #78350f;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 4px 14px rgba(245, 158, 11, 0.24);
+}
+
+.subject-tab.is-upcoming-exam .subject-tab-meta,
+.subject-tab.is-upcoming-exam.active .subject-tab-meta {
+  background: rgba(255, 255, 255, 0.76);
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
 .subject-switch-pill {
   display: inline-flex;
   align-items: center;
@@ -1831,6 +1903,50 @@ html[data-theme="dark"] .subject-tab.active .subject-tab-meta {
   background: rgba(124, 160, 227, 0.18);
   border-color: rgba(124, 160, 227, 0.35);
   color: #b9cff5;
+}
+
+html[data-theme="dark"] .subject-status-tag.is-done {
+  background: #2c2c34;
+  color: #9ca3af;
+  border-color: #3f3f4a;
+}
+
+html[data-theme="dark"] .subject-status-tag.is-upcoming {
+  background: rgba(245, 158, 11, 0.24);
+  color: #fde047;
+  border-color: rgba(251, 191, 36, 0.55);
+}
+
+html[data-theme="dark"] .subject-tab.is-finished-exam {
+  background: #1a1a1e;
+  border-color: #2b2b32;
+  color: #8e8e9b;
+}
+
+html[data-theme="dark"] .subject-tab.is-upcoming-exam {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(217, 119, 6, 0.10) 100%);
+  border-color: rgba(251, 191, 36, 0.62);
+  color: #fde68a;
+  box-shadow: 0 2px 14px rgba(245, 158, 11, 0.16);
+}
+
+html[data-theme="dark"] .subject-tab.is-upcoming-exam:hover {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(217, 119, 6, 0.15) 100%);
+  border-color: #fbbf24;
+}
+
+html[data-theme="dark"] .subject-tab.is-upcoming-exam.active {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.26) 0%, rgba(217, 119, 6, 0.18) 100%);
+  border-color: #fbbf24;
+  color: #fef3c7;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.32), 0 4px 16px rgba(245, 158, 11, 0.24);
+}
+
+html[data-theme="dark"] .subject-tab.is-upcoming-exam .subject-tab-meta,
+html[data-theme="dark"] .subject-tab.is-upcoming-exam.active .subject-tab-meta {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.42);
+  color: #fde68a;
 }
 
 html[data-theme="dark"] .overall-progress-box {
