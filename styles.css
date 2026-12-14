@@ -2147,7 +2147,43 @@ html[data-theme="dark"] .q-image-wrap {
   border-color: #464652;
 }
 
+.mobile-scroll-track {
+  display: none;
+}
+
 @media (max-width: 820px) {
+  .mobile-scroll-track {
+    position: fixed;
+    right: 2px;
+    top: 12px;
+    bottom: 12px;
+    width: 4px;
+    border-radius: 999px;
+    background: rgba(100, 116, 139, 0.14);
+    pointer-events: none;
+    z-index: 45;
+    display: none;
+    transition: opacity 0.2s ease, background 0.2s ease;
+  }
+  .mobile-scroll-thumb {
+    width: 100%;
+    border-radius: 999px;
+    background: rgba(71, 85, 105, 0.42);
+    transition: background 0.2s ease;
+    will-change: transform, height;
+  }
+  .mobile-scroll-track.is-active .mobile-scroll-thumb {
+    background: rgba(37, 99, 235, 0.65);
+  }
+  html[data-theme="dark"] .mobile-scroll-track {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  html[data-theme="dark"] .mobile-scroll-thumb {
+    background: rgba(203, 213, 225, 0.34);
+  }
+  html[data-theme="dark"] .mobile-scroll-track.is-active .mobile-scroll-thumb {
+    background: rgba(147, 183, 246, 0.68);
+  }
   .card-check-wrap {
     display: none;
   }
