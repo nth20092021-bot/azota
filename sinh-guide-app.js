@@ -28,6 +28,14 @@
 
   function initGuidePage(partNum, subjectKey) {
     const key = subjectKey || 'sinh';
+    if (key === 'su' && (!window.QUIZ_SUBJECTS || !window.QUIZ_SUBJECTS.su) && window.QUIZ_PARTS) {
+      window.QUIZ_SUBJECTS = window.QUIZ_SUBJECTS || {};
+      window.QUIZ_SUBJECTS.su = {
+        key: 'su',
+        name: 'Môn Lịch sử',
+        parts: window.QUIZ_PARTS
+      };
+    }
     const subject = window.QUIZ_SUBJECTS && window.QUIZ_SUBJECTS[key];
     if (!subject) return;
     const part = subject.parts[String(partNum)];

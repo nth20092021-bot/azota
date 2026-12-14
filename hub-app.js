@@ -15,6 +15,11 @@
     cn: 'Ôn tập Trắc nghiệm Công nghệ 12'
   };
   const GUIDE_CATALOG = {
+    su: [
+      { num: 1, file: 'su-dapan-1.html', label: 'Phần 1 (Đáp án)', desc: '29 Nhiều lựa chọn · 3 Đúng – Sai (32 câu có lời giải)', total: 32 },
+      { num: 2, file: 'su-dapan-2.html', label: 'Phần 2 (Đáp án)', desc: '29 Nhiều lựa chọn · 2 Đúng – Sai (31 câu có lời giải)', total: 31 },
+      { num: 3, file: 'su-dapan-3.html', label: 'Phần 3 (Đáp án)', desc: '28 Nhiều lựa chọn · 3 Đúng – Sai (31 câu có lời giải)', total: 31 }
+    ],
     eng: [
       { num: 1, file: 'eng-dapan-1.html', label: 'Practice 1 (Đáp án)', desc: 'Urbanization & Lifelong Learning · 50 câu có giải thích', total: 50 },
       { num: 2, file: 'eng-dapan-2.html', label: 'Practice 2 (Đáp án)', desc: 'Heritage, Smart Cities & Heat · 50 câu có giải thích', total: 50 },

@@ -120,11 +120,9 @@
         totalQuestions: meta.totalQuestions || 94,
         totalMcq: meta.totalMcq || 86,
         totalTrueFalse: meta.totalTrueFalse || 8,
-        totalParts: 3,
+        totalParts: meta.totalParts || Object.keys(window.QUIZ_PARTS).length || 3,
         storagePrefix: STORAGE_KEY_PREFIX,
         homeUrl: 'su.html',
-        switchUrl: 'tin-1.html',
-        switchLabel: '💻 Môn Tin',
         parts: window.QUIZ_PARTS
       };
     }
