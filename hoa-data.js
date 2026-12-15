@@ -1,4 +1,4 @@
-// Auto-generated from LVC Hoa hoc 12 HK1 (175Q corrected) — Tong hop + 4 balanced parts
+// Auto-generated from LVC Hoa hoc 12 HK1 (175Q corrected) — Tong hop + 4 balanced parts + DS + TLN
 window.QUIZ_SUBJECTS = window.QUIZ_SUBJECTS || {};
 window.QUIZ_SUBJECTS.hoa = {
   "key": "hoa",
@@ -11,7 +11,7 @@ window.QUIZ_SUBJECTS.hoa = {
   "totalMcq": 128,
   "totalTrueFalse": 23,
   "totalShortAnswer": 24,
-  "totalParts": 5,
+  "totalParts": 7,
   "storagePrefix": "azota_hoa_lvc_part_",
   "homeUrl": "hoa.html",
   "parts": {
@@ -8437,6 +8437,913 @@ window.QUIZ_SUBJECTS.hoa = {
               "correct": true
             }
           ]
+        },
+        {
+          "id": "7020170",
+          "origNum": 170,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Cellulose trinitrate là chất dễ cháy và nổ mạnh được điều chế từ cellulose và nitric acid. Tính thể tích (lít) nitric acid 99,67% (có khối lượng riêng 1,52 g/ml) cần để sản xuất 59,4 kg cellulose trinitrate (H = 90%, làm tròn đến hai chữ số thập phân).",
+          "correct": "27,72",
+          "note": "lít dung dịch HNO₃ 99,67% (làm tròn 2 chữ số thập phân)"
+        },
+        {
+          "id": "7020171",
+          "origNum": 171,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Tiến hành lên men m gam tinh bột (hiệu suất toàn quá trình đạt 81%) rồi hấp thụ toàn bộ lượng CO2 sinh ra vào nước vôi trong dư được 70 gam kết tủa. Tìm giá trị m.",
+          "correct": "70",
+          "note": "gam tinh bột"
+        },
+        {
+          "id": "7020172",
+          "origNum": 172,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Từ 400 gói bột gạo có khối lượng tịnh là 400g (chứa 20% tạp chất trơ) sản xuất được m kg glucose với hiệu suất toàn bộ quá trình là 80%. Giá trị của m là (chỉ làm tròn kết quả cuối cùng và làm tròn đến hàng đơn vị).",
+          "correct": "114",
+          "note": "kg glucose (làm tròn đến hàng đơn vị)"
+        },
+        {
+          "id": "7020173",
+          "origNum": 173,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Tryptophan là amino acid thiết yếu có tác dụng duy trì cân bằng nitrogen cho cơ thể và là tiền chất của serotonin, một chất dẫn truyền thần kinh điều chỉnh cảm giác thèm ăn, cơn buồn ngủ và trạng thái tâm lý. Tổng số nguyên tử trong phân tử Tryptophan là? .......................",
+          "correct": "27",
+          "note": "Tryptophan C₁₁H₁₂N₂O₂ = 27 nguyên tử",
+          "image": "assets/hoa_q173.png"
+        },
+        {
+          "id": "7020174",
+          "origNum": 174,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Lysine đóng vai trò chính trong quá trình tổng hợp protein, sản xuất hormone, enzyme và hấp thụ calcium. Ngoài ra, Lysine còn giúp sản xuất năng lượng, hệ miễn dịch, collagen và elastin. Tổng số nguyên tử trong phân tử Lysine là? .........",
+          "correct": "24",
+          "note": "Lysine C₆H₁₄N₂O₂ = 24 nguyên tử",
+          "image": "assets/hoa_q174.png"
+        },
+        {
+          "id": "7020175",
+          "origNum": 175,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Trong phân tử peptide cho dưới đây có bao nhiêu liên kết peptide?",
+          "correct": "4",
+          "note": "pentapeptide Ala-Gly-Glu-Val-Lys có 4 liên kết peptide",
+          "image": "assets/hoa_q175.png"
+        }
+      ]
+    },
+    "5": {
+      "partNumber": 5,
+      "cardTitle": "Tổng hợp Đúng / Sai",
+      "tagLabel": "Chuyên đề · Đúng / Sai",
+      "navLabel": "Đ/S (23)",
+      "title": "Tổng hợp Đúng / Sai (23 câu) — Hóa học 12",
+      "subtitle": "Toàn bộ 23 câu Trắc nghiệm Đúng – Sai (LVC HK1)",
+      "file": "hoa-ds.html",
+      "questions": [
+        {
+          "id": "7020129",
+          "origNum": 129,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Thí nghiệm điều chế isoamyl acetate:\nTiến hành thí nghiệm điều chế isoamyl acetate (chất có mùi chuối chín) theo thứ tự các bước sau đây:\nBước 1: Cho khoảng 3 mL CH3CH(CH3)CH2CH2OH, 3 mL CH3COOH và vài giọt H2SO4 đặc vào ống nghiệm.\nBước 2: Lắc đều ống nghiệm rồi đun cách thuỷ (trong nồi nước nóng) khoảng 5 – 7 phút ở 65 – 70°C.\nBước 3: Làm lạnh, sau đó thêm khoảng 5 mL dung dịch NaCl bão hoà vào ống nghiệm.\nNhững phát biểu nào sau đây là đúng?",
+          "statements": [
+            {
+              "key": "a",
+              "text": "H2SO4 đặc có vai trò xúc tác cho phản ứng tạo isoamyl acetate.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Thêm dung dịch NaCl bão hoà vào để tránh phân huỷ sản phẩm.",
+              "correct": false
+            },
+            {
+              "key": "c",
+              "text": "Sau bước 2, trong ống nghiệm vẫn còn CH3CH(CH3)CH2CH2OH và CH3COOH.",
+              "correct": true
+            },
+            {
+              "key": "d",
+              "text": "Sau bước 3, trong ống nghiệm thu được hỗn hợp chất lỏng đồng nhất.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "7020130",
+          "origNum": 130,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Phát biểu về xà phòng:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Xà phòng có thành phần chính là muối sodium hoặc potassium của carboxylic acid.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Các phân tử xà phòng đều có đầu kị nước gắn với đuôi dài ưa nước.",
+              "correct": false
+            },
+            {
+              "key": "c",
+              "text": "Xà phòng mất tính giặt rửa khi sử dụng với nước cứng.",
+              "correct": true
+            },
+            {
+              "key": "d",
+              "text": "Nhược điểm của xà phòng là khó bị phân huỷ hoặc phân huỷ chậm, do đó gây hại cho hệ sinh thái.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "7020131",
+          "origNum": 131,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Phát biểu về xà phòng và chất béo:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Xà phòng và chất giặt rửa thường có cấu tạo gồm hai phần: ưa nước và kị nước.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Xà phòng hoá tripalmitin với dung dịch NaOH thu được sản phẩm là C15H29COONa và glycerol.",
+              "correct": false
+            },
+            {
+              "key": "c",
+              "text": "Chất giặt rửa tổng hợp thường được điều chế từ chất béo.",
+              "correct": false
+            },
+            {
+              "key": "d",
+              "text": "Mỡ động vật, dầu thực vật là nguyên liệu để sản xuất xà phòng.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "7020132",
+          "origNum": 132,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Phát biểu về chất giặt rửa tổng hợp:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Chất giặt rửa tổng hợp thường là muối sodium alkylsulfate hoặc alkylbenzene sulfonate.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Phân tử chất giặt rửa tổng hợp gồm một đuôi kị nước gắn với một đầu ưa nước.",
+              "correct": true
+            },
+            {
+              "key": "c",
+              "text": "Khi giặt rửa bằng nước cứng nên sử dụng xà phòng.",
+              "correct": false
+            },
+            {
+              "key": "d",
+              "text": "Phản ứng thuỷ phân chất béo trong môi trường kiềm (NaOH, KOH) thuộc loại phản ứng xà phòng hoá.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "7020133",
+          "origNum": 133,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Glucose là một trong những monosaccharide:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Glucose là chất rắn, vị ngọt, dễ tan trong nước.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Glucose có trong các bộ phận của cây đặc biệt có nhiều ở cánh và nhụy hoa.",
+              "correct": false
+            },
+            {
+              "key": "c",
+              "text": "Glucose có trong máu người và động vật.",
+              "correct": true
+            },
+            {
+              "key": "d",
+              "text": "Nồng độ glucose trong máu người trưởng thành khoảng 7 – 10 mmol/L.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "7020134",
+          "origNum": 134,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Fructose là một trong những monosaccharide:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Ở điều kiện thường, fructose là chất rắn, vị ngọt, dễ tan trong nước.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Fructose có nhiều trong mật ong và các loại quả chín như dứa, xoài, …",
+              "correct": true
+            },
+            {
+              "key": "c",
+              "text": "Fructose có vị ngọt hơn glucose.",
+              "correct": true
+            },
+            {
+              "key": "d",
+              "text": "Vị ngọt sắc của mật ong là do glucose gây nên.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "7020135",
+          "origNum": 135,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Cấu tạo phân tử Fructose:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Fructose là đồng phân của glucose.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Dạng mạch hở fructose có 5 nhóm -OH cạnh nhau và 1 nhóm -CO-.",
+              "correct": false
+            },
+            {
+              "key": "c",
+              "text": "Dạng mạch vòng fructose có 2 dạng α và β đều là vòng 6 cạnh.",
+              "correct": false
+            },
+            {
+              "key": "d",
+              "text": "Trong dung dịch dạng mạch hở và mạch vòng có thể chuyển hóa qua lại lẫn nhau trong đó dạng tồn tại chủ yếu của fructose là dạng mạch vòng.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "7020136",
+          "origNum": 136,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Glucose và Fructose:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Dạng mạch hở glucose và fructose đều có 5 nhóm -OH và 1 nhóm -CHO.",
+              "correct": false
+            },
+            {
+              "key": "b",
+              "text": "Dạng mạch vòng glucose và fructose đều có nhóm -OH hemiacetal (hoặc hemiketal).",
+              "correct": true
+            },
+            {
+              "key": "c",
+              "text": "Trong dung dịch, glucose và fructose đều tồn tại chủ yếu ở dạng mạch vòng 6 cạnh.",
+              "correct": false
+            },
+            {
+              "key": "d",
+              "text": "Trong môi trường acid, glucose và fructose có thể chuyển hóa qua lại lẫn nhau.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "7020137",
+          "origNum": 137,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Saccharose:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Saccharose là chất rắn, vị ngọt, tan ít trong nước ở điều kiện thường.",
+              "correct": false
+            },
+            {
+              "key": "b",
+              "text": "Saccharose có nhiều trong cây mía nên còn gọi là đường mía.",
+              "correct": true
+            },
+            {
+              "key": "c",
+              "text": "Saccharose có nhiều trong mầm lúa mạch.",
+              "correct": false
+            },
+            {
+              "key": "d",
+              "text": "Saccharose được dùng làm chất tạo ngọt trong sản xuất thực phẩm như bánh, kẹo, nước giải khát.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "7020138",
+          "origNum": 138,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Maltose:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Maltose là chất rắn, vị ngọt, tan tốt trong nước ở điều kiện thường.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Maltose có trong ngũ cốc nảy mầm, mạch nha nên còn được gọi là đường mạch nha.",
+              "correct": true
+            },
+            {
+              "key": "c",
+              "text": "Maltose được tạo ra chủ yếu do quá trình lên men glucose.",
+              "correct": false
+            },
+            {
+              "key": "d",
+              "text": "Maltose được dùng làm nguyên liệu để sản xuất bia và chất tạo ngọt cho một số bánh kẹo.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "7020139",
+          "origNum": 139,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Cấu tạo phân tử Saccharose:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Mỗi phân tử saccharose gồm 1 đơn vị α – glucose và 1 đơn vị β – fructose.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Trong saccharose, nguyên tử C số 1 của đơn vị α – glucose liên kết với nguyên tử C số 2 của đơn vị β – fructose qua nguyên tử oxygen.",
+              "correct": true
+            },
+            {
+              "key": "c",
+              "text": "Saccharose có cả cấu tạo dạng mạch hở và dạng mạch vòng.",
+              "correct": false
+            },
+            {
+              "key": "d",
+              "text": "Phân tử saccharose không có nhóm -OH hemiacetal.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "7020140",
+          "origNum": 140,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Cấu tạo phân tử Maltose:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Mỗi phân tử maltose gồm 2 đơn vị β – glucose.",
+              "correct": false
+            },
+            {
+              "key": "b",
+              "text": "Hai đơn vị glucose trong phân tử maltose liên kết với nhau bằng liên kết α – 1,4 – glycoside.",
+              "correct": true
+            },
+            {
+              "key": "c",
+              "text": "Maltose có cả cấu tạo dạng mạch vòng và mạch hở.",
+              "correct": true
+            },
+            {
+              "key": "d",
+              "text": "Phân tử maltose không có nhóm -OH hemiacetal.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "7020141",
+          "origNum": 141,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Ứng dụng carbohydrate:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Fructose được dùng để pha dịch truyền, dùng để chế tạo gương, ruột phích; sản xuất vitamin C.",
+              "correct": false
+            },
+            {
+              "key": "b",
+              "text": "Tinh bột là nguồn lương thực cơ bản cho con người.",
+              "correct": true
+            },
+            {
+              "key": "c",
+              "text": "Cellulose dùng làm vật liệu xây dựng gia đình, chế tạo thành tơ, sợi, giấy viết…",
+              "correct": true
+            },
+            {
+              "key": "d",
+              "text": "Saccharose được dùng nhiều trong chế biến thực phẩm, sản xuất bánh kẹo.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "7020142",
+          "origNum": 142,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Tinh bột là một polysaccharide gồm nhiều gốc α-glucose liên kết với nhau tạo ra hai dạng mạch amylose và amylopectin, dưới đây là cấu tạo của một trong hai dạng này.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Đoạn mạch trên là cấu tạo của dạng amylose trong tinh bột.",
+              "correct": false
+            },
+            {
+              "key": "b",
+              "text": "Các gốc α-glucose trong đoạn mạch trên liên kết với nhau bởi một kiểu liên kết α-1,6-glycoside.",
+              "correct": false
+            },
+            {
+              "key": "c",
+              "text": "Các gốc α-glucose trong đoạn mạch trên liên kết với nhau bởi liên kết α-1,4-glycoside không tạo nhánh.",
+              "correct": false
+            },
+            {
+              "key": "d",
+              "text": "Đoạn mạch trên có cả hai loại liên kết là: liên kết α-1,4-glycoside và liên kết α-1,6-glycoside.",
+              "correct": true
+            }
+          ],
+          "image": "assets/hoa_q142.png"
+        },
+        {
+          "id": "7020143",
+          "origNum": 143,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Cellulose:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Là thành phần chính của bông nõn.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Thủy phân trong môi trường acid sẽ thu được glucose.",
+              "correct": true
+            },
+            {
+              "key": "c",
+              "text": "Được dùng làm vật liệu xây dựng, sản xuất đồ gỗ, sản xuất vải sợi, sản xuất giấy.",
+              "correct": true
+            },
+            {
+              "key": "d",
+              "text": "Tan được trong nước và các dung môi thông thường.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "7020144",
+          "origNum": 144,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Tiến hành thí nghiệm theo các bước sau:\n- Bước 1: Cho vài giọt dung dịch iodine (màu vàng nhạt) vào ống nghiệm đựng sẵn 2 ml dung dịch hồ tinh bột (không màu) và để trong thời gian 2 phút ở nhiệt độ thường.\n- Bước 2: Đun nóng ống nghiệm trên ngọn lửa đèn cồn (không để sôi) khoảng 1-2 phút.\n- Bước 3: Để nguội ống nghiệm về nhiệt độ phòng.\nCho các phát biểu sau:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Sau bước 1, dung dịch có màu xanh tím.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Sau bước 2, dung dịch bị mất màu do iodine bị thăng hoa hoàn toàn.",
+              "correct": false
+            },
+            {
+              "key": "c",
+              "text": "Sau bước 3, dung dịch có màu xanh tím.",
+              "correct": true
+            },
+            {
+              "key": "d",
+              "text": "Ở bước 1, nếu thay dung dịch hồ tinh bột bằng cellulose thì hiện tượng thí nghiệm sau bước 3 vẫn xảy ra tương tự.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "7020145",
+          "origNum": 145,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Thí nghiệm Amine tác dụng với Nitrous acid (HNO2):",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Ở nhiệt độ thường, ethylamine tạo sản phẩm là ethanol và giải phóng khí nitrogen.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Ở nhiệt độ thường, aniline tạo sản phẩm là alcohol và giải phóng khí nitrogen.",
+              "correct": false
+            },
+            {
+              "key": "c",
+              "text": "Aniline tạo sản phẩm là muối diazonium ở nhiệt độ thấp (0 - 5°C).",
+              "correct": true
+            },
+            {
+              "key": "d",
+              "text": "Cả ethylamine và aniline đều tạo alcohol ở nhiệt độ thường.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "7020146",
+          "origNum": 146,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Trimethylamine:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Trimethylamine thuộc loại amine bậc 2.",
+              "correct": false
+            },
+            {
+              "key": "b",
+              "text": "Để khử mùi tanh của cá, ta có thể dùng giấm hoặc chanh.",
+              "correct": true
+            },
+            {
+              "key": "c",
+              "text": "Trimethylamine là chất lỏng, tan được trong nước.",
+              "correct": false
+            },
+            {
+              "key": "d",
+              "text": "Trimethylamine khi tan trong nước làm quỳ tím hóa xanh.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "7020147",
+          "origNum": 147,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Tiến hành thí nghiệm theo các bước sau:\nBước 1: Cho khoảng 1 mL nước bromine vào ống nghiệm.\nBước 2: Thêm từ từ vài giọt dung dịch aniline loãng vào ống nghiệm.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Ở bước 2, xuất hiện kết tủa trắng.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Sản phẩm hữu cơ thu được ở thí nghiệm trên là o-bromoaniline.",
+              "correct": false
+            },
+            {
+              "key": "c",
+              "text": "Có thể phân biệt benzene với aniline bằng phản ứng với nước bromine.",
+              "correct": true
+            },
+            {
+              "key": "d",
+              "text": "Nhóm –NH2 làm tăng khả năng phản ứng thế nguyên tử H trong vòng benzene của aniline. Phản ứng thế nguyên tử H ưu tiên ở các vị trí o- và p- của aniline.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "7020148",
+          "origNum": 148,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Xét phân tử glutamic acid.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Công thức cấu tạo thu gọn của glutamic acid là HOOC – (CH2)2 – CH(NH2) – COOH.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Tên gọi bán hệ thống của glutamic acid là α,ε-diamino caproic acid.",
+              "correct": false
+            },
+            {
+              "key": "c",
+              "text": "Glutamic acid có nhiệt độ nóng chảy cao, tan tốt trong nước vì tồn tại dạng ion lưỡng cực.",
+              "correct": true
+            },
+            {
+              "key": "d",
+              "text": "Glutamic acid có 1 nhóm -NH2 và 2 nhóm -COOH nên có tính acid, không có tính base.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "7020149",
+          "origNum": 149,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Peptide và Protein:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Các peptide mà phân tử chứa nhiều đơn vị α-amino acid được gọi là polypeptide.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Cho Cu(OH)2 vào dung dịch lòng trắng trứng thấy xuất hiện màu vàng.",
+              "correct": false
+            },
+            {
+              "key": "c",
+              "text": "Tripeptide Gly-Ala-Gly có phản ứng màu biuret.",
+              "correct": true
+            },
+            {
+              "key": "d",
+              "text": "Liên kết peptide là liên kết –CO–NH– giữa hai đơn vị α-amino acid.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "7020150",
+          "origNum": 150,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Thí nghiệm về phản ứng màu biuret của peptide.\n- Bước 1: Cho khoảng 1 mL dung dịch NaOH 30% vào ống nghiệm, nhỏ thêm 2 – 3 giọt dung dịch CuSO4 2%, lắc đều.\n- Bước 2: Cho khoảng 4 mL dung dịch lòng trắng trứng (polypeptide) vào ống nghiệm, lắc đều.",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Sau bước 1 thu được dung dịch xanh lam.",
+              "correct": false
+            },
+            {
+              "key": "b",
+              "text": "Sau bước 2 thu được dung dịch màu tím.",
+              "correct": true
+            },
+            {
+              "key": "c",
+              "text": "Nếu thay lòng trắng trứng (polypeptide) bằng các dipeptide khác thì hiện tượng sau bước 2 không đổi.",
+              "correct": false
+            },
+            {
+              "key": "d",
+              "text": "Phản ứng này có thể dùng để phân biệt lòng trắng trứng với các dipeptide.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "7020151",
+          "origNum": 151,
+          "type": "true_false",
+          "section": "PHẦN II. CÂU HỎI ĐÚNG – SAI",
+          "prompt": "Tơ và Cao su:",
+          "statements": [
+            {
+              "key": "a",
+              "text": "Tơ nylon-6,6 và tơ capron thuộc loại tơ polyamide.",
+              "correct": true
+            },
+            {
+              "key": "b",
+              "text": "Quần áo dệt bằng len lông cừu, tơ tằm không nên giặt bằng xà phòng có độ kiềm cao.",
+              "correct": true
+            },
+            {
+              "key": "c",
+              "text": "Cao su lưu hóa có cấu trúc mạng không gian nên bền hơn cao su chưa lưu hóa.",
+              "correct": true
+            }
+          ]
+        }
+      ]
+    },
+    "6": {
+      "partNumber": 6,
+      "cardTitle": "Tổng hợp Trả lời ngắn",
+      "tagLabel": "Chuyên đề · Trả lời ngắn",
+      "navLabel": "TLN (24)",
+      "title": "Tổng hợp Trả lời ngắn (24 câu) — Hóa học 12",
+      "subtitle": "Toàn bộ 24 câu Trả lời ngắn (LVC HK1)",
+      "file": "hoa-tln.html",
+      "questions": [
+        {
+          "id": "7020152",
+          "origNum": 152,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Cho các chất: ethyl alcohol, glycerol, acetic aldehyde, formic acid, glucose, fructose, saccharose. Có bao nhiêu chất có khả năng hòa tan được Cu(OH)2 trong môi trường kiềm ở điều kiện thường?",
+          "correct": "4",
+          "note": "glycerol, glucose, fructose, saccharose"
+        },
+        {
+          "id": "7020153",
+          "origNum": 153,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Cho các chất: methyl alcohol, methyl acetate, tripalmitin, glucose, fructose, saccharose. Có bao nhiêu chất tham gia phản ứng thủy phân?",
+          "correct": "3",
+          "note": "methyl acetate, tripalmitin, saccharose"
+        },
+        {
+          "id": "7020154",
+          "origNum": 154,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Trong số 6 carbohydrate: glucose, fructose, saccharose, maltose, tinh bột và cellulose, có bao nhiêu carbohydrate cho được phản ứng thuỷ phân?",
+          "correct": "4",
+          "note": "saccharose, maltose, tinh bột, cellulose"
+        },
+        {
+          "id": "7020155",
+          "origNum": 155,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Cho aniline tác dụng với nước bromine 3%. Tính thể tích (L) nước bromine tối thiểu cần để điều chế 33 gam 2,4,6-tribromoaniline? (Làm tròn đến hai chữ số thập phân)",
+          "correct": "1,6",
+          "note": "lít dung dịch Br₂ 3% (với D ≈ 1 g/mL)"
+        },
+        {
+          "id": "7020156",
+          "origNum": 156,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Cho dãy các chất: tripalmitin, aminoacetic acid, Ala-Gly-Glu, ethyl propionate. Có bao nhiêu chất trong dãy có phản ứng với dung dịch NaOH (đun nóng)?",
+          "correct": "4",
+          "note": "cả 4 chất đều tác dụng với NaOH đun nóng"
+        },
+        {
+          "id": "7020157",
+          "origNum": 157,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Cho các chất: aniline, phenylammonium chloride, alanine, Gly-Ala. Có bao nhiêu chất phản ứng được với NaOH trong dung dịch?",
+          "correct": "3",
+          "note": "phenylammonium chloride, alanine, Gly-Ala"
+        },
+        {
+          "id": "7020158",
+          "origNum": 158,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Cho các dung dịch: glycerol; albumin; saccharose; glucose. Có bao nhiêu dung dịch phản ứng với Cu(OH)2 trong môi trường kiềm?",
+          "correct": "4",
+          "note": "glycerol, albumin, saccharose, glucose"
+        },
+        {
+          "id": "7020159",
+          "origNum": 159,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Cho các polymer: polyethylene, poly(methyl methacrylate), poly(vinyl chloride), polyacrylonitrile. Có bao nhiêu polymer điều chế được bằng phản ứng trùng hợp?",
+          "correct": "4",
+          "note": "cả 4 polymer điều chế bằng trùng hợp"
+        },
+        {
+          "id": "7020160",
+          "origNum": 160,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Cho các polymer: poly(vinyl chloride), poly(methyl acrylate), poly(ethylene terephthalate), nylon-6,6. Có bao nhiêu polymer được điều chế bằng phản ứng trùng ngưng?",
+          "correct": "2",
+          "note": "PET và nylon-6,6"
+        },
+        {
+          "id": "7020161",
+          "origNum": 161,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Cho dãy các chất: CH2=CHCl, CH2=CH2, CH2=CH-CH=CH2, H2NCH2COOH. Có bao nhiêu chất trong dãy có khả năng tham gia phản ứng trùng hợp?",
+          "correct": "3",
+          "note": "CH₂=CHCl, CH₂=CH₂, CH₂=CH-CH=CH₂"
+        },
+        {
+          "id": "7020162",
+          "origNum": 162,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Trong các polymer: (1) poly(methyl methacrylate); (2) polystyrene; (3) capron; (4) poly(ethylene terephthalate); (5) nylon-6,6; (6) poly(vinyl acetate). Có bao nhiêu polymer là sản phẩm của phản ứng trùng ngưng?",
+          "correct": "2",
+          "note": "PET và nylon-6,6 (capron trùng hợp mở vòng caprolactam)"
+        },
+        {
+          "id": "7020163",
+          "origNum": 163,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Da nhân tạo (PVC) được điều chế từ khí thiên nhiên theo sơ đồ: CH₄ → C₂H₂ → C₂H₃Cl → PVC.\nNếu hiệu suất của toàn bộ quá trình điều chế là 20%, muốn điều chế được 1 tấn PVC thì thể tích V (m³) khí thiên nhiên (chứa 80% methane) ở điều kiện chuẩn (25°C, 1 bar) cần dùng là bao nhiêu?",
+          "correct": "4958",
+          "note": "m³ khí thiên nhiên (ở đkc 24,79 L/mol)",
+          "image": "assets/hoa_q163.png"
+        },
+        {
+          "id": "7020164",
+          "origNum": 164,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Người ta có thể điều chế cao su buna từ gỗ theo sơ đồ sau:\nCellulose —(35%)→ glucose —(80%)→ ethyl alcohol —(60%)→ buta-1,3-diene —(60%)→ Cao su buna\nKhối lượng m (tấn) cellulose cần để sản xuất 1 tấn cao su buna là (làm tròn đến hàng phần mười).",
+          "correct": "29,8",
+          "note": "tấn cellulose (H = 35% × 80% × 60% × 60% = 10,08%)",
+          "image": "assets/hoa_q164.png"
+        },
+        {
+          "id": "7020165",
+          "origNum": 165,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Cần dùng bao nhiêu tấn acrylonitrile để điều chế một tấn tơ nitron? Biết hiệu suất của phản ứng trùng hợp là 65%. (làm tròn đến hai chữ số thập phân)",
+          "correct": "1,54",
+          "note": "tấn acrylonitrile (làm tròn 2 chữ số thập phân)"
+        },
+        {
+          "id": "7020166",
+          "origNum": 166,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Cao su chloroprene có thể tổng hợp từ acetylene theo sơ đồ:\nAcetylene → vinyl acetylene → chloroprene → cao su chloroprene\nCần bao nhiêu tấn acetylene để sản xuất 1 tấn cao su chloroprene? Giả sử hiệu suất phản ứng trùng hợp là 78% (làm tròn đến hai chữ số thập phân)",
+          "correct": "0,75",
+          "note": "tấn acetylene (làm tròn 2 chữ số thập phân)"
+        },
+        {
+          "id": "7020167",
+          "origNum": 167,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Caprolactam được tổng hợp từ cuối thế kỉ XIX. Hiện nay, nhu cầu sản xuất caprolactam trên thế giới khoảng 10 triệu tấn/năm; 90% trong đó dùng để tổng hợp tơ capron. Trong công nghiệp, caprolactam được điều chế theo sơ đồ sau:\ncyclohexanone      cyclohexanoxime                caprolactam\nĐể sản xuất 10 triệu tấn caprolactam, cần sử dụng bao nhiêu triệu tấn cyclohexanone (giả sử hiệu suất trung bình của cả quá trình trên là 60%)? (làm tròn đến hai chữ số thập phân)",
+          "correct": "14,45",
+          "note": "triệu tấn cyclohexanone (làm tròn 2 chữ số thập phân)",
+          "image": "assets/hoa_q167.png"
+        },
+        {
+          "id": "7020168",
+          "origNum": 168,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Thủy phân m (gam) tinh bột trong môi trường acid (giả sử sự thủy phân chỉ tạo glucose). Sau một thời gian phản ứng, đem trung hòa acid bằng kiềm, sau đó cho tác dụng hoàn toàn với dung dịch AgNO3 trong NH3 dư thu được m (gam) Ag. Hiệu suất của phản ứng thủy phân tinh bột là (theo %)",
+          "correct": "75",
+          "note": "% (hiệu suất 75%)"
+        },
+        {
+          "id": "7020169",
+          "origNum": 169,
+          "type": "short_answer",
+          "section": "PHẦN III. CÂU HỎI TRẢ LỜI NGẮN",
+          "prompt": "Để điểu chế 26,73 gam cellulose trinitrate (hiệu suất 50%) cần ít nhất V lít axit HNO3 94,5% (d = l,5gam/ml) phản ứng với cellulose dư. Giá trị của V là:",
+          "correct": "0,024",
+          "note": "lít dung dịch HNO₃ 94,5%"
         },
         {
           "id": "7020170",
