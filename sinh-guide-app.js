@@ -200,7 +200,6 @@
               <span class="guide-q-num">Câu ${globalNum} / ${part.questions.length}</span>
               <div class="question-badges">
                 <span class="q-meta-chip">Đề gốc: Câu ${q.origNum}</span>
-                <span class="q-meta-chip q-id-chip">ID:${q.id}</span>
               </div>
             </div>
             ${innerHtml}

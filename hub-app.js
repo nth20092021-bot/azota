@@ -93,17 +93,17 @@
       const badgeEl = document.getElementById('brand-badge');
       if (badgeEl) badgeEl.textContent = subject.badge;
       document.getElementById('exam-title').textContent = subject.examTitle;
-      document.getElementById('exam-code').textContent = subject.examCode;
+      const codeEl = document.getElementById('exam-code');
+      if (codeEl && codeEl.parentElement) codeEl.parentElement.style.display = 'none';
       document.getElementById('exam-total').textContent = subject.totalQuestions + ' câu';
 
-      const breakdownParts = [`${subject.totalMcq} câu Nhiều lựa chọn`];
-      if (subject.totalTrueFalse) breakdownParts.push(`${subject.totalTrueFalse} câu Đúng – Sai`);
-      if (subject.totalShortAnswer) breakdownParts.push(`${subject.totalShortAnswer} câu Trả lời ngắn`);
-      document.getElementById('exam-breakdown').textContent = breakdownParts.join(' + ');
+      const breakdownParts = [`${subject.totalMcq} Trắc nghiệm`];
+      if (subject.totalTrueFalse) breakdownParts.push(`${subject.totalTrueFalse} Đúng – Sai`);
+      if (subject.totalShortAnswer) breakdownParts.push(`${subject.totalShortAnswer} Trả lời ngắn`);
+      document.getElementById('exam-breakdown').textContent = breakdownParts.join(' · ');
 
-      document.getElementById('exam-desc').textContent = subject.totalParts === 1
-        ? `Giữ nguyên trọn đề 1 mục (Đề số 1 gồm ${subject.totalQuestions} câu). Chọn đáp án rồi bấm nút Kiểm tra để xét đúng sai; đúng sẽ hiện xanh và mở nút Câu tiếp theo.`
-        : `Chia thành ${subject.totalParts} mục dễ học (gồm chia phần đều và luyện riêng từng dạng nếu có). Chọn đáp án rồi bấm nút Kiểm tra để xét đúng sai; đúng sẽ hiện xanh và mở nút Câu tiếp theo.`;
+      const descEl = document.getElementById('exam-desc');
+      if (descEl) descEl.style.display = 'none';
 
       document.querySelectorAll('#subject-tabs .subject-tab').forEach((btn) => {
         btn.classList.toggle('active', btn.getAttribute('data-subject') === activeSubject);
@@ -189,13 +189,9 @@
         guidesGrid.className = (hasFeaturedGuide || guideDefs.length === 2) ? 'parts-grid two-cols' : 'parts-grid';
         if (guidesTitle) {
           if (activeSubject === 'hoa') {
-            guidesTitle.textContent = '📖 Đề cương & Đáp án chi tiết (Tổng hợp 175 câu & 4 Phần chia nhỏ — xem để học trước khi làm)';
-          } else if (activeSubject === 'eng') {
-            guidesTitle.textContent = '📖 Đáp án & Giải thích chi tiết Practice 1 – 6 (dạng lướt xuống — học trước khi làm)';
-          } else if (activeSubject === 'cn') {
-            guidesTitle.textContent = '📖 Đáp án & Giải thích chi tiết Công nghệ 12 (dạng lướt xuống — học trước khi làm từng phần)';
+            guidesTitle.textContent = '📖 Đề cương & Đáp án chi tiết';
           } else {
-            guidesTitle.textContent = '📖 Đáp án & Lời giải chi tiết (dạng lướt xuống — học trước khi làm từng phần)';
+            guidesTitle.textContent = '📖 Đáp án & Giải thích chi tiết';
           }
         }
         guidesGrid.innerHTML = guideDefs.map((g) => `

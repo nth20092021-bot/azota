@@ -310,7 +310,7 @@
     let firstTry = {};    // id -> true (answered right on first attempt)
     let wrongCounts = {}; // id -> number of wrong attempts
     let wrongHistory = {}; // id -> array of wrong answers/keys recorded in this attempt
-    let showBanner = true;
+    let showBanner = false;
     let autoTimer = null;
 
     // Ephemeral state for the question currently on screen
@@ -784,7 +784,6 @@
           <div class="completion-review-head">
             <div>
               <h3>Chi tiết bài làm &amp; Đáp án (${total} câu)</h3>
-              <p>Đối chiếu các câu đã đúng ngay lần đầu, câu từng chọn sai và đáp án chuẩn của từng câu.</p>
             </div>
             <div class="guide-filter-bar" id="review-filter-bar" style="margin:0;"></div>
           </div>
@@ -1016,8 +1015,8 @@
         } else if (wrongMcqKeys.size > 0 && !selectedMcqKey) {
           feedbackHtml = `
             <div class="feedback-banner error">
-              <span>✕ Chưa đúng! Hãy chọn đáp án khác rồi bấm <strong>Kiểm tra</strong>.</span>
-              ${!hintShown ? '<button type="button" class="hint-btn" id="show-hint-btn">Xem gợi ý đáp án</button>' : '<span style="color:var(--warn);font-size:13px;">Đã đánh dấu gợi ý — hãy bấm vào đáp án đúng rồi bấm Kiểm tra</span>'}
+              <span>✕ Chưa đúng! Chọn đáp án khác rồi bấm <strong>Kiểm tra</strong>.</span>
+              ${!hintShown ? '<button type="button" class="hint-btn" id="show-hint-btn">Xem gợi ý</button>' : '<span style="color:var(--warn);font-size:13px;">Đã gợi ý đáp án đúng</span>'}
             </div>
           `;
         }
@@ -1026,7 +1025,7 @@
           ${readingPassageHtml}
           <div class="q-prompt">${formatRichText(q.prompt)}</div>
           ${imageHtml}
-          <div class="instruction-divider">Chọn một đáp án rồi bấm Kiểm tra</div>
+          <div class="instruction-divider" aria-hidden="true"></div>
           <div class="options-list">${optsHtml}</div>
           ${inlineActionHtml}
           ${feedbackHtml}
@@ -1093,8 +1092,8 @@
         } else if (tfCheckedWrongKeys.size > 0) {
           feedbackHtml = `
             <div class="feedback-banner error">
-              <span>✕ Có ${tfCheckedWrongKeys.size} ý chưa đúng (đã tô đỏ). Hãy sửa lại rồi bấm Kiểm tra!</span>
-              ${!hintShown ? '<button type="button" class="hint-btn" id="show-hint-btn">Xem gợi ý đáp án</button>' : '<span style="color:var(--warn);font-size:13px;">Đã viền vàng đáp án đúng</span>'}
+              <span>✕ Còn ${tfCheckedWrongKeys.size} ý chưa đúng. Sửa lại rồi bấm <strong>Kiểm tra</strong>!</span>
+              ${!hintShown ? '<button type="button" class="hint-btn" id="show-hint-btn">Xem gợi ý</button>' : '<span style="color:var(--warn);font-size:13px;">Đã gợi ý đáp án đúng</span>'}
             </div>
           `;
         }
@@ -1102,7 +1101,7 @@
         bodyHtml = `
           ${promptHtml}
           ${imageHtml}
-          <div class="instruction-divider">Chọn Đúng hoặc Sai cho từng ý rồi bấm Kiểm tra</div>
+          <div class="instruction-divider" aria-hidden="true"></div>
           <div class="tf-list">${stmtsHtml}</div>
           ${inlineActionHtml}
           ${feedbackHtml}
@@ -1122,8 +1121,8 @@
         } else if (shortCheckedWrong) {
           feedbackHtml = `
             <div class="feedback-banner error">
-              <span>✕ Chưa đúng! Hãy kiểm tra lại đáp án rồi bấm <strong>Kiểm tra</strong>.</span>
-              ${!hintShown ? '<button type="button" class="hint-btn" id="show-hint-btn">Xem gợi ý đáp án</button>' : `<span style="color:var(--warn);font-size:13px;">Gợi ý: <strong>${escapeHtml(q.correct)}</strong>${q.note ? ` (${escapeHtml(q.note)})` : ''}</span>`}
+              <span>✕ Chưa đúng! Sửa lại rồi bấm <strong>Kiểm tra</strong>.</span>
+              ${!hintShown ? '<button type="button" class="hint-btn" id="show-hint-btn">Xem gợi ý</button>' : `<span style="color:var(--warn);font-size:13px;">Gợi ý: <strong>${escapeHtml(q.correct)}</strong>${q.note ? ` (${escapeHtml(q.note)})` : ''}</span>`}
             </div>
           `;
         }
@@ -1131,10 +1130,10 @@
         bodyHtml = `
           <div class="q-prompt">${formatRichText(q.prompt)}</div>
           ${imageHtml}
-          <div class="instruction-divider">Nhập đáp án ngắn rồi bấm Kiểm tra</div>
+          <div class="instruction-divider" aria-hidden="true"></div>
           <div class="short-answer-box">
-            <label for="short-answer-input" class="short-label">Đáp án của bạn:</label>
-            <input id="short-answer-input" type="text" inputmode="decimal" autocomplete="off" class="${inputCls}" placeholder="Nhập số hoặc đáp án (ví dụ: 16 hoặc 0,25)..." value="${escapeHtml(shortInput)}" ${shortSolvedNow ? 'disabled' : ''} />
+            <label for="short-answer-input" class="short-label">Đáp án:</label>
+            <input id="short-answer-input" type="text" inputmode="decimal" autocomplete="off" class="${inputCls}" placeholder="Nhập đáp án..." value="${escapeHtml(shortInput)}" ${shortSolvedNow ? 'disabled' : ''} />
           </div>
           ${inlineActionHtml}
           ${feedbackHtml}
@@ -1147,7 +1146,6 @@
             <span class="section-name">${escapeHtml(q.section)}</span>
             <div class="question-badges">
               <span class="q-meta-chip">Đề gốc: Câu ${q.origNum}</span>
-              <span class="q-meta-chip q-id-chip">ID:${q.id}</span>
               ${retryRound > 0 ? `<span class="q-meta-chip retry">🔁 Vòng ${retryRound} · Ôn câu sai</span>` : ''}
               ${isAlreadyDone ? '<span class="q-meta-chip" style="color:var(--success);border-color:#bbf7d0;background:var(--success-bg);">✓ Đã thuộc</span>' : ''}
               ${prevWrongCount > 0 ? `<span class="q-meta-chip retry">Sai ${prevWrongCount} lần</span>` : ''}

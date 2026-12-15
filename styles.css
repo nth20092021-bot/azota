@@ -920,8 +920,12 @@ button {
 .instruction-divider {
   display: flex;
   align-items: center;
+  gap: 0;
+  margin: 14px 0 16px;
+}
+
+.instruction-divider:not(:empty) {
   gap: 12px;
-  margin: 14px 0 18px;
   color: var(--text-muted);
   font-size: 13px;
   font-weight: 600;
