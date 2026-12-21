@@ -5,14 +5,16 @@
     eng: 'anh.html',
     sinh: 'sinh.html',
     hoa: 'hoa.html',
-    cn: 'cn.html'
+    cn: 'cn.html',
+    lsck1: 'ls-ck1.html'
   };
   const SUBJECT_PAGE_TITLES = {
     su: 'Ôn tập Trắc nghiệm Lịch sử 12',
     eng: 'Ôn tập Trắc nghiệm Tiếng Anh 12',
     sinh: 'Ôn tập Trắc nghiệm Sinh học 12',
     hoa: 'Ôn tập Trắc nghiệm Hóa học 12',
-    cn: 'Ôn tập Trắc nghiệm Công nghệ 12'
+    cn: 'Ôn tập Trắc nghiệm Công nghệ 12',
+    lsck1: 'Đề cương ôn thi cuối kỳ I — Lịch sử 12'
   };
   const GUIDE_CATALOG = {
     su: [
@@ -44,6 +46,13 @@
       { num: 1, file: 'cn-dapan-1.html', label: 'Đề số 1 (Đáp án)', desc: '24 Nhiều lựa chọn · 4 Đúng – Sai (Lâm nghiệp – Thuỷ sản)', total: 28 },
       { num: 2, file: 'cn-dapan-chude3.html', label: 'Chủ đề 3 (Đáp án)', desc: '23 Nhiều lựa chọn · 2 Đúng – Sai (Bảo vệ & khai thác rừng)', total: 25 },
       { num: 3, file: 'cn-dapan-chude4.html', label: 'Chủ đề 4 (Đáp án)', desc: '33 Nhiều lựa chọn · 3 Đúng – Sai (Giới thiệu chung về thuỷ sản)', total: 36 }
+    ],
+    lsck1: [
+      { num: 1, file: 'ls-ck1-dapan-bai6.html', label: 'Bài 6 (Đáp án)', desc: 'Cách mạng tháng Tám năm 1945 · 10 câu có giải thích', total: 10 },
+      { num: 2, file: 'ls-ck1-dapan-bai7.html', label: 'Bài 7 (Đáp án)', desc: 'Cuộc kháng chiến chống thực dân Pháp · 10 câu có giải thích', total: 10 },
+      { num: 3, file: 'ls-ck1-dapan-bai8.html', label: 'Bài 8 (Đáp án)', desc: 'Cuộc kháng chiến chống Mỹ, cứu nước · 10 câu có giải thích', total: 10 },
+      { num: 4, file: 'ls-ck1-dapan-bai9.html', label: 'Bài 9 (Đáp án)', desc: 'Đấu tranh bảo vệ Tổ quốc từ 1975 đến nay · 10 câu có giải thích', total: 10 },
+      { num: 5, file: 'ls-ck1-dapan-bai10.html', label: 'Bài 10 (Đáp án)', desc: 'Khái quát về công cuộc đổi mới từ 1986 · 10 câu có giải thích', total: 10 }
     ]
   };
 
