@@ -299,6 +299,7 @@
       '3. Giữ nguyên nội dung câu hỏi, phương án, mệnh đề, số liệu, đơn vị; công thức viết dạng chữ thường (H2SO4, CO2, Fe3+...). Không tự bịa thêm câu.',
       '4. Nếu đề có tiêu đề, ghi dòng đầu tiên: [TIEUDE] Tên đề.',
       '5. Không bỏ sót câu nào; giữ đúng thứ tự câu trong đề.',
+      '6. Không đoán bừa, không tự giải đề: nếu câu nào không rõ đáp án trong tài liệu thì để trống (không đặt dấu * cho câu trắc nghiệm, không đoán [D]/[S], để trống sau [DAPAN]) để người dùng tự nhập.',
       '',
       'A. CÂU TRẮC NGHIỆM NHIỀU LỰA CHỌN (4 đáp án A, B, C, D):',
       '[CAU] Nội dung câu hỏi',

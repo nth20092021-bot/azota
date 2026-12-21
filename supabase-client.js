@@ -17,6 +17,7 @@
  *   saveExam(exam, opts) / updateExam(id, exam, opts) / deleteExam(id)
  *   loadExam(id) / listMyExams() / getShareUrl(id, page)
  *   saveSubmission(examId, data) / listSubmissions(examId)
+ *   parseExamWithAI(text, opts) — gọi Edge Function parse-exam (Gemini)
  *
  * Quy ước dữ liệu trả về: camelCase (timeLimit, createdAt, questionCount...).
  * Payload gửi lên DB dùng đúng tên cột snake_case trong supabase-setup.sql.
@@ -24,7 +25,9 @@
 (function (global) {
   'use strict';
 
-  const VERSION = '1.0.1';
+  const VERSION = '1.0.2';
+  const AI_FUNCTION_NAME = 'parse-exam';
+  const AI_TEXT_LIMIT = 30000;
 
   const DEFAULT_CONFIG = {
     url: 'https://YOUR-PROJECT-REF.supabase.co',
@@ -360,6 +363,102 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Tách đề bằng AI (Supabase Edge Function parse-exam → Gemini)
+  // ---------------------------------------------------------------------------
+  async function readFunctionError(error) {
+    const context = error && error.context;
+    const status = context && typeof context.status === 'number' ? context.status : 0;
+    let detail = '';
+    try {
+      if (context) {
+        const clone = typeof context.clone === 'function' ? context.clone() : context;
+        if (clone && typeof clone.json === 'function') {
+          const payload = await clone.json();
+          if (payload && typeof payload === 'object') {
+            detail = cleanText(payload.error || payload.message || '', 600);
+          }
+        } else if (clone && typeof clone.text === 'function') {
+          detail = cleanText(await clone.text(), 600);
+        }
+      }
+    } catch (e) { /* bỏ qua, dùng thông báo mặc định */ }
+
+    if (status === 401) return 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Hãy đăng nhập lại bằng Google rồi thử lại.';
+    if (status === 403) return 'Tài khoản của bạn không có quyền dùng AI tách đề.';
+    if (status === 404) {
+      return 'Chưa triển khai Edge Function “' + AI_FUNCTION_NAME + '” trên Supabase. Quản trị viên hãy deploy function rồi thử lại (xem HUONG-DAN-SUPABASE.md).';
+    }
+    if (status === 413) return detail || ('Văn bản vượt giới hạn ' + AI_TEXT_LIMIT + ' ký tự. Hãy chia nhỏ đề rồi thử lại.');
+    if (status === 422) return detail || 'AI không tìm thấy câu hỏi nào trong văn bản. Hãy kiểm tra lại nội dung.';
+    if (status === 429) return 'Hạn mức gọi AI đã hết. Hãy thử lại sau hoặc kiểm tra quota API key Gemini.';
+    if (status >= 500) {
+      return detail || 'AI đang bận hoặc chưa được cấu hình đúng. Hãy thử lại sau ít phút.';
+    }
+    if (detail) return detail;
+
+    const name = error && error.name ? String(error.name) : '';
+    const message = error && error.message ? String(error.message) : '';
+    if (name === 'FunctionsFetchError' || /failed to send|fetch|network/i.test(message)) {
+      return 'Không kết nối được tới Supabase. Hãy kiểm tra mạng rồi thử lại.';
+    }
+    return message || 'Không gọi được AI tách đề.';
+  }
+
+  async function parseExamWithAI(text, options) {
+    options = options || {};
+    const raw = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+    const trimmed = raw.trim();
+    if (!trimmed) throw new Error('Chưa có văn bản để AI tách đề.');
+    if (trimmed.length > AI_TEXT_LIMIT) {
+      throw new Error(
+        'Văn bản dài ' + trimmed.length.toLocaleString('vi-VN') + ' ký tự, vượt giới hạn ' +
+        AI_TEXT_LIMIT.toLocaleString('vi-VN') + ' ký tự mỗi lần dùng AI. ' +
+        'Hãy chia nhỏ đề hoặc dùng cách đọc .docx thường.'
+      );
+    }
+
+    const c = getClient();
+    await requireUser();
+
+    const functionName = options.functionName || AI_FUNCTION_NAME;
+    let result;
+    try {
+      result = await c.functions.invoke(functionName, {
+        body: { text: trimmed, source: options.source || 'docx' }
+      });
+    } catch (thrown) {
+      const message = thrown && thrown.message ? String(thrown.message) : '';
+      throw new Error(/failed to send|fetch|network/i.test(message)
+        ? 'Không kết nối được tới Supabase. Hãy kiểm tra mạng rồi thử lại.'
+        : (message || 'Không gọi được AI tách đề.'));
+    }
+
+    const data = result && result.data;
+    const error = result && result.error;
+    if (error) throw new Error(await readFunctionError(error));
+
+    if (!data || data.ok !== true) {
+      const message = data && (data.error || data.message)
+        ? cleanText(data.error || data.message, 600)
+        : 'AI không trả về kết quả hợp lệ.';
+      throw new Error(message);
+    }
+
+    const questions = Array.isArray(data.questions) ? data.questions : [];
+    if (!questions.length) {
+      throw new Error('AI không tìm thấy câu hỏi nào trong văn bản. Hãy kiểm tra lại nội dung hoặc dùng cách đọc .docx thường.');
+    }
+
+    return {
+      ok: true,
+      title: cleanText(data.title, 200) || 'Đề tự tạo',
+      questions,
+      stats: data.stats || null,
+      model: data.model || ''
+    };
+  }
+
+  // ---------------------------------------------------------------------------
   // Bài nộp (submissions)
   // ---------------------------------------------------------------------------
   function mapSubmissionRow(row) {
@@ -437,6 +536,8 @@
     getShareUrl,
     saveSubmission,
     listSubmissions,
+    parseExamWithAI,
+    AI_TEXT_LIMIT,
     isUuid
   };
 

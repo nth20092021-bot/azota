@@ -2427,3 +2427,24 @@ html[data-theme="dark"] .q-image-wrap {
     display: none;
   }
 }
+
+/* Compact "Tạo đề" entry on hub headers */
+.hub-create-link {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .hub-header-actions {
+    gap: 6px;
+  }
+  .hub-header-actions .btn-sm {
+    height: 34px;
+    padding: 0 9px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .hub-create-link {
+    padding: 0 10px;
+  }
+}

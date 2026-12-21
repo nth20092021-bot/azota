@@ -8,7 +8,8 @@ Tài liệu này hướng dẫn cấu hình backend miễn phí cho tính năng 
 | File | Vai trò |
 |---|---|
 | `supabase-setup.sql` | Tạo bảng `custom_exams`, `submissions`, trigger, bật RLS + policies |
-| `supabase-client.js` | Khởi tạo Supabase, đăng nhập/đăng xuất Google, lưu/tải/sửa/xóa đề, nộp bài |
+| `supabase-client.js` | Khởi tạo Supabase, đăng nhập/đăng xuất Google, lưu/tải/sửa/xóa đề, nộp bài, gọi AI tách đề |
+| `supabase/functions/parse-exam/index.ts` | Edge Function gọi Gemini tách đề từ văn bản thô (giữ key bí mật, yêu cầu đăng nhập, giới hạn 30.000 ký tự) |
 | `HUONG-DAN-SUPABASE.md` | Chính tài liệu này |
 
 > `supabase-client.js` cần được tải **sau** Supabase JS (CDN) và `custom-builder.js`:
@@ -16,7 +17,7 @@ Tài liệu này hướng dẫn cấu hình backend miễn phí cho tính năng 
 > ```html
 > <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 > <script src="custom-builder.js?v=20261221a"></script>
-> <script src="supabase-client.js?v=20261221a"></script>
+> <script src="supabase-client.js?v=20261221b"></script>
 > ```
 
 ---
@@ -117,7 +118,64 @@ Supabase Dashboard → **Authentication → URL Configuration**:
 > Nếu thiếu URL localhost, khi chạy thử local Google sẽ báo lỗi `redirect_uri_mismatch`
 > hoặc quay về trang chủ GitHub Pages.
 
-## Bước 5 — Chạy thử local
+## Bước 5 — Bật tách đề bằng AI (Gemini) qua Edge Function
+
+Nút **✨ Tách lại bằng AI** / **✨ Tách văn bản thô bằng AI** và tuỳ chọn **Tự động dùng AI sau khi tải .docx**
+gọi Edge Function `parse-exam`. Function giữ `GEMINI_API_KEY` trong secret của Supabase
+(không nằm trong mã nguồn công khai), kiểm tra tài khoản đã đăng nhập và giới hạn
+30.000 ký tự mỗi lần gọi. Cách đọc `.docx` thường bằng Mammoth.js vẫn là mặc định và
+hoạt động bình thường dù chưa bật AI.
+
+### 5.1. Chuẩn bị
+
+1. Cài Supabase CLI (cần Node.js):
+
+   ```powershell
+   npm.cmd install -g supabase
+   supabase --version
+   ```
+
+2. Tạo API key Gemini: vào <https://aistudio.google.com/apikey> → **Create API key** → copy key.
+3. Lấy `project-ref`: phần đầu trong Project URL `https://<project-ref>.supabase.co`.
+
+### 5.2. Đặt secret và deploy (Windows PowerShell)
+
+Mở PowerShell tại thư mục repo:
+
+```powershell
+cd "d:\lưu trữ\projet\azota su"
+supabase login
+supabase link --project-ref <PROJECT_REF>
+supabase secrets set GEMINI_API_KEY="<GEMINI_API_KEY>"
+supabase functions deploy parse-exam
+```
+
+- Thay `<PROJECT_REF>` và `<GEMINI_API_KEY>` bằng giá trị thật. **Không** dán key thật vào bất kỳ file nào trong repo.
+- `supabase login` mở trình duyệt để lấy access token (hoặc dùng `supabase login --token <TOKEN>`).
+- Nếu `supabase link` hỏi database password, nhập mật khẩu đã đặt ở Bước 1.
+- Có thể đặt secret trực tiếp trên Dashboard: **Edge Functions → Manage secrets → Add new secret** với tên `GEMINI_API_KEY` (function tự đọc khi gọi).
+- Kiểm tra secret đã có (chỉ hiện tên, không in đầy đủ): `supabase secrets list`.
+- Sau khi sửa `supabase/functions/parse-exam/index.ts`, deploy lại: `supabase functions deploy parse-exam`.
+
+> Edge Function dùng endpoint native `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`
+> với header `x-goog-api-key` (không dùng `/v1beta/openai`) và ép JSON bằng `responseSchema`.
+> CORS được function xử lý sẵn cho `https://nth20092021-bot.github.io`, `http://localhost:5500`
+> và `http://127.0.0.1:5500`. Nếu chạy local ở cổng khác, sửa `ALLOWED_ORIGINS` trong `index.ts` rồi deploy lại.
+
+### 5.3. Dùng thử
+
+- Chưa đăng nhập: bấm “Tách lại bằng AI” sẽ báo cần đăng nhập Google (function cũng trả lỗi 401 nếu gọi trực tiếp).
+- Đăng nhập Google → tải `.docx` → bấm **✨ Tách lại bằng AI** (hoặc tick tự động dùng AI).
+- Văn bản dài hơn 30.000 ký tự sẽ báo lỗi rõ ràng và không gọi AI; hãy chia nhỏ đề.
+- Đáp án AI không chắc chắn được để trống (`""` / `unknown`) để bạn tự nhập ở bước 2 như bình thường.
+- Nếu AI lỗi hoặc hết quota, kết quả đọc thường trước đó vẫn được giữ nguyên.
+
+### 5.4. Hạn mức & bảo mật
+
+- Dùng hạn mức miễn phí của Google AI Studio (tính theo request/token); function giới hạn 30.000 ký tự và bắt buộc đăng nhập để tránh bị lạm dụng.
+- **Không** chia sẻ hoặc commit `GEMINI_API_KEY`. Nếu lộ, thu hồi key trên AI Studio rồi đặt secret mới và deploy lại.
+
+## Bước 6 — Chạy thử local
 
 Mở PowerShell tại thư mục project:
 
@@ -128,19 +186,17 @@ python -m http.server 5500
 
 Sau khi hoàn thành `tao-de.html`, mở trình duyệt: <http://localhost:5500/tao-de.html>.
 
-> **Trạng thái hiện tại:** mới có backend module (`supabase-client.js`), chưa có
-> giao diện `tao-de.html` / `de.html`. Module đã được kiểm thử local trong Chrome
-> thật với Supabase JS tải từ CDN (`@supabase/supabase-js@2`) và một REST/Auth
-> server giả lập: đăng nhập, lưu/tải/sửa/xóa đề, danh sách đề của tôi, nộp bài,
-> danh sách bài nộp, link chia sẻ, đăng xuất — tất cả đều đạt. Phần còn lại cần
-> project Supabase thật để kiểm tra Google OAuth và RLS.
+> **Trạng thái hiện tại:** giao diện `tao-de.html`, `de.html` và backend đã có trong repo.
+> Luồng tải `.docx`, nhập đáp án, xuất bản, “Đề của tôi”, trang làm bài và luồng AI đã được
+> kiểm thử local bằng Chrome thật (với server giả lập cho Auth/REST/Edge Function). Đăng nhập
+> Google thật, RLS thật và gọi Gemini thật cần project Supabase + `GEMINI_API_KEY` thật để kiểm tra.
 
 ## Kiểm thử nhanh `supabase-client.js` (không cần mạng)
 
 Có thể chạy test bằng Node (mock đối tượng `supabase.createClient`) mà không cần
 project Supabase thật. Script test đặt ngoài repo, không ảnh hưởng GitHub Pages.
 
-Khi có project thật (và sau khi có `tao-de.html`), kiểm tra lần lượt trong
+Khi có project thật (và sau khi đã điền cấu hình), kiểm tra lần lượt trong
 Console trình duyệt (F12) tại `http://localhost:5500/tao-de.html`:
 
 ```js
@@ -210,6 +266,7 @@ await AzotaSupabase.deleteExam(row.id)
 | `getShareUrl(id)` | Tạo link `de.html?id=...` cùng domain đang chạy |
 | `saveSubmission(examId, { studentName, studentClass, answers, score, correctCount, totalCount })` | Lưu bài nộp (không cần đăng nhập) |
 | `listSubmissions(examId)` | Chủ đề xem bài nộp của đề mình |
+| `parseExamWithAI(text, { source }?)` | Gọi Edge Function `parse-exam` (cần đăng nhập, tối đa 30.000 ký tự) → `{ ok, title, questions, stats, model }` |
 
 ## Xử lý sự cố thường gặp
 
@@ -223,3 +280,10 @@ await AzotaSupabase.deleteExam(row.id)
 | `new row violates row-level security policy` | Chưa chạy hết `supabase-setup.sql` (thiếu policy/grant) hoặc chưa đăng nhập khi lưu đề |
 | Trang trắng / không bấm được nút | Kiểm tra Console (F12) xem có lỗi tải script CDN không |
 | Project tự dừng sau vài ngày | Gói Free pause sau 7 ngày không truy cập → bấm **Restore project** trong Dashboard |
+| `Chưa triển khai Edge Function “parse-exam”` (404) | Chưa chạy `supabase functions deploy parse-exam` hoặc deploy nhầm project |
+| `Edge Function chưa được cấu hình GEMINI_API_KEY` | Chưa đặt secret: chạy `supabase secrets set GEMINI_API_KEY="..."` rồi gọi lại (hoặc deploy lại) |
+| `Gemini từ chối yêu cầu` (400/403) | `GEMINI_API_KEY` sai/hết hiệu lực hoặc chưa bật Gemini API cho key → tạo key mới ở AI Studio |
+| `Hạn mức gọi AI đã hết` (429) | Hết quota miễn phí của key → chờ hoặc đổi key/gói |
+| `Cần đăng nhập bằng Google` / 401 khi dùng AI | Đăng nhập lại; Edge Function bắt buộc Bearer token hợp lệ |
+| `Văn bản quá dài` (413) | Văn bản vượt 30.000 ký tự → chia nhỏ đề hoặc dùng cách đọc `.docx` thường |
+| AI báo lỗi CORS trên trình duyệt | Kiểm tra origin đang chạy có trong `ALLOWED_ORIGINS` của `index.ts`; deploy lại sau khi sửa |
