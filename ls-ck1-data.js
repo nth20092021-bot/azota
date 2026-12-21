@@ -12,7 +12,7 @@ window.QUIZ_SUBJECTS.lsck1 = {
   "totalTrueFalse": 0,
   "totalParts": 5,
   "storagePrefix": "azota_lsck1_part_",
-  "homeUrl": "ls-ck1.html",
+  "homeUrl": "cuoi-ky-1.html",
   "parts": {
     "1": {
       "partNumber": 1,

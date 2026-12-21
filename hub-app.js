@@ -6,7 +6,8 @@
     sinh: 'sinh.html',
     hoa: 'hoa.html',
     cn: 'cn.html',
-    lsck1: 'ls-ck1.html'
+    lsck1: 'cuoi-ky-1.html',
+    ktplck1: 'cuoi-ky-1.html'
   };
   const SUBJECT_PAGE_TITLES = {
     su: 'Ôn tập Trắc nghiệm Lịch sử 12',
@@ -14,7 +15,8 @@
     sinh: 'Ôn tập Trắc nghiệm Sinh học 12',
     hoa: 'Ôn tập Trắc nghiệm Hóa học 12',
     cn: 'Ôn tập Trắc nghiệm Công nghệ 12',
-    lsck1: 'Đề cương ôn thi cuối kỳ I — Lịch sử 12'
+    lsck1: 'Đề cương ôn thi cuối kỳ I — Lịch sử 12',
+    ktplck1: 'Đề cương kiểm tra cuối kì I — GD Kinh tế & Pháp luật 12'
   };
   const GUIDE_CATALOG = {
     su: [
@@ -53,6 +55,10 @@
       { num: 3, file: 'ls-ck1-dapan-bai8.html', label: 'Bài 8 (Đáp án)', desc: 'Cuộc kháng chiến chống Mỹ, cứu nước · 10 câu có giải thích', total: 10 },
       { num: 4, file: 'ls-ck1-dapan-bai9.html', label: 'Bài 9 (Đáp án)', desc: 'Đấu tranh bảo vệ Tổ quốc từ 1975 đến nay · 10 câu có giải thích', total: 10 },
       { num: 5, file: 'ls-ck1-dapan-bai10.html', label: 'Bài 10 (Đáp án)', desc: 'Khái quát về công cuộc đổi mới từ 1986 · 10 câu có giải thích', total: 10 }
+    ],
+    ktplck1: [
+      { num: 1, file: 'ktpl-ck1-dapan-phan1.html', label: 'Phần I (Đáp án)', desc: 'Trắc nghiệm nhiều phương án lựa chọn · 41 câu có giải thích', total: 41 },
+      { num: 2, file: 'ktpl-ck1-dapan-phan2.html', label: 'Phần II (Đáp án)', desc: 'Trắc nghiệm Đúng – Sai · 8 câu (32 ý) có giải thích', total: 8 }
     ]
   };
 
