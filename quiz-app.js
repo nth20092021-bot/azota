@@ -329,6 +329,7 @@
     let shortSolvedNow = false;
 
     const saved = loadPartProgress(subject.storagePrefix, partNum);
+    let planWasReset = false;
     if (saved) {
       solved = saved.solved || {};
       firstTry = saved.firstTry || {};
@@ -344,9 +345,18 @@
       }
     }
 
+    // Ngân hàng câu hỏi được cập nhật (subject.dataRevision tăng): bỏ kế hoạch tráo câu cũ
+    // để tạo kế hoạch mới cho đủ câu mới, nhưng vẫn giữ tiến độ solved/firstTry… theo id.
+    if (saved && subject.dataRevision !== undefined && saved.dataRevision !== subject.dataRevision) {
+      attemptPlan = null;
+      currentIdx = 0;
+      planWasReset = true;
+    }
+
     if (!attemptPlan || !attemptPlan.itemOrders) {
       attemptPlan = createAttemptPlan(part.questions);
     }
+    if (planWasReset && !reviewMistakesOnly) persist();
     activeList = buildQuestionsFromPlan(
       part.questions,
       attemptPlan,
@@ -392,7 +402,8 @@
           elapsed,
           currentIdx,
           attemptCount,
-          attemptPlan
+          attemptPlan,
+          dataRevision: subject.dataRevision
         });
       }
     }

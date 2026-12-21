@@ -57,7 +57,7 @@
       { num: 5, file: 'ls-ck1-dapan-bai10.html', label: 'Bài 10 (Đáp án)', desc: 'Khái quát về công cuộc đổi mới từ 1986 · 10 câu có giải thích', total: 10 }
     ],
     ktplck1: [
-      { num: 1, file: 'ktpl-ck1-dapan-phan1.html', label: 'Phần I (Đáp án)', desc: 'Trắc nghiệm nhiều phương án lựa chọn · 41 câu có giải thích', total: 41 },
+      { num: 1, file: 'ktpl-ck1-dapan-phan1.html', label: 'Phần I (Đáp án)', desc: 'Trắc nghiệm nhiều phương án lựa chọn · 51 câu có giải thích', total: 51 },
       { num: 2, file: 'ktpl-ck1-dapan-phan2.html', label: 'Phần II (Đáp án)', desc: 'Trắc nghiệm Đúng – Sai · 8 câu (32 ý) có giải thích', total: 8 }
     ]
   };

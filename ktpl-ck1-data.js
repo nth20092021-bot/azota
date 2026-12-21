@@ -1,6 +1,6 @@
-// Auto-generated from “Đề cương kiểm tra cuối kì I - GD KT&PL Khối 12 (2026-2027) - Đáp án đầy đủ.docx”
-// 49 câu: 41 Trắc nghiệm nhiều lựa chọn (câu 1–19, 29–50) + 8 Trắc nghiệm Đúng – Sai (32 ý).
-// Đề gốc có ghi chú: thiếu trang 3 gồm các câu từ Câu 20 đến Câu 28 — không bổ sung, không tự bịa câu hỏi.
+// Auto-generated from “Đề cương kiểm tra cuối kì I - GD KT&PL Khối 12 (2026-2027) - Đáp án đầy đủ (1).docx”
+// Bản tổng hợp đầy đủ: 59 câu = 51 Trắc nghiệm nhiều phương án lựa chọn (câu 1–50; đề gốc in trùng số 22: câu 22 (1), 22 (2)) + 8 Trắc nghiệm Đúng – Sai (32 ý).
+// dataRevision: 2 — tăng khi ngân hàng câu hỏi thay đổi để quiz-app tạo lại kế hoạch tráo câu (giữ nguyên tiến độ đã lưu).
 window.QUIZ_SUBJECTS = window.QUIZ_SUBJECTS || {};
 window.QUIZ_SUBJECTS.ktplck1 = {
   "key": "ktplck1",
@@ -9,8 +9,9 @@ window.QUIZ_SUBJECTS.ktplck1 = {
   "badge": "KTPL",
   "examTitle": "Đề cương kiểm tra cuối kì I (2026–2027) — GD Kinh tế & Pháp luật 12",
   "examCode": "KTPL12-CK1",
-  "totalQuestions": 49,
-  "totalMcq": 41,
+  "dataRevision": 2,
+  "totalQuestions": 59,
+  "totalMcq": 51,
   "totalTrueFalse": 8,
   "totalParts": 2,
   "storagePrefix": "azota_ktplck1_part_",
@@ -19,10 +20,10 @@ window.QUIZ_SUBJECTS.ktplck1 = {
     "1": {
       "partNumber": 1,
       "cardTitle": "Phần I: Trắc nghiệm nhiều phương án lựa chọn",
-      "tagLabel": "Phần I · 41 câu",
+      "tagLabel": "Phần I · 51 câu",
       "navLabel": "Phần I",
-      "title": "Phần I — Trắc nghiệm nhiều phương án lựa chọn (41 câu)",
-      "subtitle": "41 câu Nhiều lựa chọn · Có đáp án & giải thích · Đề gốc thiếu trang 3 (câu 20–28)",
+      "title": "Phần I — Trắc nghiệm nhiều phương án lựa chọn (51 câu)",
+      "subtitle": "51 câu Nhiều lựa chọn · Câu 1–50 (đề gốc in trùng số 22: câu 22 (1) và 22 (2)) · Có đáp án & giải thích",
       "file": "ktpl-ck1-phan1.html",
       "questions": [
         {
@@ -521,6 +522,266 @@ window.QUIZ_SUBJECTS.ktplck1 = {
             }
           ],
           "correct": "C"
+        },
+        {
+          "id": "ktplck1-p1-new20",
+          "origNum": 20,
+          "type": "mcq",
+          "section": "PHẦN I. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN",
+          "prompt": "Nội dung cơ bản của một bản kế hoạch kinh doanh gồm một chuỗi các biện pháp, cách thức của chủ thể kinh doanh nhằm đạt được hiệu quả tối ưu được gọi là",
+          "options": [
+            {
+              "key": "A",
+              "text": "Kế hoạch sản xuất."
+            },
+            {
+              "key": "B",
+              "text": "Kế hoạch tài chính."
+            },
+            {
+              "key": "C",
+              "text": "Chiến lược đàm phán."
+            },
+            {
+              "key": "D",
+              "text": "Chiến lược kinh doanh."
+            }
+          ],
+          "correct": "D"
+        },
+        {
+          "id": "ktplck1-p1-new21",
+          "origNum": 21,
+          "type": "mcq",
+          "section": "PHẦN I. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN",
+          "prompt": "Bản tóm tắt kế hoạch kinh doanh không bao gồm nội dung nào dưới đây?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Thuận lợi và khó khăn."
+            },
+            {
+              "key": "B",
+              "text": "Ý tưởng kinh doanh."
+            },
+            {
+              "key": "C",
+              "text": "Tên kế hoạch kinh doanh."
+            },
+            {
+              "key": "D",
+              "text": "Thời điểm thành công."
+            }
+          ],
+          "correct": "D"
+        },
+        {
+          "id": "ktplck1-p1-new22a",
+          "origNum": "22 (1)",
+          "type": "mcq",
+          "section": "PHẦN I. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN",
+          "prompt": "Kế hoạch kinh doanh xác định rõ sứ mệnh, tầm nhìn, chiến lược, công việc dự định thực hiện và cách đạt được",
+          "options": [
+            {
+              "key": "A",
+              "text": "Trách nhiệm xã hội."
+            },
+            {
+              "key": "B",
+              "text": "Mục tiêu xã hội."
+            },
+            {
+              "key": "C",
+              "text": "Mục tiêu kinh doanh."
+            },
+            {
+              "key": "D",
+              "text": "Trách nhiệm kinh tế."
+            }
+          ],
+          "correct": "C"
+        },
+        {
+          "id": "ktplck1-p1-new22b",
+          "origNum": "22 (2)",
+          "type": "mcq",
+          "section": "PHẦN I. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN",
+          "prompt": "Yếu tố nào dưới đây không phải là tiêu chí để đánh giá một ý tưởng kinh doanh tốt?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Không có tính khả thi."
+            },
+            {
+              "key": "B",
+              "text": "Có tính mới mẻ, độc đáo."
+            },
+            {
+              "key": "C",
+              "text": "Có ưu thế vượt trội."
+            },
+            {
+              "key": "D",
+              "text": "Có lợi thế cạnh tranh."
+            }
+          ],
+          "correct": "A"
+        },
+        {
+          "id": "ktplck1-p1-new23",
+          "origNum": 23,
+          "type": "mcq",
+          "section": "PHẦN I. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN",
+          "prompt": "Nội dung nào dưới đây không thể hiện mục đích của việc lập kế hoạch kinh doanh?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Xác định mục tiêu kinh doanh."
+            },
+            {
+              "key": "B",
+              "text": "Đưa ra phương hướng thực hiện."
+            },
+            {
+              "key": "C",
+              "text": "Xác định chiến lược thị trường."
+            },
+            {
+              "key": "D",
+              "text": "Đưa ra thời gian thành công."
+            }
+          ],
+          "correct": "D"
+        },
+        {
+          "id": "ktplck1-p1-new24",
+          "origNum": 24,
+          "type": "mcq",
+          "section": "PHẦN I. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN",
+          "prompt": "Khi phân tích yếu tố về thị trường để lập kế hoạch kinh doanh, các chủ thể không phân tích yếu tố nào dưới đây?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Xu hướng tiêu dùng."
+            },
+            {
+              "key": "B",
+              "text": "Tốc độ tăng trưởng."
+            },
+            {
+              "key": "C",
+              "text": "Quy mô thị trường."
+            },
+            {
+              "key": "D",
+              "text": "Xu hướng ảnh hưởng."
+            }
+          ],
+          "correct": "D"
+        },
+        {
+          "id": "ktplck1-p1-new25",
+          "origNum": 25,
+          "type": "mcq",
+          "section": "PHẦN I. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN",
+          "prompt": "Nội dung nào dưới đây thể hiện việc chủ thể đã biết phân tích các điều kiện thực hiện kế hoạch kinh doanh?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Mở rộng hoạt động quảng cáo trực tuyến."
+            },
+            {
+              "key": "B",
+              "text": "Dự kiến kinh doanh thực phẩm sạch."
+            },
+            {
+              "key": "C",
+              "text": "Sản phẩm phù hợp với nhu cầu người tiêu dùng."
+            },
+            {
+              "key": "D",
+              "text": "Phấn đấu thu hồi vốn sau sáu tháng kinh doanh."
+            }
+          ],
+          "correct": "C"
+        },
+        {
+          "id": "ktplck1-p1-new26",
+          "origNum": 26,
+          "type": "mcq",
+          "section": "PHẦN I. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN",
+          "prompt": "Nội dung cơ bản nào của kế hoạch kinh doanh mô tả những kết quả cụ thể mà doanh nghiệp muốn đạt được về doanh thu, lợi nhuận hoặc thị phần?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Ý tưởng kinh doanh."
+            },
+            {
+              "key": "B",
+              "text": "Mục tiêu kinh doanh."
+            },
+            {
+              "key": "C",
+              "text": "Chiến lược kinh doanh."
+            },
+            {
+              "key": "D",
+              "text": "Phân tích các điều kiện."
+            }
+          ],
+          "correct": "B"
+        },
+        {
+          "id": "ktplck1-p1-new27",
+          "origNum": 27,
+          "type": "mcq",
+          "section": "PHẦN I. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN",
+          "prompt": "Theo quy định của pháp luật, việc xem xét các yếu tố bên trong như tài chính, nhân sự và các yếu tố bên ngoài như thị trường, đối thủ cạnh tranh thuộc nội dung nào?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Phân tích các điều kiện thực hiện ý tưởng kinh doanh."
+            },
+            {
+              "key": "B",
+              "text": "Xác định các chiến lược kinh doanh dài hạn."
+            },
+            {
+              "key": "C",
+              "text": "Đánh giá các rủi ro tiềm ẩn và biện pháp xử lý."
+            },
+            {
+              "key": "D",
+              "text": "Xác định kế hoạch tổ chức thực hiện chiến lược."
+            }
+          ],
+          "correct": "A"
+        },
+        {
+          "id": "ktplck1-p1-new28",
+          "origNum": 28,
+          "type": "mcq",
+          "section": "PHẦN I. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN",
+          "prompt": "Việc chị H tiến hành khảo sát số lượng người tiêu dùng và phân tích năng lực tài chính của hai cửa hàng đối thủ trên địa bàn tỉnh phản ánh nội dung cơ bản nào?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Phân tích các điều kiện thực hiện ý tưởng kinh doanh."
+            },
+            {
+              "key": "B",
+              "text": "Xác định các chiến lược kinh doanh tổng thể."
+            },
+            {
+              "key": "C",
+              "text": "Đánh giá các rủi ro tiềm ẩn và biện pháp xử lý."
+            },
+            {
+              "key": "D",
+              "text": "Kế hoạch tổ chức thực hiện chiến lược chi tiết."
+            }
+          ],
+          "correct": "A"
         },
         {
           "id": "ktplck1-p1-20",
