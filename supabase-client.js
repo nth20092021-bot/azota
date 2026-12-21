@@ -30,8 +30,8 @@
   const AI_TEXT_LIMIT = 30000;
 
   const DEFAULT_CONFIG = {
-    url: 'https://YOUR-PROJECT-REF.supabase.co',
-    anonKey: 'YOUR-SUPABASE-ANON-PUBLIC-KEY',
+    url: 'https://wdluhwljoltgdyuggkbm.supabase.co',
+    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndkbHVod2xqb2x0Z2R5dWdna2JtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NTcyMDksImV4cCI6MjExMzQzMzIwOX0.7hmxrcK5vLnUMi8n8n8IiPcBMIY2-YNNAhE4L7K_teU',
     // Để trống: tự động dùng tao-de.html cùng thư mục với trang hiện tại.
     // Có thể đặt 'http://localhost:5500/tao-de.html' khi chạy thử local.
     redirectTo: '',
