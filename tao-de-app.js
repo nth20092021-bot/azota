@@ -37,6 +37,8 @@
 
   var toastTimer = null;
   var copyPromptTimer = null;
+  var pendingImgIndex = -1;
+  var qImgInput = null;
   var els = {};
 
   function $(id) {
@@ -362,12 +364,119 @@
   // ---------------------------------------------------------------------------
   // Render preview
   // ---------------------------------------------------------------------------
+  var IMAGE_ICON_SVG =
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>' +
+      '<circle cx="8.5" cy="8.5" r="1.5"></circle>' +
+      '<polyline points="21 15 16 10 5 21"></polyline>' +
+    '</svg>';
+
+  function compressImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//i.test(file.type || '')) {
+        reject(new Error('Vui lòng chọn tệp hình ảnh (PNG, JPG, WebP...).'));
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        reject(new Error('Ảnh quá lớn (tối đa 10 MB).'));
+        return;
+      }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('Không đọc được ảnh.')); };
+      reader.onload = function () {
+        var src = String(reader.result || '');
+        var img = new Image();
+        img.onerror = function () { resolve(src); };
+        img.onload = function () {
+          try {
+            var maxSide = 1000;
+            var w = img.naturalWidth || img.width;
+            var h = img.naturalHeight || img.height;
+            if (!w || !h) { resolve(src); return; }
+            var scale = Math.min(1, maxSide / Math.max(w, h));
+            var tw = Math.max(1, Math.round(w * scale));
+            var th = Math.max(1, Math.round(h * scale));
+            var canvas = document.createElement('canvas');
+            canvas.width = tw;
+            canvas.height = th;
+            var ctx = canvas.getContext('2d');
+            if (!ctx) { resolve(src); return; }
+            var isPng = /image\/png/i.test(file.type || '') && file.size <= 350 * 1024;
+            if (!isPng) {
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, tw, th);
+            }
+            ctx.drawImage(img, 0, 0, tw, th);
+            var out = isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.82);
+            resolve(out && out.length < src.length * 1.15 ? out : src);
+          } catch (e) {
+            resolve(src);
+          }
+        };
+        img.src = src;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderQuestionImageHtml(q, index) {
+    if (!q || !q.image) return '';
+    return (
+      '<div class="builder-q-img-wrap">' +
+        '<img src="' + escapeHtml(q.image) + '" alt="Hình câu ' + (index + 1) + '" class="builder-q-img" />' +
+        '<button type="button" class="builder-q-img-del" data-action="del-img" data-q="' + index + '" title="Xóa ảnh" aria-label="Xóa ảnh câu ' + (index + 1) + '">✕</button>' +
+      '</div>'
+    );
+  }
+
+  function updateCardImage(index) {
+    var q = state.exam && state.exam.questions && state.exam.questions[index];
+    var card = els.previewList.querySelector('.builder-q[data-q-index="' + index + '"]');
+    if (!q || !card) return;
+    var slot = card.querySelector('.builder-q-img-slot');
+    if (slot) slot.innerHTML = renderQuestionImageHtml(q, index);
+    var imgBtn = card.querySelector('[data-action="add-img"]');
+    if (imgBtn) {
+      var hasImg = !!q.image;
+      imgBtn.classList.toggle('has-img', hasImg);
+      imgBtn.title = hasImg ? 'Đổi hình ảnh' : 'Thêm hình ảnh';
+      imgBtn.setAttribute('aria-label', (hasImg ? 'Đổi hình ảnh câu ' : 'Thêm hình ảnh câu ') + (index + 1));
+    }
+  }
+
+  function ensureQuestionImageInput() {
+    if (qImgInput) return qImgInput;
+    qImgInput = document.createElement('input');
+    qImgInput.type = 'file';
+    qImgInput.accept = 'image/*';
+    qImgInput.hidden = true;
+    qImgInput.id = 'builder-q-img-input';
+    document.body.appendChild(qImgInput);
+    qImgInput.addEventListener('change', function () {
+      var file = qImgInput.files && qImgInput.files[0];
+      var idx = pendingImgIndex;
+      qImgInput.value = '';
+      pendingImgIndex = -1;
+      if (!file || idx < 0 || !state.exam || !state.exam.questions[idx]) return;
+      compressImageFile(file).then(function (dataUrl) {
+        if (!state.exam || !state.exam.questions[idx]) return;
+        state.exam.questions[idx].image = dataUrl;
+        updateCardImage(idx);
+        showToast('Đã thêm ảnh cho Câu ' + (idx + 1) + '.', 'success');
+      }).catch(function (err) {
+        showToast(err && err.message ? err.message : 'Không thêm được ảnh.', 'error');
+      });
+    });
+    return qImgInput;
+  }
+
   function renderQuestionCard(q, index) {
     var type = q && q.type;
     var typeLabel = TYPE_LABELS[type] || 'Không xác định';
     var typeClass = TYPE_BADGES[type] || '';
     var complete = isAnswerComplete(q);
     var errs = structuralErrors(q);
+    var hasImg = !!(q && q.image);
     var html = [];
 
     html.push('<article class="builder-q" id="builder-q-' + index + '" data-q-index="' + index + '" tabindex="-1">');
@@ -376,7 +485,18 @@
     html.push('<span class="builder-q-num">Câu ' + (index + 1) + '</span>');
     html.push('<span class="builder-type-badge ' + typeClass + '">' + escapeHtml(typeLabel) + '</span>');
     html.push('</div>');
+    html.push('<div class="builder-q-head-right">');
+    html.push(
+      '<button type="button" class="builder-q-img-btn' + (hasImg ? ' has-img' : '') + '" ' +
+        'data-action="add-img" data-q="' + index + '" ' +
+        'title="' + (hasImg ? 'Đổi hình ảnh' : 'Thêm hình ảnh') + '" ' +
+        'aria-label="' + (hasImg ? 'Đổi hình ảnh câu ' : 'Thêm hình ảnh câu ') + (index + 1) + '">' +
+        '<span class="builder-q-img-plus" aria-hidden="true">+</span>' +
+        IMAGE_ICON_SVG +
+      '</button>'
+    );
     html.push('<span class="builder-q-state ' + (complete ? 'ok' : 'missing') + '">' + (complete ? '✓ Đủ' : 'Thiếu') + '</span>');
+    html.push('</div>');
     html.push('</div>');
 
     if (q && q.prompt) {
@@ -384,6 +504,7 @@
     } else if (q) {
       html.push('<div class="builder-q-prompt" style="color:var(--text-muted);">(Chưa có nội dung)</div>');
     }
+    html.push('<div class="builder-q-img-slot">' + renderQuestionImageHtml(q, index) + '</div>');
 
     if (type === 'mcq') {
       html.push('<div class="builder-opts">');
@@ -900,7 +1021,14 @@
       if (!q) return;
       var action = btn.getAttribute('data-action');
 
-      if (action === 'mcq') {
+      if (action === 'add-img') {
+        pendingImgIndex = index;
+        ensureQuestionImageInput().click();
+      } else if (action === 'del-img') {
+        delete q.image;
+        updateCardImage(index);
+        showToast('Đã xóa ảnh khỏi Câu ' + (index + 1) + '.', 'info');
+      } else if (action === 'mcq') {
         q.correct = btn.getAttribute('data-key');
         var card = btn.closest('.builder-q');
         if (card) {
