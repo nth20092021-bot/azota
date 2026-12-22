@@ -301,6 +301,7 @@
       '   - Đúng/Sai có đáp án rõ -> dùng [D] (Đúng) hoặc [S] (Sai). Không rõ -> dùng [M] cho mỗi ý.',
       '   - Trả lời ngắn có đáp án rõ -> ghi sau [DAPAN]. Không rõ -> để trống sau [DAPAN].',
       '4. Nếu đề có tiêu đề, ghi dòng đầu là: [TIEUDE] Tên đề',
+      '5. Xuất kết quả thành file Word (.docx) có nút tải về (mỗi thẻ nằm trên 1 dòng riêng trong file). Nếu bạn không tạo được file, hãy xuất trực tiếp các dòng thẻ dạng văn bản thuần.',
       '',
       'MẪU 3 DẠNG CÂU:',
       '',
