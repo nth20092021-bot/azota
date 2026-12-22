@@ -296,12 +296,16 @@
       'QUY TẮC:',
       '1. Giữ nguyên chữ, số liệu, đơn vị và thứ tự câu. Không bịa thêm câu.',
       '2. Mỗi thẻ nằm trên 1 dòng riêng. Không ghi "Câu 1:", "Câu 2:" sau thẻ.',
-      '3. KHÔNG đoán bừa, KHÔNG tự giải đề:',
-      '   - Trắc nghiệm có đáp án rõ -> đặt dấu * trước chữ cái đúng (ví dụ [*B]). Không rõ -> KHÔNG đặt dấu *.',
+      '3. CÁCH TÌM ĐÁP ÁN TRONG FILE GỐC (kiểm tra kỹ tất cả các kiểu đánh dấu sau):',
+      '   - Chữ in đậm, in nghiêng, gạch chân (kể cả chỉ đánh dấu riêng chữ cái "A.", "B.", "C.", "D." hoặc "a)", "b)").',
+      '   - Chữ màu khác (đỏ, xanh...), bôi màu nền (highlight vàng/xanh...), dấu * hoặc ✓.',
+      '   - Dòng "Đáp án:" dưới câu, bảng đáp án ở cuối đề, hoặc câu ghi chú chung (ví dụ: "Các phương án A và B là đúng và được in nghiêng").',
+      '4. KHÔNG đoán bừa, KHÔNG tự giải đề:',
+      '   - Trắc nghiệm có đáp án rõ -> đặt dấu * trước chữ cái đúng (ví dụ [*B]). Không có dấu hiệu nào ở mục 3 -> KHÔNG đặt dấu *.',
       '   - Đúng/Sai có đáp án rõ -> dùng [D] (Đúng) hoặc [S] (Sai). Không rõ -> dùng [M] cho mỗi ý.',
       '   - Trả lời ngắn có đáp án rõ -> ghi sau [DAPAN]. Không rõ -> để trống sau [DAPAN].',
-      '4. Nếu đề có tiêu đề, ghi dòng đầu là: [TIEUDE] Tên đề',
-      '5. Xuất kết quả thành file Word (.docx) có nút tải về (mỗi thẻ nằm trên 1 dòng riêng trong file). Nếu bạn không tạo được file, hãy xuất trực tiếp các dòng thẻ dạng văn bản thuần.',
+      '5. Nếu đề có tiêu đề, ghi dòng đầu là: [TIEUDE] Tên đề',
+      '6. Xuất kết quả thành file Word (.docx) có nút tải về (mỗi thẻ nằm trên 1 dòng riêng trong file). Nếu bạn không tạo được file, hãy xuất trực tiếp các dòng thẻ dạng văn bản thuần.',
       '',
       'MẪU 3 DẠNG CÂU:',
       '',
@@ -889,6 +893,27 @@
     const sections = Object.assign({}, DEFAULT_SECTIONS, options.sections || {});
     const issues = [];
     const { lines, imageCount } = htmlToDocLines(html);
+
+    // Nếu file .docx thực chất là văn bản thẻ do AI xuất ra ([CAU]/[DUNGSAI]/[TLN]...), đọc bằng parseTaggedText.
+    const taggedBlockCount = lines.reduce((acc, l) => {
+      const tg = readLineTag(l.text);
+      return acc + (tg && BLOCK_TAGS[tg.base] ? 1 : 0);
+    }, 0);
+    if (taggedBlockCount > 0) {
+      const taggedRes = parseTaggedText(lines.map((l) => l.text).join('\n'), options);
+      if (imageCount > 0) {
+        taggedRes.issues.push({
+          level: 'warning',
+          message: `Đã bỏ qua ${imageCount} hình ảnh trong file .docx (bản xem trước chỉ xử lý chữ). Hãy kiểm tra lại các câu có hình/bảng.`,
+          line: null,
+          block: null
+        });
+        taggedRes.warningCount = taggedRes.issues.filter((i) => i.level === 'warning').length;
+      }
+      taggedRes.source = 'docx-tags';
+      taggedRes.imageCount = imageCount;
+      return taggedRes;
+    }
 
     if (imageCount > 0) {
       issues.push({
