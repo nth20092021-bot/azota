@@ -291,55 +291,72 @@
   // ---------------------------------------------------------------------------
   function getPromptTemplate() {
     return [
-      'Bạn là trợ lý chuyển đề kiểm tra sang định dạng văn bản thẻ. Hãy đọc TOÀN BỘ đề trong tài liệu/văn bản tôi gửi và xuất lại tất cả câu hỏi theo đúng định dạng dưới đây.',
+      'Chuyển toàn bộ câu hỏi trong tài liệu dưới đây sang đúng mẫu thẻ. Chỉ trả về các dòng thẻ, không chào hỏi, không giải thích, không dùng dấu ``` hay **.',
       '',
-      'QUY TẮC BẮT BUỘC:',
-      '1. Chỉ xuất văn bản thuần gồm các dòng thẻ. Không xuất JSON, không bọc trong dấu ```, không thêm lời chào hay lời giải thích.',
-      '2. Mỗi thẻ nằm trên một dòng riêng, bắt đầu bằng dấu [ ... ]. Không dùng **, in đậm, gạch chân hay ký hiệu markdown.',
-      '3. Giữ nguyên nội dung câu hỏi, phương án, mệnh đề, số liệu, đơn vị; công thức viết dạng chữ thường (H2SO4, CO2, Fe3+...). Không tự bịa thêm câu.',
-      '4. Nếu đề có tiêu đề, ghi dòng đầu tiên: [TIEUDE] Tên đề.',
-      '5. Không bỏ sót câu nào; giữ đúng thứ tự câu trong đề.',
-      '6. Không đoán bừa, không tự giải đề: nếu câu nào không rõ đáp án trong tài liệu thì để trống (không đặt dấu * cho câu trắc nghiệm, không đoán [D]/[S], để trống sau [DAPAN]) để người dùng tự nhập.',
+      'QUY TẮC:',
+      '1. Giữ nguyên chữ, số liệu, đơn vị và thứ tự câu. Không bịa thêm câu.',
+      '2. Mỗi thẻ nằm trên 1 dòng riêng. Không ghi "Câu 1:", "Câu 2:" sau thẻ.',
+      '3. KHÔNG đoán bừa, KHÔNG tự giải đề:',
+      '   - Trắc nghiệm có đáp án rõ -> đặt dấu * trước chữ cái đúng (ví dụ [*B]). Không rõ -> KHÔNG đặt dấu *.',
+      '   - Đúng/Sai có đáp án rõ -> dùng [D] (Đúng) hoặc [S] (Sai). Không rõ -> dùng [M] cho mỗi ý.',
+      '   - Trả lời ngắn có đáp án rõ -> ghi sau [DAPAN]. Không rõ -> để trống sau [DAPAN].',
+      '4. Nếu đề có tiêu đề, ghi dòng đầu là: [TIEUDE] Tên đề',
       '',
-      'A. CÂU TRẮC NGHIỆM NHIỀU LỰA CHỌN (4 đáp án A, B, C, D):',
+      'MẪU 3 DẠNG CÂU:',
+      '',
+      '1) Trắc nghiệm (4 phương án A, B, C, D):',
       '[CAU] Nội dung câu hỏi',
       '[A] Phương án A',
-      '[*B] Phương án đúng (đặt dấu * ngay trước chữ cái của đáp án đúng)',
+      '[*B] Phương án đúng (bỏ dấu * nếu chưa rõ đáp án)',
       '[C] Phương án C',
       '[D] Phương án D',
-      '=> Luôn có đủ [A] [B] [C] [D] và đúng MỘT dấu * duy nhất.',
       '',
-      'B. CÂU TRẮC NGHIỆM ĐÚNG / SAI (mỗi câu thường có 4 mệnh đề a, b, c, d):',
-      '[DUNGSAI] Nội dung câu hỏi (hoặc đoạn tư liệu)',
-      '[D] Mệnh đề đúng (ghi [D] nếu mệnh đề đó ĐÚNG)',
-      '[S] Mệnh đề sai (ghi [S] nếu mệnh đề đó SAI)',
-      '[S] ...',
-      '[D] ...',
-      '=> Mỗi mệnh đề một dòng, giữ đủ 4 mệnh đề theo đúng thứ tự a, b, c, d. Không ghi "a)", "b)" hay chữ "Đúng/Sai" vào cuối mệnh đề.',
+      '2) Đúng / Sai (giữ đủ các ý theo thứ tự a, b, c, d; bỏ "a)", "b)" ở đầu ý):',
+      '[DUNGSAI] Nội dung câu hỏi',
+      '[D] Ý đúng',
+      '[S] Ý sai',
+      '[D] Ý đúng',
+      '[S] Ý sai',
+      '(Nếu chưa rõ Đúng hay Sai thì ghi [M] thay cho [D]/[S])',
       '',
-      'C. CÂU TRẢ LỜI NGẮN:',
+      '3) Trả lời ngắn:',
       '[TLN] Nội dung câu hỏi',
-      '[DAPAN] Đáp án ngắn gọn (chỉ một số hoặc một cụm từ ngắn)',
-      '=> Chỉ ghi đúng một đáp án.',
+      '[DAPAN] Đáp án ngắn (để trống nếu chưa rõ)',
       '',
-      'VÍ DỤ:',
+      'VÍ DỤ ĐỦ ĐÁP ÁN:',
       '[TIEUDE] Đề kiểm tra 15 phút - Hóa học',
-      '[CAU] Chất nào sau đây thuộc loại ester?',
+      '[CAU] Chất nào thuộc loại ester?',
       '[A] CH3COOH',
       '[*B] CH3COOC2H5',
       '[C] C2H5OH',
       '[D] CH3CHO',
       '',
-      '[DUNGSAI] Xét các phát biểu sau về nước:',
-      '[D] Nước tinh khiết sôi ở 100°C ở áp suất khí quyển tiêu chuẩn.',
-      '[S] Công thức hóa học của nước là H2O2.',
-      '[D] Nước được tạo bởi hai nguyên tố hydrogen và oxygen.',
+      '[DUNGSAI] Xét các phát biểu về nước:',
+      '[D] Nước tinh khiết sôi ở 100°C ở áp suất chuẩn.',
+      '[S] Công thức của nước là H2O2.',
+      '[D] Nước gồm hai nguyên tố H và O.',
       '[S] Nước không có khối lượng riêng.',
       '',
-      '[TLN] Ong mật có bộ nhiễm sắc thể 2n = 32, trứng không được thụ tinh nở thành ong đực. Ong đực có bao nhiêu nhiễm sắc thể?',
+      '[TLN] Ong đực có bao nhiêu NST nếu 2n = 32?',
       '[DAPAN] 16',
       '',
-      'Bây giờ hãy chuyển toàn bộ đề trong tài liệu tôi cung cấp sang đúng định dạng trên.'
+      'VÍ DỤ CHƯA CÓ ĐÁP ÁN:',
+      '[CAU] Thủ đô của Việt Nam là gì?',
+      '[A] Đà Nẵng',
+      '[B] Hà Nội',
+      '[C] Huế',
+      '[D] Cần Thơ',
+      '',
+      '[DUNGSAI] Xét các phát biểu sau:',
+      '[M] Ý a chưa rõ đáp án.',
+      '[M] Ý b chưa rõ đáp án.',
+      '[M] Ý c chưa rõ đáp án.',
+      '[M] Ý d chưa rõ đáp án.',
+      '',
+      '[TLN] 12 + 8 bằng bao nhiêu?',
+      '[DAPAN]',
+      '',
+      'Hãy bắt đầu chuyển tài liệu sau:'
     ].join('\n');
   }
 
@@ -536,6 +553,13 @@
 
       if (cur.type === 'true_false' && (TF_TRUE_TAGS[t] || TF_FALSE_TAGS[t])) {
         cur.statements.push({ text: squish(tag.rest), correct: !!TF_TRUE_TAGS[t] });
+        cur.lastField = 'statement';
+        continue;
+      }
+
+      // Cho phép mệnh đề Đúng/Sai chưa rõ đáp án: [M]/[Y]/[CHUARO] (không dùng [D] vì trùng Đúng)
+      if (cur.type === 'true_false' && (t === 'M' || t === 'Y' || t === 'CHUARO' || t === 'A' || t === 'B' || t === 'C')) {
+        cur.statements.push({ text: squish(tag.rest), correct: null });
         cur.lastField = 'statement';
         continue;
       }
