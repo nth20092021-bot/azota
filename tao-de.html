@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Tạo đề &amp; Chia sẻ link — Azotôm</title>
-  <meta name="description" content="Tạo đề trắc nghiệm từ file .docx, nhập đáp án trực tiếp và chia sẻ link làm bài cho học sinh." />
+  <title>Tạo đề — Azotôm</title>
+  <meta name="description" content="Tạo đề trắc nghiệm từ file .docx hoặc văn bản, nhập đáp án và chia sẻ link." />
   <link rel="icon" type="image/png" href="assets/favicon-azotom.png?v=20261214c" />
   <link rel="apple-touch-icon" href="assets/favicon-azotom.png?v=20261214c" />
   <script src="theme.js?v=20261214c"></script>
@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=20261221a" />
-  <link rel="stylesheet" href="tao-de.css?v=20261221b" />
+  <link rel="stylesheet" href="tao-de.css?v=20261222a" />
 </head>
 <body>
   <div class="builder-shell">
@@ -23,13 +23,9 @@
           <span class="azotom-wordmark">Azotôm</span>
         </a>
         <span class="builder-header-divider" aria-hidden="true"></span>
-        <div class="builder-title">
-          Tạo đề &amp; Chia sẻ link
-          <span class="builder-title-sub">Tải .docx · nhập đáp án · gửi link cho học sinh</span>
-        </div>
+        <span class="builder-title">Tạo đề</span>
       </div>
       <div class="builder-header-right">
-        <div class="builder-auth" id="builder-auth"></div>
         <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" title="Chuyển chế độ Sáng / Tối"></button>
       </div>
     </header>
@@ -39,69 +35,41 @@
 
       <section class="builder-step" id="builder-source-step">
         <div class="builder-step-head">
-          <div>
-            <div class="builder-step-title"><span class="builder-step-num">1</span> Tải đề lên</div>
-            <p class="builder-step-desc">
-              Tải file Word <strong>.docx</strong> (ưu tiên) hoặc dán văn bản đã chuyển bằng AI.
-              Hệ thống sẽ đọc câu hỏi và đáp án có sẵn trong file; đáp án thiếu sẽ được nhập ở bước 2.
-            </p>
-          </div>
-          <div class="builder-tabs" role="tablist" aria-label="Cách nhập đề">
-            <button type="button" class="builder-tab active" id="tab-docx" role="tab" aria-selected="true" aria-controls="panel-docx" data-tab="docx">📄 File .docx</button>
-            <button type="button" class="builder-tab" id="tab-ai" role="tab" aria-selected="false" aria-controls="panel-ai" data-tab="ai">✨ Văn bản AI</button>
-          </div>
+          <div class="builder-step-title"><span class="builder-step-num">1</span> Văn bản</div>
         </div>
 
-        <div class="builder-panel" id="panel-docx" role="tabpanel" aria-labelledby="tab-docx">
-          <label class="builder-dropzone" id="docx-dropzone" for="docx-file-input" tabindex="0">
-            <span class="builder-dropzone-icon" aria-hidden="true">📥</span>
+        <div class="builder-panel">
+          <div class="builder-field">
+            <label class="builder-field-label" for="ai-text-input">Nội dung đề</label>
+            <textarea id="ai-text-input" class="builder-textarea" spellcheck="false" placeholder="Dán văn bản đề vào đây..."></textarea>
+          </div>
+
+          <div class="builder-or-divider" aria-hidden="true"><span>hoặc</span></div>
+
+          <label class="builder-dropzone builder-dropzone-compact" id="docx-dropzone" for="docx-file-input" tabindex="0">
+            <span class="builder-dropzone-svg" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </span>
             <span class="builder-dropzone-title">Chọn file .docx hoặc kéo thả vào đây</span>
-            <span class="builder-dropzone-hint">Hỗ trợ câu Nhiều lựa chọn, Đúng – Sai và Trả lời ngắn. File chỉ được xử lý ngay trên trình duyệt của bạn.</span>
             <span class="builder-file-meta" id="docx-file-meta"></span>
           </label>
           <input type="file" id="docx-file-input" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
           <div class="builder-parse-status" id="docx-parse-status" role="status" aria-live="polite"></div>
-          <div class="builder-ai-row">
-            <button type="button" class="btn btn-outline btn-sm" id="ai-retry-btn" disabled>✨ Tách lại bằng AI</button>
-            <label class="builder-check" for="ai-auto-toggle">
-              <input type="checkbox" id="ai-auto-toggle" />
-              <span>Tự động dùng AI sau khi tải .docx</span>
-            </label>
+
+          <div class="builder-actions-row">
+            <button type="button" class="btn btn-primary" id="parse-ai-btn">Nhập đề</button>
+            <button type="button" class="btn btn-outline" id="copy-prompt-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copy-prompt-label">Sao chép prompt</span>
+            </button>
           </div>
-          <p class="builder-hint">
-            AI dùng khi cách đọc thường bỏ sót câu hoặc nhận sai loại câu. Cần đăng nhập Google.
-            Đáp án AI không chắc chắn sẽ để trống để bạn tự nhập ở bước 2.
-          </p>
-          <div class="builder-parse-status" id="ai-parse-status" role="status" aria-live="polite"></div>
-        </div>
-
-        <div class="builder-panel de-hidden" id="panel-ai" role="tabpanel" aria-labelledby="tab-ai">
-          <textarea id="ai-text-input" class="builder-textarea" spellcheck="false" placeholder="Dán văn bản theo mẫu thẻ&#10;[CAU] Nội dung câu hỏi&#10;[A] Phương án A&#10;[*B] Phương án đúng&#10;[C] Phương án C&#10;[D] Phương án D&#10;..."></textarea>
-          <div class="builder-ai-actions">
-            <button type="button" class="btn btn-primary" id="parse-ai-btn">Phân tích văn bản</button>
-            <button type="button" class="btn btn-outline" id="parse-ai-text-ai-btn">✨ Tách văn bản thô bằng AI</button>
-            <button type="button" class="btn btn-outline" id="copy-prompt-btn">📋 Sao chép prompt mẫu cho AI</button>
-            <span class="builder-hint"><strong>Phân tích văn bản</strong> dùng cho văn bản đã ở đúng định dạng thẻ; nút <strong>AI</strong> dùng cho văn bản thô (cần đăng nhập).</span>
-          </div>
-          <div class="builder-parse-status" id="ai-text-parse-status" role="status" aria-live="polite"></div>
-          <details class="builder-issues">
-            <summary>Xem nhanh mẫu định dạng thẻ</summary>
-            <pre class="builder-code">[TIEUDE] Tên đề
-[CAU] Nội dung câu hỏi trắc nghiệm
-[A] Phương án A
-[*B] Phương án đúng
-[C] Phương án C
-[D] Phương án D
-
-[DUNGSAI] Đọc đoạn tư liệu và xác định Đúng/Sai:
-[a] Mệnh đề a
-[D] Mệnh đề a đúng
-[b] Mệnh đề b
-[S] Mệnh đề b sai
-
-[TLN] Câu hỏi trả lời ngắn
-[DAPAN] Đáp án</pre>
-          </details>
         </div>
 
         <div id="parse-feedback"></div>
@@ -114,23 +82,17 @@
 
       <section class="builder-step de-hidden" id="builder-preview-step">
         <div class="builder-step-head">
-          <div>
-            <div class="builder-step-title"><span class="builder-step-num">2</span> Kiểm tra &amp; nhập đáp án</div>
-            <p class="builder-step-desc">
-              Bấm trực tiếp vào đáp án đúng. Với câu Đúng – Sai, chọn <strong>Đúng/Sai cho từng ý a, b, c, d</strong>.
-              Câu trả lời ngắn nhập đáp án vào ô bên dưới.
-            </p>
-          </div>
+          <div class="builder-step-title"><span class="builder-step-num">2</span> Kiểm tra &amp; đáp án</div>
           <button type="button" class="btn btn-outline btn-sm" id="reset-builder-btn">↺ Tạo đề mới</button>
         </div>
 
         <div class="builder-preview-toolbar">
           <div class="builder-field">
             <label for="exam-title-input">Tên đề</label>
-            <input id="exam-title-input" class="builder-input" type="text" maxlength="200" placeholder="Ví dụ: Đề ôn tập Hóa học 12 — HK1" />
+            <input id="exam-title-input" class="builder-input" type="text" maxlength="200" placeholder="Tên đề" />
           </div>
           <div class="builder-field builder-field-sm">
-            <label for="exam-time-input">Thời gian (phút, trống = không giới hạn)</label>
+            <label for="exam-time-input">Thời gian (phút)</label>
             <input id="exam-time-input" class="builder-input" type="number" min="1" max="600" inputmode="numeric" placeholder="Không giới hạn" />
           </div>
         </div>
@@ -151,10 +113,7 @@
 
       <section class="builder-step" id="builder-mine-step">
         <div class="builder-step-head">
-          <div>
-            <div class="builder-step-title"><span class="builder-step-num">3</span> Đề của tôi</div>
-            <p class="builder-step-desc">Các đề đã xuất bản bằng tài khoản Google của bạn. Có thể copy link, sửa hoặc xóa.</p>
-          </div>
+          <div class="builder-step-title"><span class="builder-step-num">3</span> Đề của tôi</div>
           <button type="button" class="btn btn-outline btn-sm" id="refresh-exams-btn">↻ Tải lại</button>
         </div>
         <div id="builder-mine-body"></div>
@@ -174,7 +133,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <script src="custom-builder.js?v=20261221b"></script>
-  <script src="supabase-client.js?v=20261221c"></script>
-  <script src="tao-de-app.js?v=20261221b"></script>
+  <script src="supabase-client.js?v=20261222a"></script>
+  <script src="tao-de-app.js?v=20261222a"></script>
 </body>
 </html>

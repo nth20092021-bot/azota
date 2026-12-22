@@ -270,7 +270,6 @@
   async function saveExam(exam, options) {
     const c = getClient();
     const cfg = readConfig();
-    await requireUser();
     const payload = buildExamPayload(exam, options);
     const { data, error } = await c
       .from(cfg.examsTable)
@@ -285,7 +284,6 @@
     if (!isUuid(id)) throw new Error('Mã đề không hợp lệ.');
     const c = getClient();
     const cfg = readConfig();
-    await requireUser();
     const payload = buildExamPayload(exam, options);
     const { data, error } = await c
       .from(cfg.examsTable)
@@ -301,7 +299,6 @@
     if (!isUuid(id)) throw new Error('Mã đề không hợp lệ.');
     const c = getClient();
     const cfg = readConfig();
-    await requireUser();
     const { data, error } = await c
       .from(cfg.examsTable)
       .delete()
