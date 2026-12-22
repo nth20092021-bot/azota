@@ -412,7 +412,7 @@ body.has-builder-bar .builder-main {
 
 .builder-textarea {
   width: 100%;
-  min-height: 170px;
+  min-height: 290px;
   resize: vertical;
   border: 1px solid var(--border-strong);
   border-radius: 10px;
