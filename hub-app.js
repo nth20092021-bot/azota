@@ -7,7 +7,8 @@
     hoa: 'hoa.html',
     cn: 'cn.html',
     lsck1: 'cuoi-ky-1.html',
-    ktplck1: 'cuoi-ky-1.html'
+    ktplck1: 'cuoi-ky-1.html',
+    cnck1: 'cuoi-ky-1.html'
   };
   const SUBJECT_PAGE_TITLES = {
     su: 'Ôn tập Trắc nghiệm Lịch sử 12',
@@ -16,7 +17,8 @@
     hoa: 'Ôn tập Trắc nghiệm Hóa học 12',
     cn: 'Ôn tập Trắc nghiệm Công nghệ 12',
     lsck1: 'Đề cương ôn thi cuối kỳ I — Lịch sử 12',
-    ktplck1: 'Đề cương kiểm tra cuối kì I — GD Kinh tế & Pháp luật 12'
+    ktplck1: 'Đề cương kiểm tra cuối kì I — GD Kinh tế & Pháp luật 12',
+    cnck1: 'Đề cương ôn thi cuối kỳ I — Công nghệ 12'
   };
   const GUIDE_CATALOG = {
     su: [
@@ -59,6 +61,9 @@
     ktplck1: [
       { num: 1, file: 'ktpl-ck1-dapan-phan1.html', label: 'Phần I (Đáp án)', desc: 'Trắc nghiệm nhiều phương án lựa chọn · 51 câu có giải thích', total: 51 },
       { num: 2, file: 'ktpl-ck1-dapan-phan2.html', label: 'Phần II (Đáp án)', desc: 'Trắc nghiệm Đúng – Sai · 8 câu (32 ý) có giải thích', total: 8 }
+    ],
+    cnck1: [
+      { num: 0, file: 'cn-ck1-dapan.html', label: 'Tổng hợp (Đáp án)', desc: 'Đầy đủ 87 câu: 67 Nhiều lựa chọn · 20 Đúng – Sai (có lọc & tự nhẩm)', total: 87, fullWidth: true }
     ]
   };
 
