@@ -833,6 +833,40 @@
     return { title: title, questions: state.exam.questions };
   }
 
+  function buildDirectShareUrl(examPayload, timeValue) {
+    var CB = window.CustomBuilder;
+    if (!CB || typeof CB.encodeSharePayload !== 'function') {
+      return Promise.reject(new Error('Không tải được trình tạo link trực tiếp.'));
+    }
+    return CB.encodeSharePayload(examPayload, { timeLimit: timeValue || null }).then(function (token) {
+      return new URL('de.html', window.location.href).href + '#d=' + token;
+    });
+  }
+
+  function finishPublish(id, shareUrl, examPayload, timeValue, storedPayload) {
+    state.saving = false;
+    state.editingId = id;
+    state.published = { id: id, url: shareUrl, isLong: shareUrl.length > 32000 };
+    upsertLocalExam({
+      id: id,
+      title: examPayload.title,
+      timeLimit: timeValue ? Number(timeValue) : null,
+      questionCount: examPayload.questions.length,
+      updatedAt: new Date().toISOString(),
+      shareUrl: shareUrl,
+      payload: storedPayload || null
+    });
+    setPublishMessage('', 'info');
+    updateCompletenessUI();
+    renderPublishResult();
+    renderMineBody();
+    showToast('Đã tạo link chia sẻ.', 'success');
+    setTimeout(function () {
+      var result = document.getElementById('builder-publish-result');
+      if (result) result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
+  }
+
   function handlePublish() {
     if (state.saving) return;
 
@@ -855,48 +889,38 @@
     els.publishAlert.innerHTML = '';
     syncMissingHighlights(info);
 
-    if (!state.configured || !window.AzotaSupabase) {
-      setPublishMessage('Chưa cấu hình Supabase để tạo link chia sẻ.', 'warn');
-      return;
-    }
-
     var examPayload = buildCurrentExam();
     var timeValue = els.timeInput.value.trim();
     state.saving = true;
     updatePublishButton();
-    setPublishMessage('Đang lưu đề...', 'info');
+    setPublishMessage('Đang tạo link chia sẻ...', 'info');
 
-    var request = state.editingId
-      ? window.AzotaSupabase.updateExam(state.editingId, examPayload, { timeLimit: timeValue || null })
-      : window.AzotaSupabase.saveExam(examPayload, { timeLimit: timeValue || null });
+    var canUseSupabase = state.configured && window.AzotaSupabase &&
+      (!state.editingId || window.AzotaSupabase.isUuid(state.editingId));
 
-    request.then(function (saved) {
-      state.saving = false;
-      state.editingId = saved && saved.id ? saved.id : state.editingId;
-      var shareUrl = window.AzotaSupabase.getShareUrl(state.editingId, 'de.html');
-      state.published = { id: state.editingId, url: shareUrl };
-      upsertLocalExam({
-        id: state.editingId,
-        title: (saved && saved.title) || examPayload.title,
-        timeLimit: (saved && saved.timeLimit) || (timeValue ? Number(timeValue) : null),
-        questionCount: examPayload.questions.length,
-        updatedAt: (saved && saved.updatedAt) || new Date().toISOString()
+    var remotePromise = canUseSupabase
+      ? (state.editingId
+        ? window.AzotaSupabase.updateExam(state.editingId, examPayload, { timeLimit: timeValue || null })
+        : window.AzotaSupabase.saveExam(examPayload, { timeLimit: timeValue || null }))
+      : Promise.reject(new Error('local-only'));
+
+    remotePromise.then(function (saved) {
+      var savedId = saved && saved.id ? saved.id : state.editingId;
+      var shareUrl = window.AzotaSupabase.getShareUrl(savedId, 'de.html');
+      finishPublish(savedId, shareUrl, examPayload, timeValue, null);
+    }).catch(function () {
+      buildDirectShareUrl(examPayload, timeValue).then(function (directUrl) {
+        var localId = (state.editingId && state.editingId.indexOf('local-') === 0)
+          ? state.editingId
+          : ('local-' + Date.now().toString(36));
+        finishPublish(localId, directUrl, examPayload, timeValue, examPayload);
+      }).catch(function (err) {
+        state.saving = false;
+        updateCompletenessUI();
+        setPublishMessage('Xuất bản thất bại: ' + escapeHtml(err && err.message ? err.message : String(err)), 'error');
+        els.publishAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('Xuất bản thất bại.', 'error');
       });
-      setPublishMessage('', 'info');
-      updateCompletenessUI();
-      renderPublishResult();
-      renderMineBody();
-      showToast('Đã xuất bản đề.', 'success');
-      setTimeout(function () {
-        var result = document.getElementById('builder-publish-result');
-        if (result) result.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 50);
-    }).catch(function (err) {
-      state.saving = false;
-      updateCompletenessUI();
-      setPublishMessage('Xuất bản thất bại: ' + escapeHtml(err && err.message ? err.message : String(err)), 'error');
-      els.publishAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      showToast('Xuất bản thất bại.', 'error');
     });
   }
 
@@ -906,14 +930,18 @@
       return;
     }
     var url = state.published.url;
+    var longNote = state.published.isLong
+      ? '<p class="builder-step-desc" style="margin-top:8px;color:var(--warn);">Link hơi dài do có ảnh đính kèm; nếu gửi qua app chat bị cắt, hãy chạy <code>supabase-setup.sql</code> để rút ngắn link.</p>'
+      : '';
     els.publishResult.innerHTML =
       '<div class="builder-result" id="builder-publish-result">' +
-        '<h3>Đã xuất bản</h3>' +
+        '<h3>Đã tạo link làm bài</h3>' +
         '<div class="builder-link-row">' +
           '<input id="share-url-input" class="builder-link-input" type="text" readonly value="' + escapeHtml(url) + '" aria-label="Link đề đã xuất bản" />' +
           '<button type="button" class="btn btn-primary" id="copy-share-btn">Sao chép link</button>' +
           '<a class="btn btn-outline" id="open-share-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Mở làm thử</a>' +
         '</div>' +
+        longNote +
       '</div>';
 
     var copyBtn = document.getElementById('copy-share-btn');
@@ -968,8 +996,9 @@
   }
 
   function handleCopyExam(id, btn) {
-    if (!window.AzotaSupabase) return;
-    var url = window.AzotaSupabase.getShareUrl(id, 'de.html');
+    var local = state.exams.filter(function (x) { return x && x.id === id; })[0];
+    var url = (local && local.shareUrl) || (window.AzotaSupabase && window.AzotaSupabase.getShareUrl(id, 'de.html'));
+    if (!url) return;
     copyText(url).then(function (ok) {
       if (ok && btn) {
         btn.textContent = '✓ Đã sao chép';
@@ -981,6 +1010,19 @@
   }
 
   function handleEditExam(id) {
+    var local = state.exams.filter(function (x) { return x && x.id === id; })[0];
+    if (local && local.payload && Array.isArray(local.payload.questions) && local.payload.questions.length) {
+      applyParsedExam({
+        title: local.payload.title || local.title,
+        questions: local.payload.questions,
+        issues: []
+      }, {
+        editingId: local.id,
+        timeLimit: local.timeLimit || '',
+        sourceLabel: 'đề đã lưu'
+      });
+      return;
+    }
     if (!window.AzotaSupabase) return;
     window.AzotaSupabase.loadExam(id).then(function (loaded) {
       if (!loaded || !Array.isArray(loaded.questions) || !loaded.questions.length) {

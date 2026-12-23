@@ -1367,6 +1367,142 @@
     };
   }
 
+  function bytesToBase64Url(bytes) {
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base64UrlToBytes(str) {
+    const b64 = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+    const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+    const bin = atob(b64 + pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function compressBytes(u8) {
+    if (typeof CompressionStream === 'undefined') return { mode: 'b', bytes: u8 };
+    const cs = new CompressionStream('deflate-raw');
+    const writer = cs.writable.getWriter();
+    writer.write(u8);
+    writer.close();
+    const buf = await new Response(cs.readable).arrayBuffer();
+    return { mode: 'z', bytes: new Uint8Array(buf) };
+  }
+
+  async function decompressBytes(u8) {
+    if (typeof DecompressionStream === 'undefined') {
+      throw new Error('Trình duyệt không hỗ trợ giải nén link này.');
+    }
+    const ds = new DecompressionStream('deflate-raw');
+    const writer = ds.writable.getWriter();
+    writer.write(u8);
+    writer.close();
+    const buf = await new Response(ds.readable).arrayBuffer();
+    return new Uint8Array(buf);
+  }
+
+  function compactSharePayload(exam, options) {
+    options = options || {};
+    const payload = toExamPayload(exam, options);
+    const q = payload.questions.map((item) => {
+      const extra = {};
+      if (item.image) extra.i = item.image;
+      if (item.passage) extra.p = item.passage;
+      if (item.note) extra.n = item.note;
+      const hasExtra = Object.keys(extra).length > 0;
+      if (item.type === 'mcq') {
+        const arr = ['m', item.prompt, item.options.map((o) => o.text), item.correct];
+        if (hasExtra) arr.push(extra);
+        return arr;
+      }
+      if (item.type === 'true_false') {
+        const arr = ['tf', item.prompt, item.statements.map((s) => [s.text, !!s.correct])];
+        if (hasExtra) arr.push(extra);
+        return arr;
+      }
+      const arr = ['sa', item.prompt, item.correct];
+      if (hasExtra) arr.push(extra);
+      return arr;
+    });
+    const out = { t: payload.title, q };
+    if (payload.time_limit) out.l = payload.time_limit;
+    return out;
+  }
+
+  function expandSharePayload(raw) {
+    if (!raw || !Array.isArray(raw.q) || !raw.q.length) {
+      throw new Error('Dữ liệu link đề không hợp lệ.');
+    }
+    const questions = raw.q.map((item, idx) => {
+      const kind = item[0];
+      let q;
+      let extra;
+      if (kind === 'm') {
+        const opts = Array.isArray(item[2]) ? item[2] : [];
+        q = {
+          type: 'mcq',
+          prompt: item[1] || '',
+          options: ['A', 'B', 'C', 'D'].map((k, i) => ({ key: k, text: opts[i] || '' })),
+          correct: item[3] || ''
+        };
+        extra = item[4];
+      } else if (kind === 'tf') {
+        const sts = Array.isArray(item[2]) ? item[2] : [];
+        q = {
+          type: 'true_false',
+          prompt: item[1] || '',
+          statements: sts.map((s, i) => ({ key: keyForIndex(i), text: s[0] || '', correct: !!s[1] }))
+        };
+        extra = item[3];
+      } else {
+        q = {
+          type: 'short_answer',
+          prompt: item[1] || '',
+          correct: item[2] || ''
+        };
+        extra = item[3];
+      }
+      if (extra && typeof extra === 'object') {
+        if (extra.i) q.image = extra.i;
+        if (extra.p) q.passage = extra.p;
+        if (extra.n) q.note = extra.n;
+      }
+      return sanitizeQuestion(q, idx);
+    });
+    return {
+      id: 'shared',
+      title: squish(raw.t || 'Đề tự tạo'),
+      timeLimit: raw.l ? Number(raw.l) : null,
+      questions
+    };
+  }
+
+  async function encodeSharePayload(exam, options) {
+    const compact = compactSharePayload(exam, options);
+    const json = JSON.stringify(compact);
+    const bytes = new TextEncoder().encode(json);
+    const res = await compressBytes(bytes);
+    return res.mode + '.' + bytesToBase64Url(res.bytes);
+  }
+
+  async function decodeSharePayload(token) {
+    const rawStr = String(token || '').trim();
+    const dot = rawStr.indexOf('.');
+    if (dot === -1) throw new Error('Mã link đề không đúng định dạng.');
+    const mode = rawStr.slice(0, dot);
+    const body = rawStr.slice(dot + 1);
+    const bytes = base64UrlToBytes(body);
+    const plain = mode === 'z' ? await decompressBytes(bytes) : bytes;
+    const json = new TextDecoder().decode(plain);
+    return expandSharePayload(JSON.parse(json));
+  }
+
   const api = {
     VERSION,
     DEFAULT_SECTIONS,
@@ -1383,7 +1519,9 @@
     getValidQuestions,
     createEmptyQuestion,
     toExamPayload,
-    toSubject
+    toSubject,
+    encodeSharePayload,
+    decodeSharePayload
   };
 
   global.CustomBuilder = api;

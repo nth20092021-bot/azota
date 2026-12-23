@@ -62,22 +62,113 @@
     }
   }
 
+  function startLoadedExam(exam, refId, fileRef) {
+    var CB = window.CustomBuilder;
+    if (!exam) {
+      showError(
+        'Không tìm thấy đề',
+        'Link có thể đã bị xóa hoặc không tồn tại. Hãy kiểm tra lại link hoặc liên hệ người tạo đề.',
+        { create: true }
+      );
+      return;
+    }
+
+    var questions = Array.isArray(exam.questions) ? exam.questions : [];
+    if (!questions.length) {
+      showError(
+        'Đề chưa có câu hỏi',
+        'Đề này chưa có câu hỏi hợp lệ để làm bài.',
+        { create: true }
+      );
+      return;
+    }
+
+    var subject;
+    try {
+      subject = CB.toSubject(exam, {
+        id: exam.id || refId,
+        subjectKey: 'custom',
+        title: exam.title,
+        name: 'Đề tự tạo',
+        shortLabel: 'Đề tự tạo',
+        badge: 'ĐT',
+        homeUrl: 'index.html',
+        dataRevision: exam.updatedAt || 1,
+        keepQuestionOrder: true,
+        file: fileRef
+      });
+    } catch (err) {
+      showError(
+        'Đề bị lỗi dữ liệu',
+        escapeHtml(err && err.message ? err.message : 'Không thể chuyển đề sang dạng làm bài.'),
+        { create: true }
+      );
+      return;
+    }
+
+    var examTitle = exam.title || 'Đề tự tạo';
+    if (subject.parts && subject.parts['1']) {
+      subject.parts['1'].navLabel = examTitle;
+    }
+
+    window.QUIZ_SUBJECTS = window.QUIZ_SUBJECTS || {};
+    window.QUIZ_SUBJECTS.custom = subject;
+
+    document.title = examTitle + ' — Azotôm';
+    if (modalTitle) modalTitle.textContent = 'Danh sách câu hỏi · ' + examTitle;
+
+    if (stateWrap) stateWrap.classList.add('de-hidden');
+    if (quizContent) quizContent.classList.remove('de-hidden');
+    if (bottombar) bottombar.classList.remove('de-hidden');
+
+    try {
+      if (typeof window.initQuizPage !== 'function') {
+        throw new Error('Không tải được quiz-app.js.');
+      }
+      window.initQuizPage(1, 'custom');
+    } catch (err) {
+      showError(
+        'Không khởi tạo được bài làm',
+        escapeHtml(err && err.message ? err.message : String(err)),
+        { retry: true }
+      );
+    }
+  }
+
   function boot() {
     showLoading();
+
+    var CB = window.CustomBuilder;
+    var hash = window.location.hash || '';
+    if (hash.indexOf('#d=') === 0) {
+      if (!CB || typeof CB.decodeSharePayload !== 'function') {
+        showError('Thiếu thư viện cần thiết', 'Không tải được <code>custom-builder.js</code>. Hãy tải lại trang.', { retry: true });
+        return;
+      }
+      CB.decodeSharePayload(hash.slice(3)).then(function (exam) {
+        startLoadedExam(exam, 'shared', 'de.html' + hash);
+      }).catch(function (err) {
+        showError(
+          'Link đề không hợp lệ',
+          escapeHtml(err && err.message ? err.message : 'Không đọc được dữ liệu từ link chia sẻ.'),
+          { create: true }
+        );
+      });
+      return;
+    }
 
     var params = new URLSearchParams(window.location.search);
     var id = (params.get('id') || '').trim();
     if (!id) {
       showError(
         'Thiếu mã đề',
-        'Link cần có tham số <code>?id=...</code>. Hãy kiểm tra lại link bạn được chia sẻ hoặc liên hệ người tạo đề.',
+        'Link cần có dữ liệu đề hợp lệ. Hãy kiểm tra lại link bạn được chia sẻ hoặc liên hệ người tạo đề.',
         { create: true }
       );
       return;
     }
 
     var SB = window.AzotaSupabase;
-    var CB = window.CustomBuilder;
     if (!SB || !CB) {
       showError(
         'Thiếu thư viện cần thiết',
@@ -99,83 +190,14 @@
     if (!SB.isConfigured()) {
       showError(
         'Chưa cấu hình Supabase',
-        'Trang làm bài cần kết nối Supabase để tải đề. Quản trị viên hãy điền <code>url</code> và <code>anonKey</code> trong <code>supabase-client.js</code> ' +
-        '(xem <a href="HUONG-DAN-SUPABASE.md" target="_blank" rel="noopener">HUONG-DAN-SUPABASE.md</a>).',
-        {}
+        'Trang làm bài cần kết nối Supabase để tải đề.',
+        { create: true }
       );
       return;
     }
 
     SB.loadExam(id).then(function (exam) {
-      if (!exam) {
-        showError(
-          'Không tìm thấy đề',
-          'Link có thể đã bị xóa hoặc không tồn tại. Hãy kiểm tra lại link hoặc liên hệ người tạo đề.',
-          { create: true }
-        );
-        return;
-      }
-
-      var questions = Array.isArray(exam.questions) ? exam.questions : [];
-      if (!questions.length) {
-        showError(
-          'Đề chưa có câu hỏi',
-          'Đề này chưa có câu hỏi hợp lệ để làm bài.',
-          { create: true }
-        );
-        return;
-      }
-
-      var subject;
-      try {
-        subject = CB.toSubject(exam, {
-          id: exam.id || id,
-          subjectKey: 'custom',
-          title: exam.title,
-          name: 'Đề tự tạo',
-          shortLabel: 'Đề tự tạo',
-          badge: 'ĐT',
-          homeUrl: 'index.html',
-          dataRevision: exam.updatedAt || 1,
-          keepQuestionOrder: true,
-          file: 'de.html?id=' + encodeURIComponent(id)
-        });
-      } catch (err) {
-        showError(
-          'Đề bị lỗi dữ liệu',
-          escapeHtml(err && err.message ? err.message : 'Không thể chuyển đề sang dạng làm bài.'),
-          { create: true }
-        );
-        return;
-      }
-
-      var examTitle = exam.title || 'Đề tự tạo';
-      if (subject.parts && subject.parts['1']) {
-        subject.parts['1'].navLabel = examTitle;
-      }
-
-      window.QUIZ_SUBJECTS = window.QUIZ_SUBJECTS || {};
-      window.QUIZ_SUBJECTS.custom = subject;
-
-      document.title = examTitle + ' — Azotôm';
-      if (modalTitle) modalTitle.textContent = 'Danh sách câu hỏi · ' + examTitle;
-
-      if (stateWrap) stateWrap.classList.add('de-hidden');
-      if (quizContent) quizContent.classList.remove('de-hidden');
-      if (bottombar) bottombar.classList.remove('de-hidden');
-
-      try {
-        if (typeof window.initQuizPage !== 'function') {
-          throw new Error('Không tải được quiz-app.js.');
-        }
-        window.initQuizPage(1, 'custom');
-      } catch (err) {
-        showError(
-          'Không khởi tạo được bài làm',
-          escapeHtml(err && err.message ? err.message : String(err)),
-          { retry: true }
-        );
-      }
+      startLoadedExam(exam, id, 'de.html?id=' + encodeURIComponent(id));
     }).catch(function (err) {
       showError(
         'Không tải được đề',
