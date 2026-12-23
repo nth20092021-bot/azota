@@ -1142,19 +1142,19 @@
       });
     });
 
-    if (els.openChatGptBtn) {
-      els.openChatGptBtn.addEventListener('click', function () {
+    if (els.openGeminiBtn) {
+      els.openGeminiBtn.addEventListener('click', function () {
         if (window.CustomBuilder && typeof window.CustomBuilder.getPromptTemplate === 'function') {
           copyText(window.CustomBuilder.getPromptTemplate());
         }
-        showToast('Đã sao chép prompt — đang mở ChatGPT...', 'success');
+        showToast('Đã sao chép prompt — đang mở Gemini...', 'success');
         var ua = navigator.userAgent || '';
         if (/Android/i.test(ua)) {
-          window.location.href = 'intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com%2F;end';
+          window.location.href = 'intent://gemini.google.com/app#Intent;scheme=https;package=com.google.android.apps.bard;S.browser_fallback_url=https%3A%2F%2Fgemini.google.com%2Fapp;end';
         } else if (/iPhone|iPad|iPod/i.test(ua)) {
-          window.location.href = 'https://chatgpt.com/';
+          window.location.href = 'https://gemini.google.com/app';
         } else {
-          window.open('https://chatgpt.com/', '_blank', 'noopener');
+          window.open('https://gemini.google.com/app', '_blank', 'noopener');
         }
       });
     }
@@ -1324,7 +1324,7 @@
       parseAiBtn: $('parse-ai-btn'),
       copyPromptBtn: $('copy-prompt-btn'),
       copyPromptLabel: $('copy-prompt-label'),
-      openChatGptBtn: $('open-chatgpt-btn'),
+      openGeminiBtn: $('open-gemini-btn'),
       parseFeedback: $('parse-feedback'),
       parseIssuesWrap: $('parse-issues-wrap'),
       parseIssuesSummary: $('parse-issues-summary'),
