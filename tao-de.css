@@ -856,6 +856,17 @@ body.has-builder-bar .builder-main {
   border-color: var(--warn-border);
 }
 
+.builder-chip.is-jump {
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.builder-chip.is-jump:hover {
+  filter: brightness(0.96);
+  transform: translateY(-1px);
+}
+
 /* ==================== QUESTION CARDS ==================== */
 .builder-preview-list {
   display: flex;

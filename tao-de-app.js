@@ -302,7 +302,11 @@
     });
     var missingImgCount = (state.exam && Array.isArray(state.exam.questions) ? state.exam.questions : []).filter(hasMissingImageTag).length;
     if (missingImgCount > 0) {
-      chips.push('<span class="builder-chip is-warn">Thiếu ảnh: ' + missingImgCount + '</span>');
+      chips.push(
+        '<button type="button" class="builder-chip is-warn is-jump" data-action="jump-missing-img" title="Nhấn để chuyển tới câu thiếu ảnh">' +
+          '⚠ Thiếu ảnh: ' + missingImgCount + ' · Đi tới →' +
+        '</button>'
+      );
     }
     els.typeChips.innerHTML = chips.join('');
 
@@ -745,7 +749,8 @@
       var missingImgTotal = questions.filter(hasMissingImageTag).length;
       var msg = 'Đã nhận <strong>' + questions.length + ' câu</strong>.';
       if (missingImgTotal > 0) {
-        msg = 'Đã nhận <strong>' + questions.length + ' câu</strong> (<strong>' + missingImgTotal + ' câu thiếu ảnh</strong> — bấm <strong>+</strong> để thêm ảnh hoặc nhập văn bản).';
+        msg = 'Đã nhận <strong>' + questions.length + ' câu</strong> (<strong>' + missingImgTotal + ' câu thiếu ảnh</strong>) ' +
+          '<button type="button" class="btn btn-soft btn-sm" data-action="jump-missing-img">Đi tới câu thiếu ảnh →</button>';
       }
       showParseFeedback(msg, missingImgTotal > 0 ? 'warn' : 'success');
       els.previewStep.classList.remove('de-hidden');
@@ -1111,6 +1116,40 @@
         }
       });
     }
+
+    var lastMissingImgJump = -1;
+    function jumpToMissingImage() {
+      if (!state.exam || !Array.isArray(state.exam.questions)) return;
+      var indices = [];
+      state.exam.questions.forEach(function (q, idx) {
+        if (hasMissingImageTag(q)) indices.push(idx);
+      });
+      if (!indices.length) {
+        showToast('Không còn câu nào thiếu ảnh.', 'success');
+        return;
+      }
+      var nextIdx = indices.find(function (idx) { return idx > lastMissingImgJump; });
+      if (nextIdx === undefined) nextIdx = indices[0];
+      lastMissingImgJump = nextIdx;
+      var card = els.previewList.querySelector('.builder-q[data-q-index="' + nextIdx + '"]');
+      if (!card) return;
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.add('is-focus-target');
+      setTimeout(function () { card.classList.remove('is-focus-target'); }, 1400);
+      var addBtn = card.querySelector('.builder-missing-img-box [data-action="add-img"]') || card.querySelector('[data-action="add-img"]');
+      if (addBtn) {
+        try { addBtn.focus({ preventScroll: true }); } catch (e) { try { addBtn.focus(); } catch (e2) {} }
+      }
+    }
+
+    [els.typeChips, els.parseFeedback].forEach(function (container) {
+      if (!container) return;
+      container.addEventListener('click', function (e) {
+        if (e.target.closest('[data-action="jump-missing-img"]')) {
+          jumpToMissingImage();
+        }
+      });
+    });
 
     els.previewList.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-action]');
