@@ -1095,6 +1095,23 @@
       });
     });
 
+    if (els.openChatGptBtn) {
+      els.openChatGptBtn.addEventListener('click', function () {
+        if (window.CustomBuilder && typeof window.CustomBuilder.getPromptTemplate === 'function') {
+          copyText(window.CustomBuilder.getPromptTemplate());
+        }
+        showToast('Đã sao chép prompt — đang mở ChatGPT...', 'success');
+        var ua = navigator.userAgent || '';
+        if (/Android/i.test(ua)) {
+          window.location.href = 'intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com%2F;end';
+        } else if (/iPhone|iPad|iPod/i.test(ua)) {
+          window.location.href = 'https://chatgpt.com/';
+        } else {
+          window.open('https://chatgpt.com/', '_blank', 'noopener');
+        }
+      });
+    }
+
     els.previewList.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-action]');
       if (!btn || !state.exam) return;
@@ -1226,6 +1243,7 @@
       parseAiBtn: $('parse-ai-btn'),
       copyPromptBtn: $('copy-prompt-btn'),
       copyPromptLabel: $('copy-prompt-label'),
+      openChatGptBtn: $('open-chatgpt-btn'),
       parseFeedback: $('parse-feedback'),
       parseIssuesWrap: $('parse-issues-wrap'),
       parseIssuesSummary: $('parse-issues-summary'),
