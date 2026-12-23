@@ -895,11 +895,11 @@
     updatePublishButton();
     setPublishMessage('Đang tạo link chia sẻ...', 'info');
 
-    var canUseSupabase = state.configured && window.AzotaSupabase &&
-      (!state.editingId || window.AzotaSupabase.isUuid(state.editingId));
+    var isRemoteEdit = !!(state.editingId && window.AzotaSupabase && window.AzotaSupabase.isUuid(state.editingId));
+    var canUseSupabase = !!(state.configured && window.AzotaSupabase);
 
     var remotePromise = canUseSupabase
-      ? (state.editingId
+      ? (isRemoteEdit
         ? window.AzotaSupabase.updateExam(state.editingId, examPayload, { timeLimit: timeValue || null })
         : window.AzotaSupabase.saveExam(examPayload, { timeLimit: timeValue || null }))
       : Promise.reject(new Error('local-only'));
