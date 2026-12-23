@@ -1377,7 +1377,15 @@
   }
 
   function base64UrlToBytes(str) {
-    const b64 = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+    let clean = String(str || '').trim();
+    if (clean.indexOf('%') !== -1) {
+      try { clean = decodeURIComponent(clean); } catch (e) { /* bỏ qua */ }
+    }
+    clean = clean.split('&')[0].split('#')[0].replace(/\s+/g, '');
+    const b64 = clean.replace(/-/g, '+').replace(/_/g, '/').replace(/[^A-Za-z0-9+/=]/g, '');
+    if (!b64 || b64.length % 4 === 1) {
+      throw new Error('Link đề bị cắt ngắn hoặc thiếu ký tự (có thể bị giới hạn độ dài khi sao chép/gửi qua ứng dụng chat).');
+    }
     const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
     const bin = atob(b64 + pad);
     const out = new Uint8Array(bin.length);
