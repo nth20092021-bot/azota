@@ -23,13 +23,15 @@ create extension if not exists pgcrypto;
 -- -----------------------------------------------------------------------------
 create table if not exists public.custom_exams (
   id uuid primary key default gen_random_uuid(),
-  creator_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  creator_id uuid default auth.uid() references auth.users (id) on delete cascade,
   title text not null check (char_length(btrim(title)) between 1 and 200),
   time_limit integer check (time_limit is null or (time_limit between 1 and 600)),
   questions jsonb not null default '[]'::jsonb check (jsonb_typeof(questions) = 'array'),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.custom_exams alter column creator_id drop not null;
 
 create index if not exists custom_exams_creator_id_created_at_idx
   on public.custom_exams (creator_id, created_at desc);
@@ -82,8 +84,8 @@ alter table public.submissions enable row level security;
 revoke all on public.custom_exams from anon, authenticated;
 revoke all on public.submissions from anon, authenticated;
 
-grant select on public.custom_exams to anon, authenticated;
-grant insert, update, delete on public.custom_exams to authenticated;
+grant select, insert, update on public.custom_exams to anon, authenticated;
+grant delete on public.custom_exams to authenticated;
 
 grant insert on public.submissions to anon, authenticated;
 grant select, update, delete on public.submissions to authenticated;
@@ -99,19 +101,21 @@ create policy "custom_exams_select_public"
   using (true);
 
 drop policy if exists "custom_exams_insert_owner" on public.custom_exams;
-create policy "custom_exams_insert_owner"
+drop policy if exists "custom_exams_insert_public" on public.custom_exams;
+create policy "custom_exams_insert_public"
   on public.custom_exams
   for insert
-  to authenticated
-  with check (auth.uid() = creator_id);
+  to anon, authenticated
+  with check (creator_id is null or auth.uid() = creator_id);
 
 drop policy if exists "custom_exams_update_owner" on public.custom_exams;
-create policy "custom_exams_update_owner"
+drop policy if exists "custom_exams_update_public" on public.custom_exams;
+create policy "custom_exams_update_public"
   on public.custom_exams
   for update
-  to authenticated
-  using (auth.uid() = creator_id)
-  with check (auth.uid() = creator_id);
+  to anon, authenticated
+  using (creator_id is null or auth.uid() = creator_id)
+  with check (creator_id is null or auth.uid() = creator_id);
 
 drop policy if exists "custom_exams_delete_owner" on public.custom_exams;
 create policy "custom_exams_delete_owner"
