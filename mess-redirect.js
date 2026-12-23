@@ -1,8 +1,9 @@
 (function () {
   var ua = navigator.userAgent || '';
   var isMessenger = /FBAN|FBAV|FB_IAB|FB4A|FBIOS|Messenger/i.test(ua);
+  var isZalo = /Zalo/i.test(ua);
   var forcePreview = /[?&]preview_mess=1\b/i.test(window.location.search);
-  if (!isMessenger && !forcePreview) return;
+  if (!isMessenger && !isZalo && !forcePreview) return;
 
   try {
     if (sessionStorage.getItem('mess_skip_redirect') === '1' && !forcePreview) return;
@@ -30,8 +31,8 @@
     return url.replace(/^http:\/\//i, 'googlechrome://');
   }
 
-  // On Android Messenger, automatically try opening in Google Chrome once per session
-  if (isAndroid && !forcePreview) {
+  // Tự động thử mở bằng Google Chrome 1 lần mỗi phiên trên Android & iOS (Messenger / Zalo)
+  if ((isAndroid || isIOS) && !forcePreview) {
     var tried = false;
     try {
       tried = sessionStorage.getItem('mess_tried_intent') === '1';
@@ -39,7 +40,7 @@
     } catch (e) {}
     if (!tried) {
       try {
-        window.location.replace(buildChromeIntentUrl(currentUrl));
+        window.location.replace(isAndroid ? buildChromeIntentUrl(currentUrl) : buildIosChromeUrl(currentUrl));
       } catch (e) {}
     }
   }
@@ -61,9 +62,10 @@
       'font-family:"Inter","Segoe UI",system-ui,sans-serif'
     ].join(';');
 
+    var appName = isZalo ? 'Zalo' : 'Messenger';
     var hintText = isIOS
-      ? 'Trên iPhone: nếu nút dưới không tự mở Chrome, hãy bấm biểu tượng <strong>⋯</strong> ở góc màn hình rồi chọn <strong>Mở bằng trình duyệt (Safari / Chrome)</strong>.'
-      : 'Bạn đang mở trong trình duyệt của Messenger. Bấm nút bên dưới để chuyển sang <strong>Google Chrome</strong> giúp thao tác mượt và lưu tiến độ đầy đủ.';
+      ? 'Bạn đang mở trong ' + appName + '. Nếu nút dưới không tự mở Chrome, hãy bấm biểu tượng <strong>⋯</strong> ở góc màn hình rồi chọn <strong>Mở bằng trình duyệt (Safari / Chrome)</strong>.'
+      : 'Bạn đang mở trong trình duyệt của ' + appName + '. Bấm nút bên dưới để chuyển sang <strong>Google Chrome</strong> giúp thao tác mượt và lưu tiến độ đầy đủ.';
 
     overlay.innerHTML =
       '<div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:22px 20px;box-shadow:0 20px 45px rgba(0,0,0,0.28);text-align:center;color:#0f172a;">' +
