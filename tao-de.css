@@ -347,6 +347,115 @@ body.has-builder-bar .builder-main {
   color: var(--primary);
 }
 
+.builder-q-img-btn.is-missing-img {
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.builder-q-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.builder-q-edit-btn:hover,
+.builder-q-edit-btn:focus-visible {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  outline: none;
+}
+
+.builder-q-prompt-empty {
+  color: var(--text-muted);
+}
+
+.builder-q-prompt-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 11px;
+}
+
+.builder-q-prompt-input {
+  width: 100%;
+  min-height: 76px;
+  padding: 9px 11px;
+  border: 1px solid var(--primary-border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.builder-q-prompt-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.builder-q-prompt-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.builder-missing-img-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  border: 1px dashed var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 12px;
+  font-weight: 800;
+  vertical-align: baseline;
+}
+
+.builder-missing-img-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  border: 1.5px dashed var(--warn-border);
+  border-radius: 10px;
+  background: var(--warn-bg);
+}
+
+.builder-missing-img-hint {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--warn);
+}
+
+.builder-missing-img-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.builder-q.is-missing-img {
+  border-color: var(--warn-border);
+}
+
 .builder-q-img-plus {
   font-size: 14px;
   line-height: 1;
@@ -739,6 +848,12 @@ body.has-builder-bar .builder-main {
   color: var(--success);
   background: var(--success-bg);
   border-color: var(--success-border);
+}
+
+.builder-chip.is-warn {
+  color: var(--warn);
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
 }
 
 /* ==================== QUESTION CARDS ==================== */

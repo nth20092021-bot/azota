@@ -161,7 +161,7 @@
     }
     const prompt = squish(q.prompt || '');
     if (q.type === 'mcq') {
-      if (!prompt) errs.push('Câu trắc nghiệm thiếu nội dung câu hỏi.');
+      if (!prompt && !q.image) errs.push('Câu trắc nghiệm thiếu nội dung câu hỏi.');
       const opts = Array.isArray(q.options) ? q.options : [];
       ['A', 'B', 'C', 'D'].forEach((k) => {
         const o = opts.find((x) => x && x.key === k);
@@ -185,7 +185,7 @@
         if (s) seen.add(s.key);
       });
     } else if (q.type === 'short_answer') {
-      if (!prompt) errs.push('Câu trả lời ngắn thiếu nội dung câu hỏi.');
+      if (!prompt && !q.image) errs.push('Câu trả lời ngắn thiếu nội dung câu hỏi.');
       if (!squish(q.correct)) errs.push('Câu trả lời ngắn chưa có đáp án ([DAPAN]).');
     } else {
       errs.push(`Loại câu không hỗ trợ: ${q.type}`);
@@ -291,21 +291,26 @@
   // ---------------------------------------------------------------------------
   function getPromptTemplate() {
     return [
-      'Chuyển toàn bộ câu hỏi trong tài liệu dưới đây sang đúng mẫu thẻ. Chỉ trả về các dòng thẻ, không chào hỏi, không giải thích, không dùng dấu ``` hay **.',
+      'Chuyển toàn bộ câu hỏi trong tài liệu dưới đây sang định dạng thẻ RAW bên dưới.',
       '',
-      'QUY TẮC:',
+      'QUY TẮC BẮT BUỘC:',
       '1. Giữ nguyên chữ, số liệu, đơn vị và thứ tự câu. Không bịa thêm câu.',
       '2. Mỗi thẻ nằm trên 1 dòng riêng. Không ghi "Câu 1:", "Câu 2:" sau thẻ.',
       '3. CÁCH TÌM ĐÁP ÁN TRONG FILE GỐC (kiểm tra kỹ tất cả các kiểu đánh dấu sau):',
       '   - Chữ in đậm, in nghiêng, gạch chân (kể cả chỉ đánh dấu riêng chữ cái "A.", "B.", "C.", "D." hoặc "a)", "b)").',
       '   - Chữ màu khác (đỏ, xanh...), bôi màu nền (highlight vàng/xanh...), dấu * hoặc ✓.',
       '   - Dòng "Đáp án:" dưới câu, bảng đáp án ở cuối đề, hoặc câu ghi chú chung (ví dụ: "Các phương án A và B là đúng và được in nghiêng").',
-      '4. KHÔNG đoán bừa, KHÔNG tự giải đề:',
-      '   - Trắc nghiệm có đáp án rõ -> đặt dấu * trước chữ cái đúng (ví dụ [*B]). Không có dấu hiệu nào ở mục 3 -> KHÔNG đặt dấu *.',
-      '   - Đúng/Sai có đáp án rõ -> dùng [D] (Đúng) hoặc [S] (Sai). Không rõ -> dùng [M] cho mỗi ý.',
-      '   - Trả lời ngắn có đáp án rõ -> ghi sau [DAPAN]. Không rõ -> để trống sau [DAPAN].',
-      '5. Nếu đề có tiêu đề, ghi dòng đầu là: [TIEUDE] Tên đề',
-      '6. Xuất kết quả thành file Word (.docx) có nút tải về (mỗi thẻ nằm trên 1 dòng riêng trong file). Nếu bạn không tạo được file, hãy xuất trực tiếp các dòng thẻ dạng văn bản thuần.',
+      '4. GIỮ NGUYÊN ĐÁP ÁN GỐC (KHÔNG TỰ Ý SỬA):',
+      '   - Chuyển đúng theo đáp án đã đánh dấu trong file gốc.',
+      '   - Trắc nghiệm có đáp án -> đặt dấu * trước chữ cái đúng (ví dụ [*B]). Chưa có dấu hiệu đáp án -> KHÔNG đặt dấu *.',
+      '   - Đúng/Sai có đáp án -> dùng [D] (Đúng) hoặc [S] (Sai). Chưa rõ -> dùng [M] cho mỗi ý.',
+      '   - Trả lời ngắn có đáp án -> ghi sau [DAPAN]. Chưa rõ -> để trống sau [DAPAN].',
+      '5. KIỂM TRA LẠI & GỢI Ý SỬA (KHÔNG TỰ Ý ĐỔI ĐÁP ÁN TRONG RAW):',
+      '   - Sau khi chuyển xong, hãy đọc lại kiến thức từng câu. Nếu phát hiện đáp án trong file gốc có vẻ sai hoặc mâu thuẫn, TUYỆT ĐỐI KHÔNG tự ý sửa trong phần RAW; hãy liệt kê ngắn gọn BÊN DƯỚI khung mã nguồn (ví dụ: "Gợi ý sửa: Câu 5 file chọn A nhưng đúng phải là C") để tôi tự quyết định.',
+      '6. ĐỀ CÓ HÌNH ẢNH / SƠ ĐỒ / BIỂU ĐỒ:',
+      '   - Nếu câu hỏi có hình ảnh, bảng biểu hoặc hình vẽ không đọc được thành chữ, hãy chèn thẻ [thieu anh] vào đúng vị trí đó trong nội dung câu hỏi (ví dụ: [CAU] Quan sát hình sau: [thieu anh] Nhận định nào đúng?).',
+      '7. Nếu đề có tiêu đề, ghi dòng đầu là: [TIEUDE] Tên đề',
+      '8. ĐẦU RA RAW CÓ NÚT SAO CHÉP: Đặt toàn bộ các dòng thẻ vào ĐÚNG 1 khung mã nguồn (```text ... ```) để tôi bấm sao chép nhanh. Không viết chữ thừa bên trong khung mã nguồn.',
       '',
       'MẪU 3 DẠNG CÂU:',
       '',
@@ -328,7 +333,7 @@
       '[TLN] Nội dung câu hỏi',
       '[DAPAN] Đáp án ngắn (để trống nếu chưa rõ)',
       '',
-      'VÍ DỤ ĐỦ ĐÁP ÁN:',
+      'VÍ DỤ:',
       '[TIEUDE] Đề kiểm tra 15 phút - Hóa học',
       '[CAU] Chất nào thuộc loại ester?',
       '[A] CH3COOH',
@@ -336,30 +341,20 @@
       '[C] C2H5OH',
       '[D] CH3CHO',
       '',
+      '[CAU] Quan sát thí nghiệm sau: [thieu anh] Hiện tượng thu được là gì?',
+      '[A] Có kết tủa trắng',
+      '[B] Sủi bọt khí',
+      '[C] Dung dịch chuyển xanh',
+      '[D] Không có hiện tượng',
+      '',
       '[DUNGSAI] Xét các phát biểu về nước:',
       '[D] Nước tinh khiết sôi ở 100°C ở áp suất chuẩn.',
       '[S] Công thức của nước là H2O2.',
-      '[D] Nước gồm hai nguyên tố H và O.',
-      '[S] Nước không có khối lượng riêng.',
-      '',
-      '[TLN] Ong đực có bao nhiêu NST nếu 2n = 32?',
-      '[DAPAN] 16',
-      '',
-      'VÍ DỤ CHƯA CÓ ĐÁP ÁN:',
-      '[CAU] Thủ đô của Việt Nam là gì?',
-      '[A] Đà Nẵng',
-      '[B] Hà Nội',
-      '[C] Huế',
-      '[D] Cần Thơ',
-      '',
-      '[DUNGSAI] Xét các phát biểu sau:',
-      '[M] Ý a chưa rõ đáp án.',
-      '[M] Ý b chưa rõ đáp án.',
       '[M] Ý c chưa rõ đáp án.',
       '[M] Ý d chưa rõ đáp án.',
       '',
-      '[TLN] 12 + 8 bằng bao nhiêu?',
-      '[DAPAN]',
+      '[TLN] Ong đực có bao nhiêu NST nếu 2n = 32?',
+      '[DAPAN] 16',
       '',
       'Hãy bắt đầu chuyển tài liệu sau:'
     ].join('\n');
@@ -459,14 +454,44 @@
     return q;
   }
 
+  function extractTaggedFenceLines(rawText) {
+    const rawLines = String(rawText || '')
+      .replace(/\r\n?/g, '\n')
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .split('\n');
+    const blocks = [];
+    let inFence = false;
+    let cur = [];
+    for (let i = 0; i < rawLines.length; i += 1) {
+      const t = rawLines[i].trim();
+      if (/^(```|~~~)/.test(t)) {
+        if (!inFence) {
+          inFence = true;
+          cur = [];
+        } else {
+          inFence = false;
+          blocks.push(cur);
+          cur = [];
+        }
+        continue;
+      }
+      if (inFence) cur.push(rawLines[i]);
+    }
+    const tagged = blocks.filter((b) => b.some((ln) => {
+      const tag = readLineTag(ln);
+      return tag && (BLOCK_TAGS[tag.base] || META_TAGS[tag.base] === 'title');
+    }));
+    if (tagged.length) {
+      return tagged.reduce((acc, b) => acc.concat(b), []);
+    }
+    return rawLines;
+  }
+
   function parseTaggedText(rawText, options) {
     options = options || {};
     const idPrefix = options.idPrefix || 'q';
     const sections = Object.assign({}, DEFAULT_SECTIONS, options.sections || {});
-    const lines = String(rawText || '')
-      .replace(/\r\n?/g, '\n')
-      .replace(/[\u200B-\u200D\uFEFF]/g, '')
-      .split('\n');
+    const lines = extractTaggedFenceLines(rawText);
 
     const blocks = [];
     const issues = [];
