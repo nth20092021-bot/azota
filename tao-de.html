@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=20261221a" />
-  <link rel="stylesheet" href="tao-de.css?v=20261223c" />
+  <link rel="stylesheet" href="tao-de.css?v=20261223i" />
 </head>
 <body>
   <div class="builder-shell">
@@ -32,6 +32,24 @@
 
     <main class="builder-main">
       <div id="builder-config-banner" class="builder-alert is-warn de-hidden"></div>
+
+      <details class="builder-guide" id="builder-guide">
+        <summary>
+          <span>🎬 Hướng dẫn tạo đề (4 bước nhanh)</span>
+          <span class="builder-guide-hint">Bấm để xem video &amp; cách làm</span>
+        </summary>
+        <div class="builder-guide-body">
+          <ol class="builder-guide-steps">
+            <li>Bấm <strong>Sao chép prompt</strong> (hoặc <strong>Mở Gemini</strong> — prompt đã tự sao chép sẵn).</li>
+            <li>Đính kèm file đề (<code>.docx</code> / PDF / ảnh) vào Gemini, dán prompt và chờ trả về khung mã <code>Plaintext</code>.</li>
+            <li>Bấm nút <strong>Copy</strong> trên khung mã đó, dán vào ô <strong>Nội dung đề</strong> (hoặc chọn thẳng file <code>.docx</code>) rồi bấm <strong>Nhập đề</strong>.</li>
+            <li>Nếu có câu báo <strong>Thiếu ảnh</strong>, bấm nút vàng <strong>Đi tới</strong> để thêm ảnh/sửa chữ, kiểm tra đủ đáp án rồi bấm <strong>Xuất bản &amp; Lấy link</strong>.</li>
+          </ol>
+          <div class="builder-guide-video-wrap">
+            <video class="builder-guide-video" controls playsinline preload="metadata" src="assets/azotom-tutorial.mp4"></video>
+          </div>
+        </div>
+      </details>
 
       <section class="builder-step" id="builder-source-step">
         <div class="builder-step-head">
