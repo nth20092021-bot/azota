@@ -1009,9 +1009,40 @@
     });
   }
 
+  function getRemoteExamId() {
+    var id = (state.published && state.published.id) || state.editingId;
+    return (id && window.AzotaSupabase && window.AzotaSupabase.isUuid(id)) ? id : '';
+  }
+
+  function handleShareEditLink() {
+    var id = getRemoteExamId();
+    if (!id) {
+      showToast('Hãy xuất bản đề trước để lấy link cấp quyền sửa bài.', 'error');
+      return;
+    }
+    var editUrl = new URL('tao-de.html', window.location.href);
+    editUrl.search = '?edit=' + encodeURIComponent(id);
+    editUrl.hash = '';
+    copyText(editUrl.href).then(function () {
+      showToast('Đã sao chép link cấp quyền sửa bài.', 'success');
+      if (els.shareEditBtn) {
+        var orig = els.shareEditBtn.textContent;
+        els.shareEditBtn.textContent = '✓ Đã sao chép link sửa';
+        setTimeout(function () {
+          if (els.shareEditBtn) els.shareEditBtn.textContent = orig;
+        }, 2000);
+      }
+    }).catch(function () {
+      showToast('Không sao chép được link.', 'error');
+    });
+  }
+
   function handleEditExam(id) {
     var local = state.exams.filter(function (x) { return x && x.id === id; })[0];
-    if (local && local.payload && Array.isArray(local.payload.questions) && local.payload.questions.length) {
+    function useLocalFallback() {
+      if (!local || !local.payload || !Array.isArray(local.payload.questions) || !local.payload.questions.length) {
+        return false;
+      }
       applyParsedExam({
         title: local.payload.title || local.title,
         questions: local.payload.questions,
@@ -1021,12 +1052,14 @@
         timeLimit: local.timeLimit || '',
         sourceLabel: 'đề đã lưu'
       });
-      return;
+      return true;
     }
+    var isRemote = !!(window.AzotaSupabase && window.AzotaSupabase.isUuid(id));
+    if (!isRemote && useLocalFallback()) return;
     if (!window.AzotaSupabase) return;
     window.AzotaSupabase.loadExam(id).then(function (loaded) {
       if (!loaded || !Array.isArray(loaded.questions) || !loaded.questions.length) {
-        showToast('Không tải được đề.', 'error');
+        if (!useLocalFallback()) showToast('Không tải được đề.', 'error');
         return;
       }
       applyParsedExam({
@@ -1039,7 +1072,9 @@
         sourceLabel: 'đề đã lưu'
       });
     }).catch(function (err) {
-      showToast('Không tải được đề: ' + (err && err.message ? err.message : String(err)), 'error');
+      if (!useLocalFallback()) {
+        showToast('Không tải được đề: ' + (err && err.message ? err.message : String(err)), 'error');
+      }
     });
   }
 
@@ -1286,6 +1321,7 @@
     els.publishBtn.addEventListener('click', handlePublish);
     els.resetBtn.addEventListener('click', resetBuilder);
     els.refreshExamsBtn.addEventListener('click', loadMyExams);
+    if (els.shareEditBtn) els.shareEditBtn.addEventListener('click', handleShareEditLink);
 
     els.mineBody.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-mine-action]');
@@ -1344,6 +1380,7 @@
       bottombar: $('builder-bottombar'),
       bottombarStatus: $('builder-bottombar-status'),
       publishBtn: $('publish-btn'),
+      shareEditBtn: $('share-edit-btn'),
       toast: $('builder-toast')
     };
 
@@ -1356,6 +1393,11 @@
 
     if (!window.mammoth || typeof window.mammoth.convertToHtml !== 'function') {
       setDocxStatus('Không tải được Mammoth.js để đọc file .docx.', true);
+    }
+
+    var editParam = new URLSearchParams(window.location.search).get('edit');
+    if (editParam && window.AzotaSupabase && window.AzotaSupabase.isUuid(editParam)) {
+      handleEditExam(editParam);
     }
   }
 
