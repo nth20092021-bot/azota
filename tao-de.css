@@ -943,6 +943,22 @@ body.has-builder-bar .builder-main {
   transform: translateY(-1px);
 }
 
+.builder-inline-jump {
+  background: none;
+  border: 0;
+  padding: 0 2px;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.builder-bottombar-status.is-missing {
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+
 /* ==================== QUESTION CARDS ==================== */
 .builder-preview-list {
   display: flex;

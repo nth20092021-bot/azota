@@ -83,6 +83,22 @@
       .trim();
   }
 
+  function stripMissingImageFromQuestion(q) {
+    if (!q) return;
+    if (q.prompt) q.prompt = stripMissingImageTag(q.prompt);
+    if (q.passage) q.passage = stripMissingImageTag(q.passage);
+    if (Array.isArray(q.options)) {
+      q.options.forEach(function (o) {
+        if (o && o.text) o.text = stripMissingImageTag(o.text);
+      });
+    }
+    if (Array.isArray(q.statements)) {
+      q.statements.forEach(function (s) {
+        if (s && s.text) s.text = stripMissingImageTag(s.text);
+      });
+    }
+  }
+
   function formatRichText(value) {
     return escapeHtml(value)
       .replace(/X\^([A-Za-z])/g, 'X<sup>$1</sup>')
@@ -300,6 +316,13 @@
         '</span>'
       );
     });
+    if (info.missing.length > 0) {
+      chips.push(
+        '<button type="button" class="builder-chip is-warn is-jump" data-action="jump-missing-ans" title="Nhấn để chuyển tới câu thiếu đáp án">' +
+          '⚠ Thiếu đáp án: ' + info.missing.length + ' · Đi tới →' +
+        '</button>'
+      );
+    }
     var missingImgCount = (state.exam && Array.isArray(state.exam.questions) ? state.exam.questions : []).filter(hasMissingImageTag).length;
     if (missingImgCount > 0) {
       chips.push(
@@ -312,6 +335,7 @@
 
     els.bottombarStatus.className = 'builder-bottombar-status ' + (info.ready ? 'is-ready' : info.missing.length ? 'is-missing' : '');
     els.bottombarStatus.textContent = els.statusText.textContent;
+    els.bottombarStatus.title = info.missing.length ? 'Nhấn để chuyển tới câu thiếu đáp án' : '';
 
     updatePublishButton();
     if (state.publishAttempted) syncMissingHighlights(info);
@@ -362,12 +386,18 @@
 
     var parts = [];
     if (info.missing.length) {
-      parts.push('Thiếu đáp án ở <strong>' + info.missing.length + '</strong> câu: ' +
-        escapeHtml(formatNumList(info.missing.map(function (x) { return x.index + 1; }))));
+      var missingLinks = info.missing.slice(0, 12).map(function (x) {
+        return '<button type="button" class="builder-inline-jump" data-action="jump-q" data-q="' + x.index + '">Câu ' + (x.index + 1) + '</button>';
+      }).join(', ');
+      if (info.missing.length > 12) missingLinks += ' và ' + (info.missing.length - 12) + ' câu khác';
+      parts.push('Thiếu đáp án ở <strong>' + info.missing.length + '</strong> câu: ' + missingLinks);
     }
     if (info.structural.length) {
-      parts.push('Lỗi cấu trúc ở <strong>' + info.structural.length + '</strong> câu: ' +
-        escapeHtml(formatNumList(info.structural.map(function (x) { return x.index + 1; }))));
+      var structLinks = info.structural.slice(0, 12).map(function (x) {
+        return '<button type="button" class="builder-inline-jump" data-action="jump-q" data-q="' + x.index + '">Câu ' + (x.index + 1) + '</button>';
+      }).join(', ');
+      if (info.structural.length > 12) structLinks += ' và ' + (info.structural.length - 12) + ' câu khác';
+      parts.push('Lỗi cấu trúc ở <strong>' + info.structural.length + '</strong> câu: ' + structLinks);
     }
     setPublishMessage(parts.join('<br>'), 'error');
 
@@ -474,6 +504,7 @@
           '<div class="builder-missing-img-actions">' +
             '<button type="button" class="btn btn-soft btn-sm" data-action="add-img" data-q="' + index + '">+ Thêm ảnh</button>' +
             '<button type="button" class="btn btn-outline btn-sm" data-action="toggle-edit-prompt" data-q="' + index + '">✎ Nhập văn bản</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" data-action="skip-img" data-q="' + index + '">Bỏ qua ảnh</button>' +
           '</div>' +
         '</div>'
       );
@@ -736,6 +767,21 @@
     state.exam = { title: title, questions: questions };
     state.editingId = meta.editingId || '';
     state.published = null;
+    var missingImgQuestions = state.exam.questions.filter(hasMissingImageTag);
+    if (missingImgQuestions.length) {
+      if (!window.confirm('Bạn có chắc chắn muốn bỏ qua ' + missingImgQuestions.length + ' câu đang bị thiếu ảnh không?')) {
+        var firstMissingImgIdx = state.exam.questions.findIndex(hasMissingImageTag);
+        if (firstMissingImgIdx >= 0) focusQuestion(firstMissingImgIdx, 'missing-img');
+        return;
+      }
+      state.exam.questions.forEach(function (q, idx) {
+        if (hasMissingImageTag(q)) {
+          stripMissingImageFromQuestion(q);
+          updateCardImage(idx);
+        }
+      });
+    }
+
     state.publishAttempted = false;
     state.sourceName = meta.fileName || meta.sourceLabel || '';
 
@@ -883,6 +929,21 @@
       updatePublishAlert(info, true);
       showToast(info.missing.length ? ('Thiếu đáp án ' + info.missing.length + ' câu.') : ('Lỗi cấu trúc ' + info.structural.length + ' câu.'), 'error');
       return;
+    }
+
+    var missingImgQuestions = state.exam.questions.filter(hasMissingImageTag);
+    if (missingImgQuestions.length) {
+      if (!window.confirm('Bạn có chắc chắn muốn bỏ qua ' + missingImgQuestions.length + ' câu đang bị thiếu ảnh không?')) {
+        var firstMissingImgIdx = state.exam.questions.findIndex(hasMissingImageTag);
+        if (firstMissingImgIdx >= 0) focusQuestion(firstMissingImgIdx, 'missing-img');
+        return;
+      }
+      state.exam.questions.forEach(function (q, idx) {
+        if (hasMissingImageTag(q)) {
+          stripMissingImageFromQuestion(q);
+          updateCardImage(idx);
+        }
+      });
     }
 
     state.publishAttempted = false;
@@ -1101,6 +1162,21 @@
     state.exam = null;
     state.editingId = '';
     state.published = null;
+    var missingImgQuestions = state.exam.questions.filter(hasMissingImageTag);
+    if (missingImgQuestions.length) {
+      if (!window.confirm('Bạn có chắc chắn muốn bỏ qua ' + missingImgQuestions.length + ' câu đang bị thiếu ảnh không?')) {
+        var firstMissingImgIdx = state.exam.questions.findIndex(hasMissingImageTag);
+        if (firstMissingImgIdx >= 0) focusQuestion(firstMissingImgIdx, 'missing-img');
+        return;
+      }
+      state.exam.questions.forEach(function (q, idx) {
+        if (hasMissingImageTag(q)) {
+          stripMissingImageFromQuestion(q);
+          updateCardImage(idx);
+        }
+      });
+    }
+
     state.publishAttempted = false;
     state.saving = false;
     state.sourceName = '';
@@ -1219,14 +1295,44 @@
       }
     }
 
-    [els.typeChips, els.parseFeedback].forEach(function (container) {
+    var lastMissingAnsJump = -1;
+    function jumpToMissingAnswer() {
+      var info = getCompleteness();
+      if (!info.missing.length) {
+        showToast('Không còn câu nào thiếu đáp án.', 'success');
+        return;
+      }
+      var indices = info.missing.map(function (x) { return x.index; });
+      var nextIdx = indices.find(function (idx) { return idx > lastMissingAnsJump; });
+      if (nextIdx === undefined) nextIdx = indices[0];
+      lastMissingAnsJump = nextIdx;
+      focusQuestion(nextIdx, 'missing');
+    }
+
+    [els.typeChips, els.parseFeedback, els.publishAlert].forEach(function (container) {
       if (!container) return;
       container.addEventListener('click', function (e) {
+        var jumpQBtn = e.target.closest('[data-action="jump-q"]');
+        if (jumpQBtn) {
+          var qIdx = Number(jumpQBtn.getAttribute('data-q'));
+          if (!isNaN(qIdx)) focusQuestion(qIdx, 'missing');
+          return;
+        }
+        if (e.target.closest('[data-action="jump-missing-ans"]')) {
+          jumpToMissingAnswer();
+          return;
+        }
         if (e.target.closest('[data-action="jump-missing-img"]')) {
           jumpToMissingImage();
         }
       });
     });
+
+    if (els.bottombarStatus) {
+      els.bottombarStatus.addEventListener('click', function () {
+        if (getCompleteness().missing.length) jumpToMissingAnswer();
+      });
+    }
 
     els.previewList.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-action]');
@@ -1239,6 +1345,10 @@
       if (action === 'add-img') {
         pendingImgIndex = index;
         ensureQuestionImageInput().click();
+      } else if (action === 'skip-img') {
+        if (!window.confirm('Bạn có chắc chắn muốn bỏ qua ảnh của Câu ' + (index + 1) + ' không?')) return;
+        stripMissingImageFromQuestion(q);
+        updateCardImage(index);
       } else if (action === 'del-img') {
         delete q.image;
         updateCardImage(index);
